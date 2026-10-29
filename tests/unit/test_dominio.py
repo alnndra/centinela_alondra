@@ -163,7 +163,9 @@ def test_advertencias_son_sem009_y_sem010() -> None:
 
 
 def test_detalle_tecnico_no_aparece_en_el_texto_al_analista() -> None:
-    d = crear("SIN001", 1, 0, encontrado="MONTO_TX", detalle_tecnico="mismatched input 'MONTO_TX'")
+    d = crear(
+        "SIN001", 1, 0, encontrado="'MONTO_TX'", esperado="SI", detalle_tecnico="mismatched input"
+    )
     assert d.detalle_tecnico not in d.formato()
     assert d.es_error
 
@@ -201,3 +203,9 @@ def test_compilation_result_separa_errores_de_advertencias() -> None:
 def test_nodo_arbol_hoja() -> None:
     assert NodoArbol("IDENTIFICADOR", "MONTO_TX").es_hoja
     assert not NodoArbol("REGLA", hijos=[NodoArbol("SI", "SI")]).es_hoja
+
+
+def test_variante_de_inicio_de_regla_usa_el_mensaje_del_tf() -> None:
+    d = crear("SIN001", 1, 0, variante="inicio")
+    assert d.codigo == "SIN001"
+    assert d.formato() == "Línea 1, columna 0: la regla debe comenzar con SI o con REGLA 'nombre':."

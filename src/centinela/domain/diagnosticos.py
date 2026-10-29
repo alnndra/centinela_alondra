@@ -45,7 +45,9 @@ CATALOGO_DIAGNOSTICOS: dict[str, Plantilla] = {
         "Elimínelo o escríbalo entre comillas.",
     ),
     "LEX002": Plantilla(_L, _E, "falta cerrar el texto con una comilla simple (')."),
-    "SIN001": Plantilla(_S, _E, "no se esperaba '{encontrado}' en este punto."),
+    "SIN001": Plantilla(
+        _S, _E, "no se esperaba {encontrado} en este punto.", "Se esperaba {esperado}."
+    ),
     "SIN002": Plantilla(_S, _E, "la regla debe terminar con BLOQUEAR, PERMITIR o REVISAR."),
     "SIN003": Plantilla(
         _S, _E, "falta cerrar el {delimitador} abierto en la columna {columna_apertura}."
@@ -110,17 +112,26 @@ CATALOGO_DIAGNOSTICOS: dict[str, Plantilla] = {
     ),
 }
 
+# Redacciones específicas de un mismo código (el código no cambia): clave "CODIGO:variante".
+VARIANTES_DIAGNOSTICOS: dict[str, Plantilla] = {
+    "SIN001:inicio": Plantilla(_S, _E, "la regla debe comenzar con SI o con REGLA 'nombre':."),
+}
+
 
 def crear(
     codigo: str,
     linea: int,
     columna: int,
     *,
+    variante: str | None = None,
     detalle_tecnico: str | None = None,
     **datos: object,
 ) -> Diagnostico:
     """Construye un Diagnostico rellenando la plantilla del código con ``datos``."""
-    plantilla = CATALOGO_DIAGNOSTICOS[codigo]
+    if variante is None:
+        plantilla = CATALOGO_DIAGNOSTICOS[codigo]
+    else:
+        plantilla = VARIANTES_DIAGNOSTICOS[f"{codigo}:{variante}"]
     sugerencia = plantilla.sugerencia.format(**datos) if plantilla.sugerencia else None
     return Diagnostico(
         codigo=codigo,
