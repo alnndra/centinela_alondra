@@ -1,0 +1,10 @@
+-- S02 · línea base: la regla escrita directamente en T-SQL, sin CENTINELA
+-- DEFECTO: falta la acción
+-- INTENCION: SI MONTO_TX > 5000 ENTONCES BLOQUEAR
+CREATE OR ALTER VIEW dsl.v_linea_base AS
+SELECT t.tx_id,
+  CASE
+    WHEN t.monto_tx > 5000 THEN
+    ELSE N'PERMITIR'
+  END AS decision
+FROM dbo.transaccion AS t;
