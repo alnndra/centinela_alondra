@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { api, ApiError } from "@/api/client";
 import type { ResultadoCompilacion } from "@/api/modelos";
 import { useDebounce } from "@/lib/hooks";
-import { formatoMs } from "@/lib/utils";
+import { errores, formatoMs } from "@/lib/utils";
 
 import { useEditor } from "./store";
 
@@ -18,7 +18,7 @@ function avisar(r: ResultadoCompilacion) {
   if (r.exitosa) toast.success(`Regla compilada en ${formatoMs(r.tiempos_ms.total ?? 0)}`);
   else
     toast.error(
-      `La regla tiene ${r.diagnosticos.filter((d) => d.severidad === "ERROR").length} error(es)`,
+      `La regla tiene ${errores(r.diagnosticos.filter((d) => d.severidad === "ERROR").length)}`,
     );
 }
 

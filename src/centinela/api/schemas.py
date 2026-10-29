@@ -5,7 +5,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from centinela.pipeline.servicios.puertos import EstadoRegla
+from centinela.pipeline.servicios.puertos import CompilacionRegistro, EstadoRegla
 
 Objetivo = Literal["sql", "python", "json"]
 
@@ -159,6 +159,42 @@ class ResumenSimulacionSchema(BaseModel):
     latencia_ms: dict[str, float]
     fraude: dict[str, int]
     duracion_ms: float
+    muestra: list[dict[str, Any]] = Field(
+        description="Hasta 20 transacciones con su decisión y la regla que la tomó "
+        "(la mitad marcadas por alguna regla)."
+    )
+
+
+class CompilacionResumen(BaseModel):
+    """Una compilación registrada (historial de reglas, reportes y dashboard)."""
+
+    id: int
+    regla_id: int | None
+    exitosa: bool
+    objetivo: str
+    tiempo_ms: float
+    creado_en: datetime | None
+    codigo_fuente: str
+    errores: int
+    advertencias: int
+    codigos: list[str]
+
+    @classmethod
+    def desde(cls, registro: CompilacionRegistro) -> "CompilacionResumen":
+        assert registro.id is not None
+        errores = [d for d in registro.diagnosticos if d.es_error]
+        return cls(
+            id=registro.id,
+            regla_id=registro.regla_id,
+            exitosa=registro.exitosa,
+            objetivo=registro.objetivo,
+            tiempo_ms=registro.tiempo_ms,
+            creado_en=registro.creado_en,
+            codigo_fuente=registro.codigo_fuente,
+            errores=len(errores),
+            advertencias=len(registro.diagnosticos) - len(errores),
+            codigos=[d.codigo for d in registro.diagnosticos],
+        )
 
 
 class MetricasSchema(BaseModel):

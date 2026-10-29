@@ -14,6 +14,7 @@ from centinela.runtime.transacciones import generar_transacciones
 
 MAX_TRANSACCIONES = 100_000
 ACCIONES = ("BLOQUEAR", "REVISAR", "PERMITIR")
+TAM_MUESTRA = 20
 
 
 @dataclass(frozen=True)
@@ -26,6 +27,8 @@ class ResumenSimulacion:
     latencia_ms: dict[str, float]  # p50, p95, max por transacción
     fraude: dict[str, int]  # simulado, detectado (no PERMITIR), no_detectado, falsas_alarmas
     duracion_ms: float
+    # hasta TAM_MUESTRA transacciones: la mitad marcadas por alguna regla y el resto permitidas
+    muestra: list[dict[str, Any]]
 
 
 class ServicioSimulacion:
@@ -43,16 +46,19 @@ class ServicioSimulacion:
         simulacion_id = uuid.uuid4().hex
 
         decisiones: list[DecisionRegistro] = []
+        nombres: dict[int, str | None] = {}  # regla_id -> nombre declarado en el DSL
         for tx in transacciones:
             t0 = perf_counter()
             decision = evaluador.decidir(tx)
             latencia = (perf_counter() - t0) * 1000
+            regla_id = activo.regla_id(decision.regla)
+            if regla_id is not None and decision.regla is not None:
+                nombres[regla_id] = decision.regla.nombre
             decisiones.append(
                 DecisionRegistro(
-                    tx["tx_id"], activo.regla_id(decision.regla), decision.accion.value,
-                    latencia, simulacion_id,
+                    tx["tx_id"], regla_id, decision.accion.value, latencia, simulacion_id
                 )
-            )  # fmt: skip
+            )
 
         self._uow.simulaciones.reemplazar_transacciones(transacciones)
         self._uow.simulaciones.guardar_decisiones(decisiones)
@@ -73,7 +79,28 @@ class ServicioSimulacion:
             },
             fraude=_matriz_fraude(transacciones, decisiones),
             duracion_ms=(perf_counter() - inicio) * 1000,
+            muestra=_muestra(transacciones, decisiones, nombres),
         )
+
+
+def _muestra(
+    transacciones: list[dict[str, Any]],
+    decisiones: list[DecisionRegistro],
+    nombres: dict[int, str | None],
+) -> list[dict[str, Any]]:
+    pares = list(zip(transacciones, decisiones, strict=True))
+    marcadas = [p for p in pares if p[1].decision != "PERMITIR"][: TAM_MUESTRA // 2]
+    permitidas = [p for p in pares if p[1].decision == "PERMITIR"]
+    elegidas = marcadas + permitidas[: TAM_MUESTRA - len(marcadas)]
+    return [
+        {
+            **tx,
+            "decision": d.decision,
+            "regla_id": d.regla_id,
+            "regla": nombres.get(d.regla_id) if d.regla_id is not None else None,
+        }
+        for tx, d in sorted(elegidas, key=lambda p: p[0]["tx_id"])
+    ]
 
 
 def _matriz_fraude(

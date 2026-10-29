@@ -345,6 +345,25 @@ REGLAS = [
         ],
     ),
     pedido(
+        "Historial de compilaciones de la regla",
+        "GET",
+        "/compilaciones",
+        consulta={"regla_id": "{{reglaId}}", "limite": "10"},
+        pruebas=[
+            estado(200),
+            prueba(
+                "Solo de la regla",
+                "pm.expect(pm.response.json().map(c => c.regla_id))"
+                ".to.satisfy(ids => ids.every("
+                "i => i === Number(pm.collectionVariables.get('reglaId'))))",
+            ),
+            prueba(
+                "Incluye la edición con error",
+                "pm.expect(pm.response.json().some(c => !c.exitosa)).to.be.true",
+            ),
+        ],
+    ),
+    pedido(
         "Regla inexistente → 404",
         "GET",
         "/reglas/999999999",
@@ -368,6 +387,7 @@ SIMULACION = [
             ),
             prueba("Bloquea algo", "pm.expect(s.decisiones.BLOQUEAR).to.be.above(0)"),
             prueba("p95 por transacción < 1 ms", "pm.expect(s.latencia_ms.p95).to.be.below(1)"),
+            prueba("Muestra de 20 con la regla aplicada", "pm.expect(s.muestra.length).to.eql(20)"),
             "pm.collectionVariables.set('simulacionId', s.simulacion_id);",
         ],
     ),

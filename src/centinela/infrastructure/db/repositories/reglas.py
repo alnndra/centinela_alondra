@@ -152,6 +152,18 @@ class RepositorioCompilacionesSql:
         )
         return _compilacion_desde_modelo(fila) if fila is not None else None
 
+    def listar(self, regla_id: int | None, limite: int) -> list[CompilacionRegistro]:
+        """Las más recientes primero; con ``regla_id``, solo el historial de esa regla."""
+        consulta = (
+            select(CompilacionModelo)
+            .options(selectinload(CompilacionModelo.diagnosticos))
+            .order_by(CompilacionModelo.id.desc())
+            .limit(limite)
+        )
+        if regla_id is not None:
+            consulta = consulta.where(CompilacionModelo.regla_id == regla_id)
+        return [_compilacion_desde_modelo(fila) for fila in self._sesion.scalars(consulta)]
+
     def resumen(self) -> ResumenCompilaciones:
         total, exitosas = self._sesion.execute(
             select(

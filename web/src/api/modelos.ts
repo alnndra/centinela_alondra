@@ -18,6 +18,7 @@ export type SimulacionCadena = Esquemas["SimulacionCadena"];
 export type PasoSimulacion = Esquemas["PasoSchema"];
 export type ResumenSimulacion = Esquemas["ResumenSimulacionSchema"];
 export type Metricas = Esquemas["MetricasSchema"];
+export type CompilacionResumen = Esquemas["CompilacionResumen"];
 export type Objetivo = Esquemas["CompilarPeticion"]["objetivos"][number];
 
 export type Severidad = "ERROR" | "ADVERTENCIA";
@@ -78,4 +79,23 @@ export interface ErrorApi {
   codigo: string;
   mensaje: string;
   detalles: unknown[];
+}
+
+/** Una transacción de la muestra de /simulaciones (columnas de dbo.transaccion + decisión). */
+export interface FilaMuestra {
+  tx_id: number;
+  monto_tx: number;
+  promedio_30d: number;
+  moneda: string;
+  pais_origen: string;
+  canal: string;
+  hora_tx: number;
+  intentos_1h: number;
+  score_dispositivo: number;
+  es_tarjeta_nueva: boolean;
+  es_internacional: boolean;
+  es_fraude_simulado: boolean;
+  decision: Accion;
+  regla_id: number | null;
+  regla: string | null;
 }

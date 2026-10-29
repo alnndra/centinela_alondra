@@ -22,9 +22,19 @@ const MILISEGUNDOS = new Intl.NumberFormat("es", {
 });
 const ENTERO = new Intl.NumberFormat("es");
 
-/** 1.4 → "1,4 ms", como el prototipo. */
+const SUBMILISEGUNDO = new Intl.NumberFormat("es", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 3,
+});
+
+/** 1.4 → "1,4 ms", como el prototipo; bajo 1 ms se ven hasta 3 decimales ("0,004 ms"). */
 export function formatoMs(ms: number): string {
-  return `${MILISEGUNDOS.format(ms)} ms`;
+  return `${(ms > 0 && ms < 1 ? SUBMILISEGUNDO : MILISEGUNDOS).format(ms)} ms`;
+}
+
+/** 1 → "1 error", 2 → "2 errores". */
+export function errores(n: number): string {
+  return `${n} ${n === 1 ? "error" : "errores"}`;
 }
 
 export function formatoEntero(n: number): string {

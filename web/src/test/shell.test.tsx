@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { AppShell } from "@/app/layout/AppShell";
 import { NAVEGACION } from "@/app/layout/navegacion";
 import { useTema } from "@/app/tema";
-import { PaginaPendiente } from "@/features/PaginaPendiente";
+import { PageHeader } from "@/app/layout/PageHeader";
 import { Route, Routes } from "react-router-dom";
 
 import { renderizar } from "./utilidades";
@@ -16,14 +16,9 @@ function App() {
       <Route element={<AppShell />}>
         <Route
           path="/"
-          element={
-            <PaginaPendiente grupo="Compilador" titulo="Compilar regla antifraude" paso={19} />
-          }
+          element={<PageHeader migas={["Compilador"]} titulo="Compilar regla antifraude" />}
         />
-        <Route
-          path="/reglas"
-          element={<PaginaPendiente grupo="Operación" titulo="Reglas" paso={21} />}
-        />
+        <Route path="/reglas" element={<PageHeader migas={["Operación"]} titulo="Reglas" />} />
       </Route>
     </Routes>
   );

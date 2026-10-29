@@ -56,7 +56,7 @@ def test_salud_y_documentacion(cliente: TestClient) -> None:
         f"{API}/automatas/{{automata_id}}", f"{API}/automatas/{{automata_id}}/simular",
         f"{API}/gramatica", f"{API}/simulaciones",
         f"{API}/dashboard/metricas", f"{API}/arboles/{{compilacion_id}}/{{tipo}}.svg",
-        f"{API}/reportes/compilacion/{{compilacion_id}}.pdf",
+        f"{API}/reportes/compilacion/{{compilacion_id}}.pdf", f"{API}/compilaciones",
     } <= rutas  # fmt: skip
 
 
@@ -304,3 +304,55 @@ def test_reporte_de_compilacion_inexistente_es_404(cliente: TestClient) -> None:
     r = cliente.get(f"{API}/reportes/compilacion/999999.pdf")
     assert r.status_code == 404
     assert _error(r)["codigo"] == "COMPILACION_NO_ENCONTRADA"
+
+
+# ---------------------------------------------------------------- historial de compilaciones
+def test_compilaciones_recientes_primero_y_por_regla(cliente: TestClient) -> None:
+    rid = cliente.post(f"{API}/reglas", json={"nombre": "Ref", "codigo_fuente": REFERENCIA}).json()[
+        "id"
+    ]
+    cliente.put(f"{API}/reglas/{rid}", json={"codigo_fuente": E02})
+    suelta = cliente.post(f"{API}/compilar", json={"codigo": E02}).json()["compilacion_id"]
+    cliente.post(f"{API}/compilar", json={"codigo": E02, "objetivos": []})  # no se registra
+
+    todas = cliente.get(f"{API}/compilaciones").json()
+    assert [c["id"] for c in todas] == sorted((c["id"] for c in todas), reverse=True)
+    assert todas[0]["id"] == suelta
+    assert todas[0] | {"creado_en": None} == {
+        "id": suelta, "regla_id": None, "exitosa": False, "objetivo": "sql,python,json",
+        "tiempo_ms": todas[0]["tiempo_ms"], "creado_en": None, "codigo_fuente": E02,
+        "errores": 1, "advertencias": 0, "codigos": ["SEM002"],
+    }  # fmt: skip
+
+    historial = cliente.get(f"{API}/compilaciones", params={"regla_id": rid}).json()
+    assert [c["exitosa"] for c in historial] == [False, True]  # la edición con error y la original
+    assert {c["regla_id"] for c in historial} == {rid}
+    assert len(cliente.get(f"{API}/compilaciones", params={"limite": 1}).json()) == 1
+
+
+def test_compilaciones_de_regla_inexistente_es_404(cliente: TestClient) -> None:
+    r = cliente.get(f"{API}/compilaciones", params={"regla_id": 999999})
+    assert r.status_code == 404
+    assert _error(r)["codigo"] == "REGLA_NO_ENCONTRADA"
+
+
+@pytest.mark.parametrize("limite", [0, 501])
+def test_limite_de_compilaciones_fuera_de_rango_es_422(cliente: TestClient, limite: int) -> None:
+    assert cliente.get(f"{API}/compilaciones", params={"limite": limite}).status_code == 422
+
+
+def test_simulacion_devuelve_una_muestra_con_la_regla_aplicada(cliente: TestClient) -> None:
+    rid = cliente.post(f"{API}/reglas", json={"nombre": "Ref", "codigo_fuente": REFERENCIA}).json()[
+        "id"
+    ]
+    cliente.post(f"{API}/reglas/{rid}/activar")
+    muestra = cliente.post(f"{API}/simulaciones", json={"n_transacciones": 2000}).json()["muestra"]
+    assert len(muestra) == 20
+    assert [m["tx_id"] for m in muestra] == sorted(m["tx_id"] for m in muestra)
+    bloqueadas = [m for m in muestra if m["decision"] == "BLOQUEAR"]
+    assert bloqueadas and all(m["regla_id"] == rid for m in bloqueadas)
+    assert all(m["regla"] == "Monto atipico extranjero" for m in bloqueadas)
+    assert all(
+        m["regla_id"] is None and m["regla"] is None for m in muestra if m["decision"] == "PERMITIR"
+    )
+    assert {"monto_tx", "pais_origen", "es_fraude_simulado"} <= set(muestra[0])

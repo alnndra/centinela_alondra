@@ -10,7 +10,11 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: { DEFAULT: token("primary"), hover: token("primary-hover"), fg: token("primary-fg") },
+        primary: {
+          DEFAULT: token("primary"),
+          hover: token("primary-hover"),
+          fg: token("primary-fg"),
+        },
         bg: token("bg"),
         card: token("card"),
         line: token("line"),
@@ -18,7 +22,11 @@ export default {
         muted: token("muted"),
         chip: token("chip"),
         code: token("code"),
-        sidebar: { DEFAULT: token("sidebar"), fg: token("sidebar-fg"), muted: token("sidebar-muted") },
+        sidebar: {
+          DEFAULT: token("sidebar"),
+          fg: token("sidebar-fg"),
+          muted: token("sidebar-muted"),
+        },
         success: { DEFAULT: token("success"), bg: token("success-bg") },
         warning: { DEFAULT: token("warning"), bg: token("warning-bg") },
         danger: { DEFAULT: token("danger"), bg: token("danger-bg") },
@@ -33,7 +41,12 @@ export default {
           operador: "#89DDFF",
           comentario: "#637777",
         },
-        diagrama: { borde: "#1F3864", noTerminal: "#D9E2F3", operacion: "#FCE4D6", salida: "#E2EFDA" },
+        diagrama: {
+          borde: "#1F3864",
+          noTerminal: "#D9E2F3",
+          operacion: "#FCE4D6",
+          salida: "#E2EFDA",
+        },
       },
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
@@ -51,6 +64,12 @@ export default {
       borderRadius: { chip: "6px", control: "8px", card: "12px" },
       boxShadow: { flotante: "0 8px 24px rgba(16,24,40,.12)" },
       gap: { grid: "14px" },
+      keyframes: {
+        deslizar: {
+          "0%": { transform: "translateX(-100%)" },
+          "100%": { transform: "translateX(300%)" },
+        },
+      },
     },
   },
   plugins: [animate],

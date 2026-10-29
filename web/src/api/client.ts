@@ -1,6 +1,7 @@
 /** Cliente HTTP tipado de la API (/api/v1). Todos los errores llegan como ApiError. */
 import type {
   AutomataResumen,
+  CompilacionResumen,
   DatosAutomata,
   ErrorApi,
   Gramatica,
@@ -79,6 +80,13 @@ export const api = {
     enviar<SimulacionCadena>("POST", `/automatas/${id}/simular`, { cadena }),
   gramatica: () => json<Gramatica>("/gramatica"),
   texto: async (url: string) => (await solicitar(url.replace(API_URL, ""))).text(),
+
+  compilaciones: (reglaId?: number | null, limite = 50) =>
+    json<CompilacionResumen[]>(
+      `/compilaciones?limite=${limite}${reglaId != null ? `&regla_id=${reglaId}` : ""}`,
+    ),
+  pdf: async (compilacionId: number) =>
+    (await solicitar(`/reportes/compilacion/${compilacionId}.pdf`)).blob(),
 
   reglas: (estado?: string) => json<Regla[]>(`/reglas${estado ? `?estado=${estado}` : ""}`),
   regla: (id: number) => json<Regla>(`/reglas/${id}`),

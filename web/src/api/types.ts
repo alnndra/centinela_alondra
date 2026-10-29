@@ -42,6 +42,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/compilaciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista las compilaciones registradas, de la más reciente a la más antigua */
+        get: operations["listar_api_v1_compilaciones_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reglas": {
         parameters: {
             query?: never;
@@ -276,6 +293,32 @@ export interface components {
              */
             archivo: string;
         };
+        /**
+         * CompilacionResumen
+         * @description Una compilación registrada (historial de reglas, reportes y dashboard).
+         */
+        CompilacionResumen: {
+            /** Id */
+            id: number;
+            /** Regla Id */
+            regla_id: number | null;
+            /** Exitosa */
+            exitosa: boolean;
+            /** Objetivo */
+            objetivo: string;
+            /** Tiempo Ms */
+            tiempo_ms: number;
+            /** Creado En */
+            creado_en: string | null;
+            /** Codigo Fuente */
+            codigo_fuente: string;
+            /** Errores */
+            errores: number;
+            /** Advertencias */
+            advertencias: number;
+            /** Codigos */
+            codigos: string[];
+        };
         /** CompilarPeticion */
         CompilarPeticion: {
             /**
@@ -484,6 +527,13 @@ export interface components {
             };
             /** Duracion Ms */
             duracion_ms: number;
+            /**
+             * Muestra
+             * @description Hasta 20 transacciones con su decisión y la regla que la tomó (la mitad marcadas por alguna regla).
+             */
+            muestra: {
+                [key: string]: unknown;
+            }[];
         };
         /** SimboloSchema */
         SimboloSchema: {
@@ -620,6 +670,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultadoCompilacion"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_api_v1_compilaciones_get: {
+        parameters: {
+            query?: {
+                /** @description Solo el historial de esta regla */
+                regla_id?: number | null;
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompilacionResumen"][];
                 };
             };
             /** @description Validation Error */

@@ -117,6 +117,8 @@ describe("utilidades", () => {
 
   it("formatea milisegundos como el prototipo", () => {
     expect(formatoMs(1.4)).toBe("1,4 ms");
+    expect(formatoMs(0.0042)).toBe("0,004 ms");
+    expect(formatoMs(0)).toBe("0,0 ms");
   });
 
   it("reconstruye las formas sentenciales de la derivación", () => {

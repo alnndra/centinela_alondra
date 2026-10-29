@@ -89,6 +89,14 @@ class ServicioReglas:
             raise CompilacionNoEncontradaError(f"No existe la compilación {compilacion_id}.")
         return compilacion
 
+    def compilaciones(
+        self, regla_id: int | None = None, limite: int = 50
+    ) -> list[CompilacionRegistro]:
+        """Compilaciones registradas, de la más reciente a la más antigua."""
+        if regla_id is not None:
+            self.obtener(regla_id)  # 404 si la regla no existe
+        return self._uow.compilaciones.listar(regla_id, limite)
+
     def recompilar(self, compilacion_id: int) -> CompilationResult:
         """Vuelve a compilar el código de una compilación guardada (es determinista)."""
         return self._compilador.compilar(self.compilacion(compilacion_id).codigo_fuente, OBJETIVOS)

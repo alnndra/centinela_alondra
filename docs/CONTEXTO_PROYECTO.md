@@ -376,7 +376,7 @@ PROGRAMA ⇒ REGLA
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| POST | `/compilar` | body `{codigo, objetivos?: ["sql","python","json"]}` → `CompilationResult` (JSON) |
+| POST | `/compilar` | body `{codigo, objetivos?: ["sql","python","json"]}` → `CompilationResult` (JSON) + `compilacion_id`; `objetivos: []` = solo análisis (validación en vivo del editor), no se registra y devuelve `compilacion_id: null` |
 | POST | `/compilar/archivo` | multipart `.cnl` (≤ 1 MB) → igual |
 | GET | `/automatas` | lista de autómatas disponibles |
 | GET | `/automatas/{id}?formato=svg\|json` | AFND/AFD, tabla de transiciones |
@@ -384,9 +384,10 @@ PROGRAMA ⇒ REGLA
 | GET | `/gramatica` | G = (V, T, P, S) |
 | GET/POST/PUT/DELETE | `/reglas[/{id}]` | CRUD (DELETE = desactivar lógico) |
 | POST | `/reglas/{id}/activar` | 409 si la última compilación tiene errores |
-| POST | `/simulaciones` | `{n_transacciones=10000, semilla=42}` → resumen |
+| POST | `/simulaciones` | `{n_transacciones=10000, semilla=42}` → resumen + `muestra` (hasta 20 transacciones con su decisión y la regla aplicada) |
 | GET | `/dashboard/metricas` | compilaciones ok/error, errores por fase/código, decisiones, latencia p50/p95 |
 | GET | `/reportes/compilacion/{id}.pdf` | reporte PDF |
+| GET | `/compilaciones?regla_id=&limite=50` | historial de compilaciones (más recientes primero; `limite` 1–500) para Reglas, Reportes y Dashboard |
 | GET | `/arboles/{compilacion_id}/{sintactico\|semantico}.svg` | SVG |
 
 ---

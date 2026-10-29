@@ -988,6 +988,45 @@
           }
         },
         {
+          "name": "Historial de compilaciones de la regla",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Solo de la regla', () => pm.expect(pm.response.json().map(c => c.regla_id)).to.satisfy(ids => ids.every(i => i === Number(pm.collectionVariables.get('reglaId')))));",
+                  "pm.test('Incluye la edición con error', () => pm.expect(pm.response.json().some(c => !c.exitosa)).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compilaciones?regla_id={{reglaId}}&limite=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "compilaciones"
+              ],
+              "query": [
+                {
+                  "key": "regla_id",
+                  "value": "{{reglaId}}"
+                },
+                {
+                  "key": "limite",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "Regla inexistente → 404",
           "event": [
             {
@@ -1038,6 +1077,7 @@
                   "pm.test('Suma 2 000', () => pm.expect(s.decisiones.BLOQUEAR + s.decisiones.REVISAR + s.decisiones.PERMITIR).to.eql(2000));",
                   "pm.test('Bloquea algo', () => pm.expect(s.decisiones.BLOQUEAR).to.be.above(0));",
                   "pm.test('p95 por transacción < 1 ms', () => pm.expect(s.latencia_ms.p95).to.be.below(1));",
+                  "pm.test('Muestra de 20 con la regla aplicada', () => pm.expect(s.muestra.length).to.eql(20));",
                   "pm.collectionVariables.set('simulacionId', s.simulacion_id);"
                 ]
               }

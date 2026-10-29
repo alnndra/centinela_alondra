@@ -10,6 +10,7 @@ from centinela.api.errores import registrar_manejadores, respuesta_error
 from centinela.api.routers import (
     arboles,
     automatas,
+    compilaciones,
     compilar,
     dashboard,
     gramatica,
@@ -64,7 +65,8 @@ def crear_app() -> FastAPI:
         return await siguiente(request)
 
     registrar_manejadores(app)
-    routers = (compilar, reglas, automatas, gramatica, arboles, simulaciones, dashboard, reportes)
+    routers = [compilar, compilaciones, reglas, automatas, gramatica, arboles, simulaciones]
+    routers += [dashboard, reportes]
     for modulo in routers:
         app.include_router(modulo.router, prefix=PREFIJO)
 

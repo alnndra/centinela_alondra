@@ -1,12 +1,14 @@
 import { lazy } from "react";
 import { createBrowserRouter, type RouteObject } from "react-router-dom";
 
-import { PaginaPendiente } from "@/features/PaginaPendiente";
-
 import { AppShell } from "./layout/AppShell";
 import { Cargando, NoEncontrada } from "./layout/Auxiliares";
 
 const CompilarPage = lazy(() => import("@/features/compilar/CompilarPage"));
+const DashboardPage = lazy(() => import("@/features/dashboard/DashboardPage"));
+const ReglasPage = lazy(() => import("@/features/reglas/ReglasPage"));
+const ReportesPage = lazy(() => import("@/features/reportes/ReportesPage"));
+const SimulacionPage = lazy(() => import("@/features/simulacion/SimulacionPage"));
 const EstilosPage = lazy(() => import("@/features/estilos/EstilosPage"));
 const LenguajePage = lazy(() => import("@/features/lenguaje/LenguajePage"));
 const ProcesoPage = lazy(() => import("@/features/proceso/ProcesoPage"));
@@ -40,18 +42,37 @@ export const rutas: RouteObject[] = [
           </Cargando>
         ),
       },
-      { path: "reglas", element: <PaginaPendiente grupo="Operación" titulo="Reglas" paso={21} /> },
+      {
+        path: "reglas",
+        element: (
+          <Cargando>
+            <ReglasPage />
+          </Cargando>
+        ),
+      },
       {
         path: "simulacion",
-        element: <PaginaPendiente grupo="Operación" titulo="Simulación" paso={21} />,
+        element: (
+          <Cargando>
+            <SimulacionPage />
+          </Cargando>
+        ),
       },
       {
         path: "dashboard",
-        element: <PaginaPendiente grupo="Operación" titulo="Dashboard" paso={21} />,
+        element: (
+          <Cargando>
+            <DashboardPage />
+          </Cargando>
+        ),
       },
       {
         path: "reportes",
-        element: <PaginaPendiente grupo="Operación" titulo="Reportes" paso={21} />,
+        element: (
+          <Cargando>
+            <ReportesPage />
+          </Cargando>
+        ),
       },
       {
         path: "estilos",
