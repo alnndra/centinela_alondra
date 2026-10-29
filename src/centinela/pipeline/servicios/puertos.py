@@ -95,10 +95,15 @@ class RepositorioSimulaciones(Protocol):
 
 
 class UnidadDeTrabajo(Protocol):
-    catalogo: RepositorioCatalogo
-    reglas: RepositorioReglas
-    compilaciones: RepositorioCompilaciones
-    simulaciones: RepositorioSimulaciones
+    # propiedades de solo lectura: una implementación puede exponer subtipos (covarianza)
+    @property
+    def catalogo(self) -> RepositorioCatalogo: ...
+    @property
+    def reglas(self) -> RepositorioReglas: ...
+    @property
+    def compilaciones(self) -> RepositorioCompilaciones: ...
+    @property
+    def simulaciones(self) -> RepositorioSimulaciones: ...
 
     def commit(self) -> None: ...
     def rollback(self) -> None: ...

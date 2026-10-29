@@ -1,0 +1,274 @@
+"""API REST (§10) con TestClient sobre SQLite: contratos, errores uniformes y límites."""
+
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from centinela.api import deps
+from centinela.api.main import crear_app
+from centinela.infrastructure.db.migraciones import aplicar_migraciones
+from centinela.infrastructure.db.repositories import UnidadDeTrabajoSql
+from centinela.infrastructure.db.session import crear_motor, fabrica_sesiones
+
+RAIZ = Path(__file__).resolve().parents[2]
+REFERENCIA = (RAIZ / "ejemplos" / "referencia.cnl").read_text(encoding="utf-8")
+E02 = "SI PAIS_ORIGEN == 5000 ENTONCES BLOQUEAR"
+API = "/api/v1"
+
+
+@pytest.fixture
+def cliente(tmp_path: Path) -> Iterator[TestClient]:
+    url = f"sqlite:///{(tmp_path / 'api.db').as_posix()}"
+    aplicar_migraciones(url)
+    motor = crear_motor(url)
+    fabrica = fabrica_sesiones(motor)
+
+    def uow_de_prueba() -> Iterator[UnidadDeTrabajoSql]:
+        with fabrica() as sesion:
+            yield UnidadDeTrabajoSql(sesion)
+
+    app = crear_app()
+    app.dependency_overrides[deps.obtener_uow] = uow_de_prueba
+    with TestClient(app, raise_server_exceptions=False) as cliente:
+        yield cliente
+    motor.dispose()
+
+
+def _error(respuesta) -> dict:  # type: ignore[no-untyped-def,type-arg]
+    cuerpo = respuesta.json()
+    assert set(cuerpo) == {"error"}
+    assert set(cuerpo["error"]) == {"codigo", "mensaje", "detalles"}
+    return cuerpo["error"]
+
+
+# ---------------------------------------------------------------- sistema y documentación
+def test_salud_y_documentacion(cliente: TestClient) -> None:
+    assert cliente.get(f"{API}/salud").json()["estado"] == "ok"
+    assert cliente.get("/docs").status_code == 200
+    rutas = set(cliente.get("/openapi.json").json()["paths"])
+    assert {
+        f"{API}/compilar", f"{API}/compilar/archivo", f"{API}/reglas", f"{API}/reglas/{{regla_id}}",
+        f"{API}/reglas/{{regla_id}}/activar", f"{API}/automatas",
+        f"{API}/automatas/{{automata_id}}", f"{API}/automatas/{{automata_id}}/simular",
+        f"{API}/gramatica", f"{API}/simulaciones",
+        f"{API}/dashboard/metricas", f"{API}/arboles/{{compilacion_id}}/{{tipo}}.svg",
+    } <= rutas  # fmt: skip
+
+
+def test_cors_permite_el_front(cliente: TestClient) -> None:
+    r = cliente.options(
+        f"{API}/compilar",
+        headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "POST"},
+    )
+    assert r.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+# ---------------------------------------------------------------- compilar
+def test_compilar_la_regla_de_referencia(cliente: TestClient) -> None:
+    r = cliente.post(f"{API}/compilar", json={"codigo": REFERENCIA})
+    assert r.status_code == 200
+    datos = r.json()
+    assert datos["exitosa"] is True
+    assert datos["compilacion_id"] >= 1
+    assert len(datos["tokens"]) == 21
+    assert datos["derivacion"][0] == "PROGRAMA ⇒ REGLA"
+    assert datos["arbol_sintactico"]["nombre"] == "PROGRAMA"
+    assert datos["ast"]["reglas"][0]["prioridad"] == 1
+    assert len(datos["tabla_simbolos"]) == 10
+    assert "dsl.v_decision_antifraude" in datos["traducciones"]["sql"]
+    assert set(datos["tiempos_ms"]) >= {"lexico", "sintactico", "semantico", "total"}
+
+
+def test_compilar_solo_algunos_objetivos(cliente: TestClient) -> None:
+    r = cliente.post(f"{API}/compilar", json={"codigo": REFERENCIA, "objetivos": ["python"]})
+    assert set(r.json()["traducciones"]) == {"python"}
+
+
+def test_una_regla_con_errores_responde_200_con_diagnosticos(cliente: TestClient) -> None:
+    datos = cliente.post(f"{API}/compilar", json={"codigo": E02}).json()
+    assert datos["exitosa"] is False
+    assert datos["traducciones"] == {}
+    d = datos["diagnosticos"][0]
+    assert (d["codigo"], d["fase"], d["linea"], d["columna"]) == ("SEM002", "SEMANTICO", 1, 3)
+
+
+@pytest.mark.parametrize(
+    ("codigo", "esperado"),
+    [
+        ("SI MONTO_TX > 50$0 ENTONCES BLOQUEAR", "LEX001"),
+        ("SI PAIS_ORIGEN == 'PE ENTONCES PERMITIR", "LEX002"),
+        ("MONTO_TX > 5000 ENTONCES BLOQUEAR", "SIN001"),
+        ("SI MONTO_TX > 5000 ENTONCES", "SIN002"),
+        ("SI (MONTO_TX > 5000 ENTONCES BLOQUEAR", "SIN003"),
+    ],
+)
+def test_diagnosticos_lexicos_y_sintacticos(
+    cliente: TestClient, codigo: str, esperado: str
+) -> None:
+    datos = cliente.post(f"{API}/compilar", json={"codigo": codigo}).json()
+    assert [d["codigo"] for d in datos["diagnosticos"]] == [esperado]
+    assert datos["ast"] is None
+
+
+def test_objetivo_invalido_da_error_uniforme_422(cliente: TestClient) -> None:
+    r = cliente.post(f"{API}/compilar", json={"codigo": REFERENCIA, "objetivos": ["cobol"]})
+    assert r.status_code == 422
+    error = _error(r)
+    assert error["codigo"] == "SOLICITUD_INVALIDA"
+    assert error["detalles"][0]["campo"].startswith("objetivos")
+
+
+def test_cuerpo_mayor_a_1_mb_es_413(cliente: TestClient) -> None:
+    # Entre 1 MB y 1 MB + holgura multipart: un JSON no tiene holgura.
+    r = cliente.post(f"{API}/compilar", json={"codigo": "#" + "x" * 1_060_000})
+    assert r.status_code == 413
+    assert _error(r)["codigo"] == "DEMASIADO_GRANDE"
+
+
+# ---------------------------------------------------------------- compilar archivo
+def test_compilar_archivo_cnl(cliente: TestClient) -> None:
+    archivo = ("referencia.cnl", REFERENCIA.encode("utf-8"), "text/plain")
+    datos = cliente.post(f"{API}/compilar/archivo", files={"archivo": archivo}).json()
+    assert datos["exitosa"] is True
+    assert "a partir de referencia.cnl" in datos["traducciones"]["sql"]
+
+
+def test_archivo_con_otra_extension_es_415(cliente: TestClient) -> None:
+    r = cliente.post(f"{API}/compilar/archivo", files={"archivo": ("x.txt", b"SI", "text/plain")})
+    assert r.status_code == 415
+    assert _error(r)["codigo"] == "TIPO_NO_SOPORTADO"
+
+
+def test_archivo_mayor_a_1_mb_es_413(cliente: TestClient) -> None:
+    grande = b"#" + b"x" * (1_048_576 + 10)
+    r = cliente.post(f"{API}/compilar/archivo", files={"archivo": ("g.cnl", grande, "text/plain")})
+    assert r.status_code == 413
+
+
+def test_archivo_que_no_es_utf8_es_422(cliente: TestClient) -> None:
+    latin = "SI X == 'ñ'".encode("latin-1")
+    r = cliente.post(f"{API}/compilar/archivo", files={"archivo": ("l.cnl", latin, "text/plain")})
+    assert r.status_code == 422
+    assert "UTF-8" in _error(r)["mensaje"]
+
+
+# ---------------------------------------------------------------- reglas
+def test_flujo_completo_de_una_regla(cliente: TestClient) -> None:
+    r = cliente.post(f"{API}/reglas", json={"nombre": "Ref", "codigo_fuente": REFERENCIA})
+    assert r.status_code == 201
+    regla = r.json()
+    assert (regla["estado"], regla["accion"], regla["version"]) == ("COMPILADA", "BLOQUEAR", 1)
+    rid = regla["id"]
+
+    assert cliente.get(f"{API}/reglas/{rid}").json()["nombre"] == "Ref"
+    assert cliente.post(f"{API}/reglas/{rid}/activar").json()["estado"] == "ACTIVA"
+    assert [r["id"] for r in cliente.get(f"{API}/reglas", params={"estado": "ACTIVA"}).json()] == [
+        rid
+    ]
+
+    editada = cliente.put(f"{API}/reglas/{rid}", json={"codigo_fuente": E02}).json()
+    assert (editada["version"], editada["estado"]) == (2, "BORRADOR")
+    r = cliente.post(f"{API}/reglas/{rid}/activar")
+    assert r.status_code == 409
+    assert _error(r)["codigo"] == "REGLA_NO_ACTIVABLE"
+
+    assert cliente.delete(f"{API}/reglas/{rid}").json()["estado"] == "INACTIVA"
+    assert len(cliente.get(f"{API}/reglas").json()) == 1  # el borrado es lógico
+
+
+def test_nombre_duplicado_es_409(cliente: TestClient) -> None:
+    cliente.post(f"{API}/reglas", json={"nombre": "R", "codigo_fuente": REFERENCIA})
+    r = cliente.post(f"{API}/reglas", json={"nombre": "R", "codigo_fuente": REFERENCIA})
+    assert r.status_code == 409
+    assert _error(r)["codigo"] == "REGLA_DUPLICADA"
+
+
+def test_regla_inexistente_es_404(cliente: TestClient) -> None:
+    r = cliente.get(f"{API}/reglas/999")
+    assert r.status_code == 404
+    assert _error(r)["codigo"] == "REGLA_NO_ENCONTRADA"
+
+
+def test_estado_invalido_es_422(cliente: TestClient) -> None:
+    assert cliente.get(f"{API}/reglas", params={"estado": "OTRO"}).status_code == 422
+
+
+# ---------------------------------------------------------------- autómatas y gramática
+def test_automatas(cliente: TestClient) -> None:
+    lista = cliente.get(f"{API}/automatas").json()
+    assert len(lista) == 8
+    assert lista[0] == {
+        "id": "identificador", "nombre": "IDENTIFICADOR", "er": "[A-Z_][A-Z0-9_]*",
+        "tiene_afnd": True,
+    }  # fmt: skip
+    datos = cliente.get(f"{API}/automatas/identificador").json()
+    assert datos["afd"]["estados"] == ["q0", "q1", "qe"]
+    svg = cliente.get(f"{API}/automatas/numero", params={"formato": "svg"})
+    assert svg.headers["content-type"].startswith("image/svg+xml")
+    assert "<svg" in svg.text
+    assert cliente.get(f"{API}/automatas/nada").status_code == 404
+
+
+def test_simular_cadena(cliente: TestClient) -> None:
+    datos = cliente.post(
+        f"{API}/automatas/identificador/simular", json={"cadena": "MONTO_TX"}
+    ).json()
+    assert datos["aceptada"] is True
+    assert len(datos["pasos"]) == 8
+    assert datos["estados"][-1] == "q1"
+    rechazo = cliente.post(f"{API}/automatas/numero/simular", json={"cadena": "250."}).json()
+    assert rechazo["aceptada"] is False
+
+
+def test_gramatica(cliente: TestClient) -> None:
+    datos = cliente.get(f"{API}/gramatica").json()
+    assert datos["S"] == "PROGRAMA"
+    assert len(datos["T"]) == 24
+    assert datos["texto"].startswith("G = (V, T, P, S)")
+
+
+# ---------------------------------------------------------------- árboles
+def test_arboles_svg_de_una_compilacion(cliente: TestClient) -> None:
+    cid = cliente.post(f"{API}/compilar", json={"codigo": REFERENCIA}).json()["compilacion_id"]
+    for tipo in ("sintactico", "semantico"):
+        r = cliente.get(f"{API}/arboles/{cid}/{tipo}.svg")
+        assert r.status_code == 200
+        assert r.headers["content-type"].startswith("image/svg+xml")
+
+
+def test_arbol_de_una_compilacion_con_error_sintactico_es_409(cliente: TestClient) -> None:
+    cid = cliente.post(f"{API}/compilar", json={"codigo": "SI MONTO_TX >"}).json()["compilacion_id"]
+    assert cliente.get(f"{API}/arboles/{cid}/sintactico.svg").status_code == 409
+    assert cliente.get(f"{API}/arboles/{cid}/semantico.svg").status_code == 409
+    assert cliente.get(f"{API}/arboles/999/semantico.svg").status_code == 404
+
+
+# ---------------------------------------------------------------- simulación y dashboard
+def test_simulacion_y_dashboard(cliente: TestClient) -> None:
+    rid = cliente.post(f"{API}/reglas", json={"nombre": "Ref", "codigo_fuente": REFERENCIA}).json()[
+        "id"
+    ]
+    cliente.post(f"{API}/reglas/{rid}/activar")
+    resumen = cliente.post(f"{API}/simulaciones", json={"n_transacciones": 1000}).json()
+    assert resumen["n_transacciones"] == 1000
+    assert sum(resumen["decisiones"].values()) == 1000
+    assert resumen["reglas_activas"] == 1
+
+    m = cliente.get(f"{API}/dashboard/metricas").json()
+    assert m["simulacion_id"] == resumen["simulacion_id"]
+    assert m["decisiones"] == resumen["decisiones"]
+    assert m["compilaciones"]["total"] >= 1
+
+
+@pytest.mark.parametrize("n", [0, 100_001])
+def test_simulacion_fuera_de_rango_es_422(cliente: TestClient, n: int) -> None:
+    r = cliente.post(f"{API}/simulaciones", json={"n_transacciones": n})
+    assert r.status_code == 422
+
+
+def test_ruta_inexistente_tiene_error_uniforme(cliente: TestClient) -> None:
+    r = cliente.get(f"{API}/nada")
+    assert r.status_code == 404
+    assert _error(r)["codigo"] == "NO_ENCONTRADO"

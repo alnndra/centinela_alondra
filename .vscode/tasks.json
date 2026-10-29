@@ -37,6 +37,19 @@
       "type": "shell",
       "command": "docker compose up -d",
       "problemMatcher": []
+    },
+    {
+      "label": "API (uvicorn)",
+      "type": "shell",
+      "command": ".venv/Scripts/python.exe -m uvicorn centinela.api.main:app --reload --port 8000",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Postman: correr colección",
+      "type": "shell",
+      "command": "npx --yes newman@6 run tests/postman/centinela.postman_collection.json --working-dir .",
+      "problemMatcher": []
     }
   ]
 }

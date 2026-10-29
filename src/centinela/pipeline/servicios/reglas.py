@@ -32,6 +32,10 @@ class ReglaDuplicadaError(ValueError):
     pass
 
 
+class CompilacionNoEncontradaError(LookupError):
+    pass
+
+
 class ReglaNoActivableError(ValueError):
     """La última compilación de la regla tiene errores (la API responde 409)."""
 
@@ -73,6 +77,13 @@ class ServicioReglas:
         self._uow.commit()
         assert registro.id is not None
         return resultado, registro.id
+
+    def recompilar(self, compilacion_id: int) -> CompilationResult:
+        """Vuelve a compilar el código de una compilación guardada (es determinista)."""
+        compilacion = self._uow.compilaciones.obtener(compilacion_id)
+        if compilacion is None:
+            raise CompilacionNoEncontradaError(f"No existe la compilación {compilacion_id}.")
+        return self._compilador.compilar(compilacion.codigo_fuente, OBJETIVOS)
 
     def _aplicar_compilacion(self, regla: ReglaRegistro) -> ReglaRegistro:
         assert regla.id is not None

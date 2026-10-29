@@ -1,0 +1,1082 @@
+{
+  "info": {
+    "name": "CENTINELA API",
+    "description": "Pruebas de la API REST de CENTINELA (§10). Generada por scripts/construir_coleccion_postman.py; no editar a mano.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Sistema",
+      "item": [
+        {
+          "name": "Salud",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('ok', () => pm.expect(pm.response.json().estado).to.eql('ok'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/salud",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "salud"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Compilación",
+      "item": [
+        {
+          "name": "Compilar regla de referencia",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test('Compila sin errores', () => pm.expect(d.exitosa).to.be.true);",
+                  "pm.test('21 tokens', () => pm.expect(d.tokens.length).to.eql(21));",
+                  "pm.test('T-SQL con la vista', () => pm.expect(d.traducciones.sql).to.include('dsl.v_decision_antifraude'));",
+                  "pm.test('Python', () => pm.expect(d.traducciones.python).to.include('def evaluar(tx: dict) -> str:'));",
+                  "pm.test('Derivación', () => pm.expect(d.derivacion[0]).to.eql('PROGRAMA ⇒ REGLA'));",
+                  "pm.test('Compila en menos de 10 ms', () => pm.expect(d.tiempos_ms.total).to.be.below(10));",
+                  "pm.collectionVariables.set('compilacionId', d.compilacion_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/compilar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "compilar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"REGLA 'Monto atipico extranjero' PRIORIDAD 1:\\nSI MONTO_TX > PROMEDIO_30D * 3 Y PAIS_ORIGEN EN ['VE', 'NG'] ENTONCES BLOQUEAR\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "E02 → SEM002",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test('Rechazada', () => pm.expect(d.exitosa).to.be.false);",
+                  "pm.test('Diagnóstico SEM002', () => pm.expect(d.diagnosticos.map(x => x.codigo)).to.eql(['SEM002']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/compilar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "compilar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"SI PAIS_ORIGEN == 5000 ENTONCES BLOQUEAR\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "L01 → LEX001",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test('Rechazada', () => pm.expect(d.exitosa).to.be.false);",
+                  "pm.test('Diagnóstico LEX001', () => pm.expect(d.diagnosticos.map(x => x.codigo)).to.eql(['LEX001']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/compilar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "compilar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"SI MONTO_TX > 50$0 ENTONCES BLOQUEAR\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S02 → SIN002",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test('Rechazada', () => pm.expect(d.exitosa).to.be.false);",
+                  "pm.test('Diagnóstico SIN002', () => pm.expect(d.diagnosticos.map(x => x.codigo)).to.eql(['SIN002']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/compilar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "compilar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"SI MONTO_TX > 5000 ENTONCES\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Objetivo inválido → 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Error uniforme', () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e).to.have.all.keys('codigo', 'mensaje', 'detalles');",
+                  "  pm.expect(e.codigo).to.eql('SOLICITUD_INVALIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/compilar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "compilar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"SI PAIS_ORIGEN == 5000 ENTONCES BLOQUEAR\", \"objetivos\": [\"cobol\"]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Compilar archivo .cnl",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Compila', () => pm.expect(pm.response.json().exitosa).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compilar/archivo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "compilar",
+                "archivo"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "archivo",
+                  "type": "file",
+                  "src": "ejemplos/referencia.cnl"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cuerpo mayor a 1 MB → 413",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('grande', 'x'.repeat(1100000));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 413', () => pm.response.to.have.status(413));",
+                  "pm.test('Error uniforme', () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e).to.have.all.keys('codigo', 'mensaje', 'detalles');",
+                  "  pm.expect(e.codigo).to.eql('DEMASIADO_GRANDE');",
+                  "});",
+                  "pm.collectionVariables.unset('grande');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/compilar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "compilar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"#{{grande}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Proceso interno",
+      "item": [
+        {
+          "name": "Gramática",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('24 terminales', () => pm.expect(pm.response.json().T.length).to.eql(24));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gramatica",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gramatica"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Autómatas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('8 autómatas', () => pm.expect(pm.response.json().length).to.eql(8));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/automatas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "automatas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Autómata identificador (JSON)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('AFD q0, q1, qe', () => pm.expect(pm.response.json().afd.estados).to.eql(['q0', 'q1', 'qe']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/automatas/identificador",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "automatas",
+                "identificador"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Autómata número (SVG)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Es SVG', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('image/svg+xml'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/automatas/numero?formato=svg",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "automatas",
+                "numero"
+              ],
+              "query": [
+                {
+                  "key": "formato",
+                  "value": "svg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Simular MONTO_TX",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Aceptada', () => pm.expect(pm.response.json().aceptada).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/automatas/identificador/simular",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "automatas",
+                "identificador",
+                "simular"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"cadena\": \"MONTO_TX\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Árbol semántico (SVG)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Es SVG', () => pm.expect(pm.response.text()).to.include('<svg'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/arboles/{{compilacionId}}/semantico.svg",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "arboles",
+                "{{compilacionId}}",
+                "semantico.svg"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reglas",
+      "item": [
+        {
+          "name": "Crear regla",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('nombreRegla', 'Postman ' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.test('COMPILADA', () => pm.expect(r.estado).to.eql('COMPILADA'));",
+                  "pm.collectionVariables.set('reglaId', r.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reglas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reglas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\": \"{{nombreRegla}}\", \"codigo_fuente\": \"REGLA 'Monto atipico extranjero' PRIORIDAD 1:\\nSI MONTO_TX > PROMEDIO_30D * 3 Y PAIS_ORIGEN EN ['VE', 'NG'] ENTONCES BLOQUEAR\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Obtener regla",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Nombre', () => pm.expect(pm.response.json().nombre).to.eql(pm.collectionVariables.get('nombreRegla')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reglas/{{reglaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reglas",
+                "{{reglaId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Nombre duplicado → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Error uniforme', () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e).to.have.all.keys('codigo', 'mensaje', 'detalles');",
+                  "  pm.expect(e.codigo).to.eql('REGLA_DUPLICADA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reglas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reglas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\": \"{{nombreRegla}}\", \"codigo_fuente\": \"SI MONTO_TX > 1 ENTONCES BLOQUEAR\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Activar regla",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('ACTIVA', () => pm.expect(pm.response.json().estado).to.eql('ACTIVA'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reglas/{{reglaId}}/activar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reglas",
+                "{{reglaId}}",
+                "activar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Editar con error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Versión 2', () => pm.expect(r.version).to.eql(2));",
+                  "pm.test('BORRADOR', () => pm.expect(r.estado).to.eql('BORRADOR'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reglas/{{reglaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reglas",
+                "{{reglaId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo_fuente\": \"SI PAIS_ORIGEN == 5000 ENTONCES BLOQUEAR\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Activar regla con error → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Error uniforme', () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e).to.have.all.keys('codigo', 'mensaje', 'detalles');",
+                  "  pm.expect(e.codigo).to.eql('REGLA_NO_ACTIVABLE');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reglas/{{reglaId}}/activar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reglas",
+                "{{reglaId}}",
+                "activar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Corregir la regla",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('COMPILADA', () => pm.expect(pm.response.json().estado).to.eql('COMPILADA'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reglas/{{reglaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reglas",
+                "{{reglaId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo_fuente\": \"REGLA 'Monto atipico extranjero' PRIORIDAD 1:\\nSI MONTO_TX > PROMEDIO_30D * 3 Y PAIS_ORIGEN EN ['VE', 'NG'] ENTONCES BLOQUEAR\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Activar regla corregida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reglas/{{reglaId}}/activar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reglas",
+                "{{reglaId}}",
+                "activar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar activas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Incluye la regla', () => pm.expect(pm.response.json().map(r => r.id)).to.include(Number(pm.collectionVariables.get('reglaId'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reglas?estado=ACTIVA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reglas"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "ACTIVA"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Regla inexistente → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Error uniforme', () => {",
+                  "  const e = pm.response.json().error;",
+                  "  pm.expect(e).to.have.all.keys('codigo', 'mensaje', 'detalles');",
+                  "  pm.expect(e.codigo).to.eql('REGLA_NO_ENCONTRADA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reglas/999999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reglas",
+                "999999999"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Simulación y dashboard",
+      "item": [
+        {
+          "name": "Simular 2 000 transacciones",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const s = pm.response.json();",
+                  "pm.test('Suma 2 000', () => pm.expect(s.decisiones.BLOQUEAR + s.decisiones.REVISAR + s.decisiones.PERMITIR).to.eql(2000));",
+                  "pm.test('Bloquea algo', () => pm.expect(s.decisiones.BLOQUEAR).to.be.above(0));",
+                  "pm.test('p95 por transacción < 1 ms', () => pm.expect(s.latencia_ms.p95).to.be.below(1));",
+                  "pm.collectionVariables.set('simulacionId', s.simulacion_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/simulaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "simulaciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"n_transacciones\": 2000, \"semilla\": 42}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Dashboard",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const m = pm.response.json();",
+                  "pm.test('Última simulación', () => pm.expect(m.simulacion_id).to.eql(pm.collectionVariables.get('simulacionId')));",
+                  "pm.test('Hay compilaciones con error', () => pm.expect(m.compilaciones.con_error).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/metricas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard",
+                "metricas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Desactivar regla (borrado lógico)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('INACTIVA', () => pm.expect(pm.response.json().estado).to.eql('INACTIVA'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reglas/{{reglaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reglas",
+                "{{reglaId}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api/v1"
+    },
+    {
+      "key": "compilacionId",
+      "value": ""
+    },
+    {
+      "key": "reglaId",
+      "value": ""
+    },
+    {
+      "key": "nombreRegla",
+      "value": ""
+    },
+    {
+      "key": "simulacionId",
+      "value": ""
+    }
+  ]
+}
