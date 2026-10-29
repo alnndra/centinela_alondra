@@ -39,7 +39,13 @@ export const useEditor = create<EstadoEditor>()(
     {
       name: "centinela-editor",
       storage: createJSONStorage(() => sessionStorage),
-      partialize: ({ codigo, archivo, reglaId }) => ({ codigo, archivo, reglaId }),
+      // la API no expone una compilación por id: el resultado se guarda en la sesión para /proceso/:id
+      partialize: ({ codigo, archivo, reglaId, resultado }) => ({
+        codigo,
+        archivo,
+        reglaId,
+        resultado,
+      }),
     },
   ),
 );

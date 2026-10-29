@@ -8,6 +8,8 @@ import { Cargando, NoEncontrada } from "./layout/Auxiliares";
 
 const CompilarPage = lazy(() => import("@/features/compilar/CompilarPage"));
 const EstilosPage = lazy(() => import("@/features/estilos/EstilosPage"));
+const LenguajePage = lazy(() => import("@/features/lenguaje/LenguajePage"));
+const ProcesoPage = lazy(() => import("@/features/proceso/ProcesoPage"));
 
 export const rutas: RouteObject[] = [
   {
@@ -24,11 +26,19 @@ export const rutas: RouteObject[] = [
       },
       {
         path: "proceso/:compilacionId?",
-        element: <PaginaPendiente grupo="Compilador" titulo="Proceso interno" paso={20} />,
+        element: (
+          <Cargando>
+            <ProcesoPage />
+          </Cargando>
+        ),
       },
       {
         path: "lenguaje",
-        element: <PaginaPendiente grupo="Compilador" titulo="Lenguaje y gramática" paso={20} />,
+        element: (
+          <Cargando>
+            <LenguajePage />
+          </Cargando>
+        ),
       },
       { path: "reglas", element: <PaginaPendiente grupo="Operación" titulo="Reglas" paso={21} /> },
       {

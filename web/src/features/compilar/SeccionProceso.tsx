@@ -16,14 +16,7 @@ import { TokenTable } from "@/components/TokenTable";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-
-/** Autómata del contexto §3.3 que reconoce cada tipo de token. */
-const AUTOMATA_DE_TOKEN: Record<string, string> = {
-  IDENTIFICADOR: "identificador",
-  NUMERO: "numero",
-  CADENA: "cadena",
-  OP_RELACIONAL: "op_relacional",
-};
+import { AUTOMATA_DE_TOKEN } from "@/lib/automatas";
 
 function SinDatos({ texto }: { texto: string }) {
   return <EmptyState icono={Network} titulo="Sin datos" descripcion={texto} />;
