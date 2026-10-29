@@ -4,7 +4,7 @@ Claude Code marca cada paso al terminarlo: `[x]`, fecha y una línea de resumen.
 
 ## Fase 1 — Base
 - [x] Paso 01 — Verificar entorno — 2026-10-29: Python 3.12.10, Java 20, Node 24, Docker 29.8, Git 2.42, Graphviz 16.1, gh 2.103, ODBC 18 ✔
-- [ ] Paso 02 — Git y repositorio ⏸
+- [x] Paso 02 — Git y repositorio ⏸ — 2026-10-29: repo privado https://github.com/straytg/centinela-dsl-antifraude, rama main publicada
 - [ ] Paso 03 — Esqueleto y tooling
 - [ ] ✅ Checkpoint Fase 1
 
