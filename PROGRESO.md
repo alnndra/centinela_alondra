@@ -13,7 +13,7 @@ Claude Code marca cada paso al terminarlo: `[x]`, fecha y una línea de resumen.
 - [x] Paso 05 — Dominio — 2026-10-29: tipos, AST + Visitor, diagnósticos (15 códigos), catálogo de 10 campos, 8 autómatas con subconjuntos/tabla δ/simulación, CompilationResult; mypy strict ✔, cobertura domain 99 %
 - [x] Paso 06 — Lexer, parser y errores — 2026-10-29: tabla de tokens §9.3 idéntica al TF; L01→LEX001, L02→LEX002, S01→SIN001, S02→SIN002, S03→SIN003 con línea/columna (base 0); ANTLR crudo en detalle_tecnico; árbol con G en MAYÚSCULAS
 - [x] Paso 07 — Constructor del AST — 2026-10-29: Visitor ANTLR → AST; golden Fig. 15 ✔, `A Y B O C` = (A Y B) O C ✔, `1 - 2 - 3` = (1 - 2) - 3 ✔, agrupaciones sin nodo, Literal tipado; Regla.pos = posición del SI
-- [ ] Paso 08 — Análisis semántico
+- [x] Paso 08 — Análisis semántico — 2026-10-29: tabla de símbolos, verificador de tipos ↑/↓, SEM001–SEM010 como estrategias; E01–E05 ✔, referencia sin diagnósticos con tipos de la Fig. 15, 0 falsos positivos; corpus inicial (V01–V04, L01–L02, S01–S03, E01–E05)
 - [ ] Paso 09 — Traductores
 - [ ] Paso 10 — Runtime y equivalencia
 - [ ] Paso 11 — Orquestador y CLI

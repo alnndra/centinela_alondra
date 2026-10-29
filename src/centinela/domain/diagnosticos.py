@@ -88,7 +88,7 @@ CATALOGO_DIAGNOSTICOS: dict[str, Plantilla] = {
     "SEM007": Plantilla(
         _M,
         _E,
-        "el valor {valor} no es válido para {campo}: se espera {dominio}.",
+        "el valor {valor} está fuera del dominio de {campo} ({dominio}).",
         "Use un valor dentro del dominio del campo.",
     ),
     "SEM008": Plantilla(
