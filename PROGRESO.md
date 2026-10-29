@@ -1,0 +1,49 @@
+# Progreso de construcción — CENTINELA
+
+Claude Code marca cada paso al terminarlo: `[x]`, fecha y una línea de resumen.
+
+## Fase 1 — Base
+- [x] Paso 01 — Verificar entorno — 2026-10-29: Python 3.12.10, Java 20, Node 24, Docker 29.8, Git 2.42, Graphviz 16.1, gh 2.103, ODBC 18 ✔
+- [ ] Paso 02 — Git y repositorio ⏸
+- [ ] Paso 03 — Esqueleto y tooling
+- [ ] ✅ Checkpoint Fase 1
+
+## Fase 2 — Núcleo del compilador
+- [ ] Paso 04 — Gramática ANTLR y generación
+- [ ] Paso 05 — Dominio
+- [ ] Paso 06 — Lexer, parser y errores
+- [ ] Paso 07 — Constructor del AST
+- [ ] Paso 08 — Análisis semántico
+- [ ] Paso 09 — Traductores
+- [ ] Paso 10 — Runtime y equivalencia
+- [ ] Paso 11 — Orquestador y CLI
+- [ ] Paso 12 — Visualización
+- [ ] ✅ Checkpoint Fase 2
+
+## Fase 3 — Base de datos, API y PDF
+- [ ] Paso 13 — Levantar SQL Server ⏸
+- [ ] Paso 14 — Persistencia
+- [ ] Paso 15 — API REST
+- [ ] Paso 16 — Reporte PDF
+- [ ] ✅ Checkpoint Fase 3
+
+## Fase 4 — Front-end
+- [ ] Paso 17 — Sistema de diseño y App Shell
+- [ ] Paso 18 — Revisión visual del sistema de diseño ⏸
+- [ ] Paso 19 — Pantalla Compilar regla
+- [ ] Paso 20 — Proceso interno y Lenguaje
+- [ ] Paso 21 — Reglas, Simulación, Dashboard, Reportes
+- [ ] Paso 22 — Revisión visual completa ⏸
+- [ ] ✅ Checkpoint Fase 4
+
+## Fase 5 — Pruebas y métricas
+- [ ] Paso 23 — Corpus y pruebas del núcleo
+- [ ] Paso 24 — SonarQube ⏸
+- [ ] Paso 25 — Pruebas de API y E2E
+- [ ] Paso 26 — Línea base y métricas
+- [ ] ✅ Checkpoint Fase 5
+
+## Fase 6 — Cierre
+- [ ] Paso 27 — Documentación y versión v1.0.0
+- [ ] Paso 28 — Capturas de pantalla ⏸
+- [ ] Paso 29 — Entrega al documento del TF
