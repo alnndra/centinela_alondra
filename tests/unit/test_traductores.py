@@ -142,8 +142,11 @@ def test_lista_de_un_solo_elemento_es_tupla_en_python() -> None:
         ("MONTO_TX + PROMEDIO_30D * 3 > 10", "t.monto_tx + t.promedio_30d * 3 > 10"),
         ("MONTO_TX - (PROMEDIO_30D - 1) > 0", "t.monto_tx - (t.promedio_30d - 1) > 0"),
         ("MONTO_TX - PROMEDIO_30D - 1 > 0", "t.monto_tx - t.promedio_30d - 1 > 0"),
-        ("MONTO_TX / (PROMEDIO_30D / 2) > 1", "t.monto_tx / (t.promedio_30d / 2) > 1"),
-        ("(MONTO_TX * 2) / 4 > 1", "t.monto_tx * 2 / 4 > 1"),
+        (
+            "MONTO_TX / (PROMEDIO_30D / 2) > 1",
+            "CAST(t.monto_tx AS FLOAT) / (CAST(t.promedio_30d AS FLOAT) / 2) > 1",
+        ),
+        ("(MONTO_TX * 2) / 4 > 1", "CAST(t.monto_tx * 2 AS FLOAT) / 4 > 1"),
         ("MONTO_TX > (PROMEDIO_30D)", "t.monto_tx > t.promedio_30d"),
     ],
 )
@@ -309,3 +312,8 @@ def test_registro_de_objetivos() -> None:
     assert [traductor_para(o).nombre for o in OBJETIVOS] == ["sql", "python", "json"]
     with pytest.raises(ValueError, match="desconocido"):
         traductor_para("cobol")
+
+
+def test_la_division_en_sql_es_real_como_en_python() -> None:
+    assert _condicion_sql("INTENTOS_1H / 2 > 1") == "CAST(t.intentos_1h AS FLOAT) / 2 > 1"
+    assert _condicion_python("INTENTOS_1H / 2 > 1") == 'tx["intentos_1h"] / 2 > 1'

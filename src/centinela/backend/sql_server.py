@@ -31,6 +31,10 @@ class ExpresionesSql(TraductorExpresiones):
     def pertenencia(self, expr: str, valores: list[str]) -> str:
         return f"{expr} IN ({', '.join(valores)})"
 
+    def division(self, izq: str, der: str) -> str:
+        # INT / INT es división entera en SQL Server; en Python es real. FLOAT las iguala.
+        return f"CAST({izq} AS FLOAT) / {der}"
+
 
 def descripcion_regla(regla: Regla) -> str:
     base = (

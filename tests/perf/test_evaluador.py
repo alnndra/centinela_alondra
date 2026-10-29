@@ -28,7 +28,9 @@ def evaluador() -> Evaluador:
 def test_evaluar_una_transaccion_toma_menos_de_1_ms(benchmark, evaluador: Evaluador) -> None:  # type: ignore[no-untyped-def]
     tx = generar_transacciones(1, 42)[0]
     benchmark(evaluador.evaluar, tx)
-    assert benchmark.stats["max"] < LIMITE_S
+    # media y no máximo: un pico aislado del sistema operativo no es el costo de evaluar
+    assert benchmark.stats["mean"] < LIMITE_S
+    assert benchmark.stats["median"] < LIMITE_S / 100  # holgura real: microsegundos
 
 
 @pytest.mark.perf

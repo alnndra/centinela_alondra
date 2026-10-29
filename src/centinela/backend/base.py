@@ -97,7 +97,12 @@ class TraductorExpresiones(Visitor[str]):
     def visitar_OpAritmetico(self, nodo: OpAritmetico) -> str:
         izq = self._operando(nodo.izq, nodo.op, derecho=False)
         der = self._operando(nodo.der, nodo.op, derecho=True)
+        if nodo.op == "/":
+            return self.division(izq, der)
         return f"{izq} {nodo.op} {der}"
+
+    def division(self, izq: str, der: str) -> str:
+        return f"{izq} / {der}"
 
     def _operando(self, hijo: object, op_padre: str, *, derecho: bool) -> str:
         """Paréntesis solo cuando lo exige la estructura del AST (el parser los descartó)."""
