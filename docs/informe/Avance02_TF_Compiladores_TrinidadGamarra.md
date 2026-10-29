@@ -49,9 +49,9 @@ _Segundo avance — Avance 02 (Análisis, Diseño, Desarrollo y Pruebas)_
 |Gramática Libre de Contexto (GLC) y Árbol de Sintaxis Abstracta (AST)|15|
 |Análisis semántico y tabla de símbolos|15|
 |Metacompiladores y generadores de analizadores|15|
-|**Metodología de implementación del proyecto**|**16**|
+|**Metodología de implementación del proyecto**|**17**|
 |Modelo de ciclo de vida del desarrollo de software en cascada (Waterfall)|16|
-|**g) Desarrollo del proyecto**|**17**|
+|**g) Desarrollo del proyecto**|**19**|
 |1. Análisis|17|
 |Requerimientos funcionales|17|
 |Requerimientos no funcionales|17|
@@ -67,7 +67,7 @@ _Segundo avance — Avance 02 (Análisis, Diseño, Desarrollo y Pruebas)_
 |Gramática Libre de Contexto (GLC)|21|
 |<br>Derivación<br>|22|
 |Árbol de Sintaxis Abstracta (AST)|22|
-|**Referencias**|**24**|
+|**Referencias**|**57**|
 
 
 
@@ -928,6 +928,7 @@ _Reglas de traducción_
 |NO A|NOT (A)|not (A)|
 |X == Y  /  X != Y|X = Y  /  X <> Y|X == Y  /  X != Y|
 |X > Y, <, >=, <=|igual|igual|
+|A / B|CAST(A AS FLOAT) / B (evita la división entera)|A / B|
 |X EN ['A', 'B']|X IN (N'A', N'B')|X in ("A", "B")|
 |IDENTIFICADOR|t.<columna_sql>|tx["<columna_sql>"]|
 |'texto'|N'texto' (comillas escapadas)|"texto"|
@@ -972,11 +973,11 @@ Los diagnósticos se clasificaron por fase y se redactaron en lenguaje de negoci
 
 |**Código**|**Fase**|**Situación**|**Mensaje mostrado al analista**|
 |---|---|---|---|
-|LEX001|Léxica|Símbolo que no pertenece a<br>Σ₂|Línea 1, columna 17: el símbolo '$' no pertenece al<br>lenguaje. Elimínelo o escríbalo entre comillas.|
-|LEX002|Léxica|Cadena sin comilla de cierre|Línea 2, columna 20: falta cerrar el texto con una<br>comilla simple (').|
+|LEX001|Léxica|Símbolo que no pertenece a<br>Σ₂|Línea 1, columna 16: el símbolo '$' no pertenece al<br>lenguaje. Elimínelo o escríbalo entre comillas.|
+|LEX002|Léxica|Cadena sin comilla de cierre|Línea 1, columna 18: falta cerrar el texto con una<br>comilla simple (').|
 |SIN001|Sintáctica|Token inesperado|Línea 1, columna 0: la regla debe comenzar con SI o<br>con REGLA 'nombre':.|
 |SIN002|Sintáctica|Falta la acción|Línea 1, columna 27: la regla debe terminar con<br>BLOQUEAR, PERMITIR o REVISAR.|
-|SIN003|Sintáctica|Paréntesis o corchete sin<br>cerrar|Línea 1, columna 21: falta cerrar el paréntesis abierto<br>en la columna 3.|
+|SIN003|Sintáctica|Paréntesis o corchete sin<br>cerrar|Línea 1, columna 20: falta cerrar el paréntesis abierto<br>en la columna 3.|
 |SEM002|Semántica|Tipos incompatibles|Línea 1, columna 3: PAIS_ORIGEN es un texto y no<br>puede compararse con el número 5000.|
 
 
@@ -994,7 +995,7 @@ Cédigo fuente (.cnl)<br>Lexer (AFD generado por ANTLR) ---+ Tabla de tokens<br>
 
 _Figura 16. Flujo de compilación de CENTINELA._ 
 
-La arquitectura se organizó en capas con separación de responsabilidades (Figura 17). El núcleo del compilador (domain, frontend, semantic, backend y runtime) no depende de la base de datos ni de la web, lo que permite probarlo de forma aislada y reutilizarlo desde la API, la línea de comandos o las pruebas. La capa de aplicación orquesta el compilador y los servicios; la infraestructura implementa la persistencia en SQL Server, la generación de diagramas con Graphviz y los reportes PDF con ReportLab; y la capa de presentación, desarrollada en React, implementa las vistas de caso, resultado y proceso interno. 
+La arquitectura se organizó en capas con separación de responsabilidades (Figura 17). El núcleo del compilador (domain, frontend, semantic, backend y runtime) no depende de la base de datos ni de la web, lo que permite probarlo de forma aislada y reutilizarlo desde la API, la línea de comandos o las pruebas. La capa de aplicación orquesta el compilador y los servicios; la infraestructura implementa la persistencia en SQL Server, la generación de diagramas con Graphviz y los reportes PDF con ReportLab; y la capa de presentación, desarrollada en React, implementa las vistas de caso, resultado y proceso interno, además de las de lenguaje y gramática, reglas, simulación, dashboard y reportes. 
 
 42 
 
@@ -1015,7 +1016,7 @@ _Tecnologías seleccionadas_
 |Base de datos|SQL Server 2022 (Docker)|Motor del sistema empresarial y destino de<br>la traducción T-SQL.|
 |Persistencia|SQLAlchemy 2 + Alembic|Repositorios desacoplados y versionado<br>del esquema.|
 |Visualización|Graphviz|Dibujo de autómatas y árboles en SVG.|
-|Reportes|ReportLab|Generación del reporte PDF de la<br>traducción.|
+|Reportes|ReportLab|Reporte PDF de la compilación, con los árboles insertados desde SVG.|
 
 
 
@@ -1023,8 +1024,8 @@ _Tecnologías seleccionadas_
 
 |**Componente**|**Tecnología**|**Justificación**|
 |---|---|---|
-|Interfaz|React + TypeScript + Vite|Editor Monaco y vistas del proceso<br>interno.|
-|Pruebas|pytest, Postman/Newman,<br>Selenium, SonarQube|Pruebas unitarias, de API, de interfaz y de<br>calidad del código.|
+|Interfaz|React 18 + TypeScript + Vite, Tailwind CSS + shadcn/ui|Editor Monaco con el lenguaje del DSL, vistas del proceso interno y gráficos del dashboard (Recharts).|
+|Pruebas|pytest, Vitest, Postman/Newman, Selenium, SonarQube|Pruebas unitarias, de API, de interfaz y de<br>calidad del código.|
 |Entorno|Visual Studio Code + Docker<br>Compose|Desarrollo y despliegue reproducibles.|
 
 
@@ -1044,9 +1045,9 @@ _Figura 18. Modelo de datos en SQL Server._
 
 #### **_Diseño de la interfaz_** 
 
-La interfaz se diseñó para visualizar tres bloques: A) Caso, con la explicación del proceso y el ingreso de datos mediante la carga de un archivo .cnl, la escritura en el editor o un constructor visual con botones que genera la instrucción sin que el analista escriba; B) Resultado, con la traducción a T-SQL, Python o JSON y la descarga del reporte PDF; y C) Proceso interno, con pestañas para el análisis léxico (tabla de tokens, expresiones regulares, AFND, AFD y tabla de transiciones), el sintáctico (G = (V, T, P, S), derivación y árbol sintáctico), el semántico (tabla de símbolos y árbol semántico) y la traducción. Además, se incluyeron las vistas de gestión de reglas (CRUD), simulación y dashboard (Figura 19). 
+La interfaz se diseñó para visualizar tres bloques: A) Caso, con la explicación del proceso y el ingreso de datos mediante la carga de un archivo .cnl, la escritura en el editor o un constructor visual con botones que genera la instrucción sin que el analista escriba; B) Resultado, con la traducción a T-SQL, Python o JSON y la descarga del reporte PDF; y C) Proceso interno, con pestañas para el análisis léxico (tabla de tokens, expresiones regulares, AFND, AFD y tabla de transiciones), el sintáctico (G = (V, T, P, S), derivación y árbol sintáctico), el semántico (tabla de símbolos y árbol semántico) y la traducción. Además, se incluyeron las vistas de lenguaje y gramática, gestión de reglas (CRUD), simulación, dashboard y reportes (Figura 19). 
 
-La interfaz se construyó sobre un sistema de diseño propio: paleta institucional azul marino (#1F3864) con colores semánticos para éxito, advertencia y error; tipografía Inter para la interfaz y JetBrains Mono para el código; navegación lateral fija; indicador de fases de compilación (léxico, sintáctico, semántico y traducción); componentes reutilizables (tarjetas, pestañas, tablas, chips del constructor visual y visor de diagramas con zoom); y estados de carga, vacío y error. El diseño cumple los criterios de accesibilidad WCAG 2.1 nivel AA (contraste mínimo de 4,5:1, navegación completa por teclado y etiquetas para lectores de pantalla) y se adapta a pantallas de 1280 px o más, con una versión apilada para pantallas menores. 
+La interfaz se construyó sobre un sistema de diseño propio: paleta institucional azul marino (#1F3864) con colores semánticos para éxito, advertencia y error; tipografía Inter para la interfaz y JetBrains Mono para el código; navegación lateral fija; indicador de fases de compilación (léxico, sintáctico, semántico y traducción); componentes reutilizables (tarjetas, pestañas, tablas, chips del constructor visual y visor de diagramas con zoom); y estados de carga, vacío y error. El diseño sigue los criterios de accesibilidad WCAG 2.1 nivel AA (contraste mínimo de 4,5:1, navegación completa por teclado y etiquetas para lectores de pantalla), ofrece modo claro y oscuro, y se adapta al ancho de la pantalla: desde 1280 px muestra Caso y Resultado lado a lado, entre 1024 y 1279 px los apila, por debajo de 1024 px reduce la navegación lateral a íconos y por debajo de 768 px organiza las secciones en pestañas. El editor valida la regla mientras se escribe (400 ms después de la última pulsación), subraya los errores en el código y compila con Ctrl+Enter. 
 
 45 
 
@@ -1067,6 +1068,7 @@ El lexer y el parser se generaron con ANTLR a partir de las gramáticas del Dise
 
 ```
 antlr4 -v 4.13.2 -Dlanguage=Python3 -visitor -no-listener \
+       -Werror -Xexact-output-dir \
        -o src/centinela/frontend/generated \
        grammar/AntifraudeLexer.g4 grammar/AntifraudeParser.g4
 ```
@@ -1101,7 +1103,9 @@ El código generado no se edita manualmente: cualquier cambio del lenguaje se re
 
 #### **_Integración de los componentes_** 
 
-El orquestador Compilador ejecuta las fases en secuencia y devuelve un objeto CompilationResult con la tabla de tokens, el árbol sintáctico, el AST, el AST anotado, la tabla de símbolos, los diagnósticos, las traducciones y el tiempo empleado en cada fase. Este objeto es el contrato único que consumen la API, la línea de comandos, el generador de reportes y las pruebas, lo que garantiza que todas las vistas muestren el mismo resultado. 
+El orquestador Compilador ejecuta las fases en secuencia y devuelve un objeto CompilationResult con la tabla de tokens, el árbol sintáctico, la derivación, el AST, el AST anotado, la tabla de símbolos, los diagnósticos, las traducciones y el tiempo empleado en cada fase. Este objeto es el contrato único que consumen la API, la línea de comandos, el generador de reportes y las pruebas, lo que garantiza que todas las vistas muestren el mismo resultado. 
+
+La API REST (FastAPI, prefijo /api/v1) expone el compilador a la interfaz y a las pruebas: POST /compilar y POST /compilar/archivo (archivo .cnl de hasta 1 MB), GET /compilaciones (historial de compilaciones), /reglas con su ciclo de vida y POST /reglas/{id}/activar, /automatas y /gramatica para el proceso interno, GET /arboles/{id}/{tipo}.svg, POST /simulaciones, GET /dashboard/metricas y GET /reportes/compilacion/{id}.pdf. Una compilación con la lista de objetivos vacía solo analiza la regla y no se registra; la interfaz la usa para validar la regla mientras el analista escribe. Las decisiones del dashboard corresponden a la última simulación e indican su fecha, porque no cambian si después se activan o desactivan reglas. Todos los errores responden con el formato uniforme {error: {codigo, mensaje, detalles}} y la documentación OpenAPI se publica en /docs. 
 
 #### **_Evidencias de ejecución_** 
 
@@ -1128,7 +1132,7 @@ El orquestador Compilador ejecuta las fases en secuencia y devuelve un objeto Co
 
 
 
-Se seleccionó Postman como herramienta principal de automatización y validación, porque la funcionalidad crítica —compilar, diagnosticar y traducir— se expone mediante la API REST y puede verificarse con el corpus completo desde la línea de comandos con Newman. Se complementó con pytest para las pruebas unitarias del núcleo, Selenium para el flujo de interfaz y SonarQube para la calidad del código. 
+Se seleccionó Postman como herramienta principal de automatización y validación, porque la funcionalidad crítica —compilar, diagnosticar y traducir— se expone mediante la API REST y puede verificarse con el corpus completo desde la línea de comandos con Newman. Se complementó con pytest para las pruebas unitarias del núcleo, Vitest para los componentes de la interfaz, Selenium para el flujo de interfaz y SonarQube para la calidad del código. 
 
 #### **_Corpus de prueba_** 
 
