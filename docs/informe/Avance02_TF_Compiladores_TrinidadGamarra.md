@@ -27,51 +27,81 @@ _Orcid docente: 0000-0003-2112-1349_
 
 _Segundo avance — Avance 02 (Análisis, Diseño, Desarrollo y Pruebas)_ 
 
-# **Índice** 
+# **Índice**
 
-|**Agradecimiento**|**3**|
-|---|---|
-|**c) Introducción al proyecto**|**4**|
-|**d) Resumen**|**6**|
-|**e) Descripción del caso de estudio**|**7**|
-|Título del proyecto|7|
-|Planteamiento del problema|7|
-|Matriz de brechas — Diagrama de Ishikawa|11|
-|Problemática|12|
-|Justificación|12|
-|Áreas de la organización, procesos y organigrama|13|
-|**f) Objetivos**|**14**|
-|Objetivo general|14|
-|Objetivos específicos|14|
-|**Marco teórico**|**15**|
-|Lenguaje de Dominio Específico (DSL)|15|
-|Autómatas finitos (AFND y AFD)<br>|15|
-|Gramática Libre de Contexto (GLC) y Árbol de Sintaxis Abstracta (AST)|15|
-|Análisis semántico y tabla de símbolos|15|
-|Metacompiladores y generadores de analizadores|15|
-|**Metodología de implementación del proyecto**|**17**|
-|Modelo de ciclo de vida del desarrollo de software en cascada (Waterfall)|16|
-|**g) Desarrollo del proyecto**|**19**|
-|1. Análisis|17|
-|Requerimientos funcionales|17|
-|Requerimientos no funcionales|17|
-|Modelamiento formal (Parte 1 — Modelar)|18|
-|Alfabeto (Σ)|18|
-|Cadenas|18|
-|Lenguaje (L)|18|
-|Expresiones regulares|18|
-|Autómata Finito No Determinista (AFND)|19|
-|Autómata Finito Determinista (AFD)|19|
-|<br>Tabla de transición del AFD|20|
-|Tokens, lexemas, gramática y árbol sintáctico|21|
-|Gramática Libre de Contexto (GLC)|21|
-|<br>Derivación<br>|22|
-|Árbol de Sintaxis Abstracta (AST)|22|
-|**Referencias**|**57**|
+_Cada título es un enlace; el número es la página del informe en Word._
 
-
-
-2 
+- **[Agradecimiento](#agradecimiento)** · 4
+- **[c) Introducción al proyecto](#c-introducción-al-proyecto)** · 5
+- **[d) Resumen](#d-resumen)** · 7
+- **[e) Descripción del caso de estudio](#e-descripción-del-caso-de-estudio)** · 8
+  - [Título del proyecto](#título-del-proyecto) · 8
+  - [Planteamiento del problema](#planteamiento-del-problema) · 8
+    - [Matriz de brechas — Diagrama de Ishikawa](#matriz-de-brechas--diagrama-de-ishikawa) · 12
+  - [Problemática](#problemática) · 13
+  - [Justificación](#justificación) · 13
+  - [Áreas de la organización, procesos y organigrama](#áreas-de-la-organización-procesos-y-organigrama) · 14
+- **[f) Objetivos](#f-objetivos)** · 15
+  - [Objetivo general](#objetivo-general) · 15
+  - [Objetivos específicos](#objetivos-específicos) · 15
+- **[Marco teórico](#marco-teórico)** · 16
+    - [Lenguaje de Dominio Específico (DSL)](#lenguaje-de-dominio-específico-dsl) · 16
+    - [Autómatas finitos (AFND y AFD)](#autómatas-finitos-afnd-y-afd) · 16
+    - [Gramática Libre de Contexto (GLC) y Árbol de Sintaxis Abstracta (AST)](#gramática-libre-de-contexto-glc-y-árbol-de-sintaxis-abstracta-ast) · 16
+    - [Análisis semántico y tabla de símbolos](#análisis-semántico-y-tabla-de-símbolos) · 16
+    - [Metacompiladores y generadores de analizadores](#metacompiladores-y-generadores-de-analizadores) · 16
+- **[Metodología de implementación del proyecto](#metodología-de-implementación-del-proyecto)** · 18
+  - [Modelo de ciclo de vida del desarrollo de software en cascada (Waterfall)](#modelo-de-ciclo-de-vida-del-desarrollo-de-software-en-cascada-waterfall) · 19
+- **[g) Desarrollo del proyecto](#g-desarrollo-del-proyecto)** · 20
+  - [1. Análisis](#1-análisis) · 20
+    - [Requerimientos funcionales](#requerimientos-funcionales) · 20
+    - [Requerimientos no funcionales](#requerimientos-no-funcionales) · 21
+    - [Modelamiento formal (Parte 1 — Modelar)](#modelamiento-formal-parte-1--modelar) · 22
+      - [Alfabeto (Σ)](#alfabeto-σ) · 22
+      - [Cadenas](#cadenas) · 22
+      - [Lenguaje (L)](#lenguaje-l) · 22
+      - [Expresiones regulares](#expresiones-regulares) · 22
+      - [Autómata Finito No Determinista (AFND)](#autómata-finito-no-determinista-afnd) · 24
+      - [Autómata Finito Determinista (AFD)](#autómata-finito-determinista-afd) · 24
+      - [Tabla de transición del AFD](#tabla-de-transición-del-afd) · 25
+      - [Autómatas complementarios (AFND y AFD)](#autómatas-complementarios-afnd-y-afd) · 25
+    - [Tokens, lexemas, gramática y árbol sintáctico](#tokens-lexemas-gramática-y-árbol-sintáctico) · 29
+      - [Gramática Libre de Contexto (GLC)](#gramática-libre-de-contexto-glc) · 29
+      - [Derivación](#derivación) · 30
+      - [Árbol de Sintaxis Abstracta (AST)](#árbol-de-sintaxis-abstracta-ast) · 31
+  - [2. Diseño](#2-diseño) · 31
+    - [Nombre y naturaleza de la solución](#nombre-y-naturaleza-de-la-solución) · 32
+    - [Ubicación del compilador en el proceso empresarial](#ubicación-del-compilador-en-el-proceso-empresarial) · 32
+    - [Gramática libre de contexto formal G = (V, T, P, S)](#gramática-libre-de-contexto-formal-g--v-t-p-s) · 33
+      - [Derivación con la gramática versión 2](#derivación-con-la-gramática-versión-2) · 35
+      - [Árbol sintáctico](#árbol-sintáctico) · 36
+    - [Especificación para el metacompilador (ANTLR 4)](#especificación-para-el-metacompilador-antlr-4) · 37
+    - [Diseño del análisis semántico](#diseño-del-análisis-semántico) · 38
+    - [Esquema de traducción (DSL → T-SQL, Python y JSON)](#esquema-de-traducción-dsl--t-sql-python-y-json) · 41
+    - [Diseño del manejo de errores](#diseño-del-manejo-de-errores) · 42
+    - [Arquitectura de la solución](#arquitectura-de-la-solución) · 43
+    - [Diseño de la base de datos](#diseño-de-la-base-de-datos) · 45
+    - [Diseño de la interfaz](#diseño-de-la-interfaz) · 46
+  - [3. Desarrollo](#3-desarrollo) · 47
+    - [Automatización mediante metacompilador](#automatización-mediante-metacompilador) · 48
+    - [Estructura modular del proyecto](#estructura-modular-del-proyecto) · 48
+    - [Integración de los componentes](#integración-de-los-componentes) · 48
+    - [Evidencias de ejecución](#evidencias-de-ejecución) · 49
+  - [4. Pruebas](#4-pruebas) · 49
+    - [Selección de la herramienta de automatización y validación](#selección-de-la-herramienta-de-automatización-y-validación) · 49
+    - [Corpus de prueba](#corpus-de-prueba) · 50
+    - [Validación de los requerimientos funcionales](#validación-de-los-requerimientos-funcionales) · 50
+    - [Validación de los requerimientos no funcionales](#validación-de-los-requerimientos-no-funcionales) · 50
+    - [Lista de verificación (checklist)](#lista-de-verificación-checklist) · 51
+- **[Discusión](#discusión)** · 52
+- **[Resultados](#resultados)** · 55
+- **[h) Conclusiones y recomendaciones](#h-conclusiones-y-recomendaciones)** · 57
+  - [Conclusiones](#conclusiones) · 57
+  - [Recomendaciones](#recomendaciones) · 57
+- **[Referencias](#referencias)** · 58
+- **[Anexos](#anexos)** · 60
+  - [Anexo A. Extracto del corpus de prueba](#anexo-a-extracto-del-corpus-de-prueba) · 60
+  - [Anexo B. Matriz de trazabilidad objetivo – requerimiento – código – prueba](#anexo-b-matriz-de-trazabilidad-objetivo--requerimiento--código--prueba) · 60
 
 # **Agradecimiento** 
 
@@ -1179,7 +1209,7 @@ Se construyó un corpus de 60 reglas: 30 válidas y 30 inválidas, de las cuales
 
 
 
-**_Lista de verificación (checklist)_** 
+#### **_Lista de verificación (checklist)_** 
 
 |**Criterio**|**Cumple**|
 |---|---|
@@ -1385,7 +1415,7 @@ Sommerville, I. (2016). _Software engineering_ (10.ª ed.). Pearson.
 
 
 
-**Anexo B. Matriz de trazabilidad objetivo – requerimiento – código – prueba** 
+### **Anexo B. Matriz de trazabilidad objetivo – requerimiento – código – prueba** 
 
 |**OE**|**Requerimientos**|**Módulos de código**|**Pruebas**|
 |---|---|---|---|
