@@ -1,0 +1,3 @@
+# V05 — cabecera con nombre y prioridad; booleano
+REGLA 'Madrugada internacional' PRIORIDAD 2:
+SI HORA_TX < 5 Y ES_INTERNACIONAL == VERDADERO ENTONCES REVISAR

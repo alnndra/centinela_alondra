@@ -1,0 +1,2 @@
+# V11 — paréntesis aritméticos
+SI (MONTO_TX + 500) * 2 > PROMEDIO_30D * 10 ENTONCES REVISAR

@@ -1,0 +1,2 @@
+# V26 — producto de campo por constante
+SI INTENTOS_1H * 100 > SCORE_DISPOSITIVO ENTONCES REVISAR

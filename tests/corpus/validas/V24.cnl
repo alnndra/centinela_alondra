@@ -1,0 +1,2 @@
+# V24 — lista EN con todo el dominio de MONEDA
+SI MONEDA EN ['PEN', 'USD'] Y MONTO_TX > 20000 ENTONCES REVISAR

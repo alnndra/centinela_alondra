@@ -1,0 +1,2 @@
+# V20 — != con texto
+SI CANAL != 'WEB' Y HORA_TX >= 22 ENTONCES REVISAR

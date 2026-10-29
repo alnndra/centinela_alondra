@@ -1,0 +1,4 @@
+# V22 — varias líneas y comentarios al final de línea
+SI INTENTOS_1H > 3      # varios intentos seguidos
+  Y MONTO_TX < 50       # montos pequeños: prueba de tarjeta
+ENTONCES BLOQUEAR

@@ -1,0 +1,2 @@
+# V25 — dos negaciones unidas por O
+SI NO (SCORE_DISPOSITIVO >= 50) O NO (ES_TARJETA_NUEVA == FALSO) ENTONCES REVISAR

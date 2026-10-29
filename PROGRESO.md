@@ -34,10 +34,10 @@ Claude Code marca cada paso al terminarlo: `[x]`, fecha y una línea de resumen.
 - [x] Paso 20 — Proceso interno y Lenguaje — 2026-10-29: /proceso/:id (léxico: tokens + galería de los 8 autómatas de §3.3 con ER/AFND/AFD/δ/simulador; sintáctico: G, derivación y árbol; semántico: símbolos, diagnósticos y árbol ↑/↓; traducción: tabla §7.1 + salidas) y /lenguaje (Σ, 24 tokens con ER, precedencias, G, catálogo, V01–V04 abren en el editor); visor con zoom y descarga SVG/PNG verificado en Chrome; 40 pruebas Vitest
 - [x] Paso 21 — Reglas, Simulación, Dashboard, Reportes — 2026-10-29: CRUD con filtro por estado, activar/desactivar con confirmación y detalle con historial + PDF; simulación con progreso, KPIs, matriz de fraude y muestra con la regla aplicada; dashboard con 4 KPIs y 5 gráficas (paleta validada con el script de dataviz, tabla alternativa en cada una, trama en BLOQUEAR); reportes con vista previa del PDF; API ampliada con aprobación del usuario: GET /compilaciones y `muestra` en /simulaciones (§10 actualizado); data-testid de §8 completos; consola sin errores y sin scroll horizontal a 1024/768 px; 48 pruebas Vitest, 443 + 6 pytest, Newman 30 / 77
 - [x] Paso 22 — Revisión visual completa ⏸ — 2026-10-29: aprobado por el usuario; en la revisión se corrigió Ctrl+Enter (candado contra compilaciones dobles, ignora diálogos), el ojo de Reportes y el detalle de Reglas (se llevan a la vista y marcan la fila), la dona del dashboard (fecha de la simulación y aviso si las reglas cambiaron, `simulacion_fecha` en /dashboard/metricas), `centinela --help` en consola Windows y `baseUrl` obsoleto; informe del TF actualizado (docx y md) con índice completo y enlazado
-- [ ] ✅ Checkpoint Fase 4
+- [x] ✅ Checkpoint Fase 4 — 2026-10-29: aprobado (7 pantallas; 49 Vitest, 444 + 6 pytest, Newman 30 / 77)
 
 ## Fase 5 — Pruebas y métricas
-- [ ] Paso 23 — Corpus y pruebas del núcleo
+- [x] Paso 23 — Corpus y pruebas del núcleo — 2026-10-29: corpus de 60 reglas (30 válidas V01–V30; 10 LEX, 10 SIN y 10 SEM con `# ESPERA`; incluye el Anexo A), verificado caso por caso contra el compilador; tests/unit/test_corpus.py: 60/60 (válidas sin ningún diagnóstico; inválidas rechazadas con el código esperado y sin errores de otra fase); tests/perf/test_rendimiento.py: compilar p95 1,65 ms (≤ 10) y evaluar con 33 reglas p95 7,3 µs (≤ 1 ms); 620 + 6 pruebas; cobertura 98 %
 - [ ] Paso 24 — SonarQube ⏸
 - [ ] Paso 25 — Pruebas de API y E2E
 - [ ] Paso 26 — Línea base y métricas

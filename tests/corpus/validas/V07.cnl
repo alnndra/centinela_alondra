@@ -1,0 +1,2 @@
+# V07 — dominio enumerado de MONEDA
+SI MONEDA == 'USD' Y MONTO_TX >= 10000 ENTONCES REVISAR

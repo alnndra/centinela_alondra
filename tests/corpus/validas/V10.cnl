@@ -1,0 +1,2 @@
+# V10 — división entre campos (T-SQL usa CAST AS FLOAT)
+SI MONTO_TX / PROMEDIO_30D > 4 ENTONCES BLOQUEAR

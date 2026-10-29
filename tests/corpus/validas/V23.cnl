@@ -1,0 +1,2 @@
+# V23 — precedencia aritmética: * antes que -
+SI MONTO_TX > PROMEDIO_30D * 3 - 100 ENTONCES REVISAR

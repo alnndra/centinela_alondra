@@ -1,0 +1,2 @@
+# V13 — lista EN numérica
+SI HORA_TX EN [0, 1, 2, 3] Y INTENTOS_1H > 2 ENTONCES BLOQUEAR

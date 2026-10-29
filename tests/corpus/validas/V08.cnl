@@ -1,0 +1,2 @@
+# V08 — canal QR con tarjeta nueva
+SI CANAL == 'QR' Y ES_TARJETA_NUEVA == VERDADERO ENTONCES REVISAR

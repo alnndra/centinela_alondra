@@ -1,0 +1,2 @@
+# V30 — cero en el límite de MONTO_TX
+SI MONTO_TX >= 0 Y PAIS_ORIGEN != 'PE' ENTONCES REVISAR

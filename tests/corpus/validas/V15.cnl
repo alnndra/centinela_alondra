@@ -1,0 +1,7 @@
+# V15 — programa de tres reglas ordenadas por prioridad
+REGLA 'Bloqueo por intentos' PRIORIDAD 1:
+SI INTENTOS_1H >= 10 ENTONCES BLOQUEAR
+REGLA 'Revision por intentos' PRIORIDAD 2:
+SI INTENTOS_1H >= 5 ENTONCES REVISAR
+REGLA 'Clientes locales' PRIORIDAD 3:
+SI PAIS_ORIGEN == 'PE' Y MONTO_TX < 500 ENTONCES PERMITIR

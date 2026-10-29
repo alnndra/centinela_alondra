@@ -1,0 +1,2 @@
+# V28 — límite inferior del dominio de HORA_TX
+SI HORA_TX == 0 ENTONCES REVISAR

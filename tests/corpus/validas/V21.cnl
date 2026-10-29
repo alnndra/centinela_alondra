@@ -1,0 +1,2 @@
+# V21 — paréntesis lógicos anidados
+SI ((MONTO_TX > 1000)) ENTONCES REVISAR
