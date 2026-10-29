@@ -15,8 +15,9 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "ANTLR terminó con código $LASTEXITCODE" }
 
     Remove-Item -Force (Join-Path $salida "*.interp"), (Join-Path $salida "*.tokens") -ErrorAction SilentlyContinue
-    Set-Content -Encoding utf8 -Path (Join-Path $salida "__init__.py") `
-        -Value '"""Código generado por ANTLR 4.13.2 a partir de grammar/*.g4. No editar a mano."""'
+    # Solo ASCII y sin BOM: Windows PowerShell 5.1 lee este .ps1 como ANSI y Set-Content agrega BOM.
+    $init = '"""Codigo generado por ANTLR 4.13.2 a partir de grammar/*.g4. No editar a mano."""' + "`n"
+    [System.IO.File]::WriteAllText((Join-Path $raiz "$salida/__init__.py"), $init, (New-Object System.Text.UTF8Encoding($false)))
     Write-Host "Parser generado en $salida"
 }
 finally {

@@ -15,7 +15,7 @@ Claude Code marca cada paso al terminarlo: `[x]`, fecha y una línea de resumen.
 - [x] Paso 07 — Constructor del AST — 2026-10-29: Visitor ANTLR → AST; golden Fig. 15 ✔, `A Y B O C` = (A Y B) O C ✔, `1 - 2 - 3` = (1 - 2) - 3 ✔, agrupaciones sin nodo, Literal tipado; Regla.pos = posición del SI
 - [x] Paso 08 — Análisis semántico — 2026-10-29: tabla de símbolos, verificador de tipos ↑/↓, SEM001–SEM010 como estrategias; E01–E05 ✔, referencia sin diagnósticos con tipos de la Fig. 15, 0 falsos positivos; corpus inicial (V01–V04, L01–L02, S01–S03, E01–E05)
 - [x] Paso 09 — Traductores — 2026-10-29: T-SQL, Python y JSON; SQL/Python idénticos carácter por carácter a §9.1 (tests/golden), orden de evaluación, escape de literales (`'`→`''`), lista blanca de campos, paréntesis solo donde lo exige el AST
-- [ ] Paso 10 — Runtime y equivalencia
+- [x] Paso 10 — Runtime y equivalencia — 2026-10-29: evaluador por cierres (sin eval/exec, verificado por prueba), generador con semilla 42 (incluye bordes); evaluador ≡ Python generado en 100 % de 10 000 tx × 7 programas; ≈1,7 µs/tx (límite 1 ms); pytest fijado <9 por pytest-benchmark; corregido BOM/mojibake del `__init__` generado (paso 04)
 - [ ] Paso 11 — Orquestador y CLI
 - [ ] Paso 12 — Visualización
 - [ ] ✅ Checkpoint Fase 2

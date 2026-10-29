@@ -20,6 +20,6 @@ rm -rf "$salida"
     -o "$salida" grammar/AntifraudeLexer.g4 grammar/AntifraudeParser.g4
 
 rm -f "$salida"/*.interp "$salida"/*.tokens
-printf '%s\n' '"""Código generado por ANTLR 4.13.2 a partir de grammar/*.g4. No editar a mano."""' \
+printf '%s\n' '"""Codigo generado por ANTLR 4.13.2 a partir de grammar/*.g4. No editar a mano."""' \
     > "$salida/__init__.py"
 echo "Parser generado en $salida"
