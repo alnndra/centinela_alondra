@@ -274,6 +274,27 @@ def test_simulacion_y_dashboard(cliente: TestClient) -> None:
     assert m["compilaciones"]["total"] >= 1
 
 
+def test_dashboard_es_una_foto_de_la_ultima_simulacion(cliente: TestClient) -> None:
+    """Escenario reportado: se simula con una regla activa, luego se desactiva."""
+    regla = cliente.post(
+        f"{API}/reglas", json={"nombre": "Ref", "codigo_fuente": REFERENCIA}
+    ).json()
+    cliente.post(f"{API}/reglas/{regla['id']}/activar")
+    cliente.post(f"{API}/simulaciones", json={"n_transacciones": 2000})
+    con_regla = cliente.get(f"{API}/dashboard/metricas").json()
+    assert con_regla["decisiones"]["BLOQUEAR"] > 0
+
+    desactivada = cliente.delete(f"{API}/reglas/{regla['id']}").json()
+    despues = cliente.get(f"{API}/dashboard/metricas").json()
+    assert despues["decisiones"] == con_regla["decisiones"]  # la foto no cambia sola
+    assert despues["simulacion_fecha"] is not None
+    assert despues["simulacion_fecha"] <= desactivada["actualizado_en"]  # el front avisa que cambió
+
+    cliente.post(f"{API}/simulaciones", json={"n_transacciones": 2000})
+    nueva = cliente.get(f"{API}/dashboard/metricas").json()
+    assert nueva["decisiones"] == {"BLOQUEAR": 0, "REVISAR": 0, "PERMITIR": 2000}
+
+
 @pytest.mark.parametrize("n", [0, 100_001])
 def test_simulacion_fuera_de_rango_es_422(cliente: TestClient, n: int) -> None:
     r = cliente.post(f"{API}/simulaciones", json={"n_transacciones": n})

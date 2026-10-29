@@ -385,7 +385,7 @@ PROGRAMA ⇒ REGLA
 | GET/POST/PUT/DELETE | `/reglas[/{id}]` | CRUD (DELETE = desactivar lógico) |
 | POST | `/reglas/{id}/activar` | 409 si la última compilación tiene errores |
 | POST | `/simulaciones` | `{n_transacciones=10000, semilla=42}` → resumen + `muestra` (hasta 20 transacciones con su decisión y la regla aplicada) |
-| GET | `/dashboard/metricas` | compilaciones ok/error, errores por fase/código, decisiones, latencia p50/p95 |
+| GET | `/dashboard/metricas` | compilaciones ok/error, errores por fase/código, decisiones de la última simulación + `simulacion_fecha` (son una foto de ese momento), latencia p50/p95 |
 | GET | `/reportes/compilacion/{id}.pdf` | reporte PDF |
 | GET | `/compilaciones?regla_id=&limite=50` | historial de compilaciones (más recientes primero; `limite` 1–500) para Reglas, Reportes y Dashboard |
 | GET | `/arboles/{compilacion_id}/{sintactico\|semantico}.svg` | SVG |

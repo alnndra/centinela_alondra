@@ -387,6 +387,11 @@ export interface components {
             };
             /** Simulacion Id */
             simulacion_id: string | null;
+            /**
+             * Simulacion Fecha
+             * @description Cuándo se ejecutó la última simulación (UTC): sus decisiones no cambian si después se activan o desactivan reglas.
+             */
+            simulacion_fecha: string | null;
             /** Latencia Compilacion Ms */
             latencia_compilacion_ms: {
                 [key: string]: number;

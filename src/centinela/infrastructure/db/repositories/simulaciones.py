@@ -1,6 +1,7 @@
 """Repositorio de transacciones simuladas, decisiones y la vista de decisión."""
 
 from collections.abc import Sequence
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy import delete, func, insert, select, text
@@ -62,6 +63,14 @@ class RepositorioSimulacionesSql:
             .group_by(DecisionModelo.decision)
         )
         return {decision: int(cantidad) for decision, cantidad in filas}
+
+    def fecha_simulacion(self, simulacion_id: str) -> datetime | None:
+        """Momento en que se guardaron las decisiones de la simulación (UTC)."""
+        return self._sesion.scalar(
+            select(func.min(DecisionModelo.creado_en)).where(
+                DecisionModelo.simulacion_id == simulacion_id
+            )
+        )
 
     def publicar_vista(self, sql: str) -> bool:
         """Crea o reemplaza dsl.v_decision_antifraude. Solo SQL Server tiene el esquema dsl."""

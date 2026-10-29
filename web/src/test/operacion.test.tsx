@@ -68,6 +68,7 @@ function simularApi() {
         errores_por_codigo: { SEM002: 1 },
         decisiones: { BLOQUEAR: 120, REVISAR: 30, PERMITIR: 850 },
         simulacion_id: "abc",
+        simulacion_fecha: "2026-01-01T12:00:00", // anterior a los cambios de las reglas
         latencia_compilacion_ms: { p50: 1, p95: 1.4 },
       });
     if (ruta.endsWith("/simulaciones") && init?.method === "POST")
@@ -175,6 +176,14 @@ describe("Dashboard", () => {
     await userEvent.click(within(decisiones).getByRole("button", { name: /Ver como tabla/ }));
     expect(within(decisiones).getByRole("table")).toHaveTextContent("BLOQUEAR");
     expect(within(decisiones).getByRole("table")).toHaveTextContent("12 %");
+    // las reglas cambiaron después de esa simulación: se avisa y se ofrece volver a simular
+    expect(within(decisiones).getByRole("status")).toHaveTextContent(
+      "Las reglas cambiaron después de esta simulación",
+    );
+    expect(within(decisiones).getByRole("link", { name: /Volver a simular/ })).toHaveAttribute(
+      "href",
+      "/simulacion",
+    );
   });
 });
 

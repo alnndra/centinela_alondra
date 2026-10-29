@@ -205,4 +205,8 @@ class MetricasSchema(BaseModel):
     errores_por_codigo: dict[str, int]
     decisiones: dict[str, int]
     simulacion_id: str | None
+    simulacion_fecha: datetime | None = Field(
+        description="Cuándo se ejecutó la última simulación (UTC): sus decisiones no cambian "
+        "si después se activan o desactivan reglas."
+    )
     latencia_compilacion_ms: dict[str, float]

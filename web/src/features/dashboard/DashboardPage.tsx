@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { BarChart3, RefreshCw, Table2 } from "lucide-react";
+import { AlertTriangle, BarChart3, Play, RefreshCw, Table2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import {
   Bar,
   BarChart,
@@ -19,7 +20,7 @@ import {
 } from "recharts";
 
 import { api } from "@/api/client";
-import type { Accion } from "@/api/modelos";
+import type { Accion, Regla } from "@/api/modelos";
 import { PageHeader } from "@/app/layout/PageHeader";
 import { useTema } from "@/app/tema";
 import { EmptyState } from "@/components/EmptyState";
@@ -28,8 +29,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { mensajeError } from "@/features/compilar/useCompilar";
-import { esHoy, histograma, paleta, porDia } from "@/lib/graficos";
-import { formatoEntero, formatoMs } from "@/lib/utils";
+import { esHoy, fechaLocal, histograma, paleta, porDia } from "@/lib/graficos";
+import { formatoEntero, formatoFecha, formatoMs } from "@/lib/utils";
 
 const ALTO = 240;
 const FASES: Record<string, string> = {
@@ -62,6 +63,7 @@ function Grafica({
   columnas,
   filas,
   vacio,
+  aviso,
   children,
   className,
 }: {
@@ -70,6 +72,8 @@ function Grafica({
   columnas: string[];
   filas: Fila[];
   vacio?: string;
+  /** Mensaje sobre los datos (p. ej. que ya no reflejan las reglas activas). */
+  aviso?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
@@ -94,6 +98,7 @@ function Grafica({
           </>
         }
       />
+      {aviso}
       {!filas.length ? (
         <EmptyState icono={BarChart3} titulo="Sin datos" descripcion={vacio} />
       ) : tabla ? (
@@ -133,6 +138,37 @@ function Grafica({
   );
 }
 
+/** Las decisiones son una foto de la última simulación: si después cambiaron las reglas
+ * (activar, desactivar o editar), se avisa para no confundirlas con el estado actual. */
+function AvisoSimulacion({ fecha, reglas }: { fecha: string | null; reglas: Regla[] }) {
+  if (!fecha) return null;
+  const momento = fechaLocal(fecha).getTime();
+  const cambiadas = reglas.filter(
+    (r) => fechaLocal(r.actualizado_en ?? r.creado_en ?? fecha).getTime() > momento,
+  );
+  if (!cambiadas.length) return null;
+  const ejemplo = cambiadas[0];
+  return (
+    <div
+      role="status"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line bg-warning-bg px-3.5 py-2 text-meta text-warning"
+    >
+      <AlertTriangle className="size-4 shrink-0" aria-hidden />
+      <span className="min-w-0 flex-1">
+        Las reglas cambiaron después de esta simulación (
+        {cambiadas.length === 1 ? "1 regla" : `${cambiadas.length} reglas`}, p. ej. «
+        {ejemplo.nombre}» ahora está {ejemplo.estado.toLowerCase()}): estos resultados ya no
+        reflejan las reglas activas.
+      </span>
+      <Button asChild size="sm">
+        <Link to="/simulacion">
+          <Play /> Volver a simular
+        </Link>
+      </Button>
+    </div>
+  );
+}
+
 function Leyenda({ items }: { items: { texto: string; color: string; punteado?: boolean }[] }) {
   return (
     <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 px-3 pb-1 text-meta text-muted">
@@ -165,6 +201,7 @@ export default function DashboardPage() {
     queryFn: () => api.compilaciones(null, 500),
   });
   const activas = useQuery({ queryKey: ["reglas", "ACTIVA"], queryFn: () => api.reglas("ACTIVA") });
+  const reglas = useQuery({ queryKey: ["reglas", ""], queryFn: () => api.reglas() });
   const cargando = metricas.isLoading || compilaciones.isLoading;
   const eje = {
     stroke: colores.rejilla,
@@ -195,6 +232,7 @@ export default function DashboardPage() {
     metricas.refetch();
     compilaciones.refetch();
     activas.refetch();
+    reglas.refetch();
   };
 
   return (
@@ -437,7 +475,14 @@ export default function DashboardPage() {
 
           <Grafica
             titulo="Decisiones de la última simulación"
-            meta={m?.simulacion_id ? `${formatoEntero(totalDecisiones)} transacciones` : undefined}
+            meta={
+              m?.simulacion_fecha
+                ? `${formatoFecha(m.simulacion_fecha)} · ${formatoEntero(totalDecisiones)} transacciones`
+                : undefined
+            }
+            aviso={
+              <AvisoSimulacion fecha={m?.simulacion_fecha ?? null} reglas={reglas.data ?? []} />
+            }
             columnas={["Decisión", "Transacciones", "%"]}
             filas={
               totalDecisiones
