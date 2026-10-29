@@ -11,7 +11,10 @@
       "label": "Test",
       "type": "shell",
       "command": ".venv/Scripts/python.exe -m pytest -q",
-      "group": { "kind": "test", "isDefault": true },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
       "problemMatcher": []
     },
     {
@@ -49,6 +52,43 @@
       "label": "Postman: correr colección",
       "type": "shell",
       "command": "npx --yes newman@6 run tests/postman/centinela.postman_collection.json --working-dir .",
+      "problemMatcher": []
+    },
+    {
+      "label": "Web: dev",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": {
+        "cwd": "${workspaceFolder}/web"
+      },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Web: test",
+      "type": "shell",
+      "command": "npm run test",
+      "options": {
+        "cwd": "${workspaceFolder}/web"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Web: build + lint",
+      "type": "shell",
+      "command": "npm run lint; npm run build",
+      "options": {
+        "cwd": "${workspaceFolder}/web"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Web: tipos desde OpenAPI",
+      "type": "shell",
+      "command": "npm run api:tipos",
+      "options": {
+        "cwd": "${workspaceFolder}/web"
+      },
       "problemMatcher": []
     }
   ]

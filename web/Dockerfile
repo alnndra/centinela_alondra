@@ -1,4 +1,4 @@
-# Front de CENTINELA: build con Vite y servido por nginx (se completa en el Paso 17)
+# Front de CENTINELA: build con Vite y servido por nginx
 FROM node:20-alpine AS build
 WORKDIR /web
 COPY package*.json ./
@@ -9,5 +9,6 @@ ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 
 FROM nginx:1.27-alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /web/dist /usr/share/nginx/html
 EXPOSE 80

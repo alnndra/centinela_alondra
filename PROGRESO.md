@@ -25,10 +25,10 @@ Claude Code marca cada paso al terminarlo: `[x]`, fecha y una línea de resumen.
 - [x] Paso 14 — Persistencia — 2026-10-29: 6 tablas (Fig. 18) con Alembic + esquema dsl + semilla del catálogo, repositorios tras Protocols, servicios reglas/simulación/métricas; 38 pruebas SQLite + 6 SQL Server; vista T-SQL ≡ evaluador en 10 000 tx con 7 reglas; `/` en T-SQL como CAST(... AS FLOAT)
 - [x] Paso 15 — API REST — 2026-10-29: 13 rutas /api/v1 (compilar, archivo, reglas CRUD + activar, autómatas, gramática, árboles SVG, simulaciones, dashboard, salud), errores uniformes {error:{codigo,mensaje,detalles}}, 413/415/422; Swagger /docs ✔; 29 pruebas de API ✔; Newman 27 solicitudes / 65 aserciones contra SQL Server ✔
 - [x] Paso 16 — Reporte PDF — 2026-10-29: infrastructure/reporting (ReportLab + svglib, fuentes TrueType con ↑ ↓ → ⇒), puerto GeneradorReporte + ServicioReportes, GET /api/v1/reportes/compilacion/{id}.pdf; referencia → 6 páginas con v_decision_antifraude ✔; 9 pruebas nuevas; Newman 28 / 68 ✔
-- [ ] ✅ Checkpoint Fase 3
+- [x] ✅ Checkpoint Fase 3 — 2026-10-29: aprobado (437 pruebas + 6 SQL Server, Newman 28 / 68, PDF verificado por el usuario desde Swagger)
 
 ## Fase 4 — Front-end
-- [ ] Paso 17 — Sistema de diseño y App Shell
+- [x] Paso 17 — Sistema de diseño y App Shell — 2026-10-29: web/ con Vite + React 18 + TS, Tailwind (tokens claro/oscuro de §3), primitivos shadcn/ui (Radix), Inter + JetBrains Mono locales; AppShell (sidebar 220 px → íconos < 1024 px), PageHeader; los 19 componentes de §5 (Monaco con lenguaje `centinela` empaquetado sin CDN, marcadores, autocompletado del catálogo); ruta /estilos con datos reales del compilador; tipos con openapi-typescript; build + lint (0 avisos) + 30 pruebas Vitest ✔; sin scroll horizontal a 1024 y 768 px
 - [ ] Paso 18 — Revisión visual del sistema de diseño ⏸
 - [ ] Paso 19 — Pantalla Compilar regla
 - [ ] Paso 20 — Proceso interno y Lenguaje

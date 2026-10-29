@@ -1,0 +1,80 @@
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tokens de docs/DISENO_UI.md §3 (canales RGB) */
+@layer base {
+  :root {
+    --primary: 31 56 100; /* #1F3864 */
+    --primary-hover: 43 76 134; /* #2B4C86 */
+    --primary-fg: 255 255 255;
+    --bg: 245 247 251; /* #F5F7FB */
+    --card: 255 255 255;
+    --line: 227 232 240; /* #E3E8F0 */
+    --text: 23 32 51; /* #172033 */
+    --muted: 91 101 120; /* #5B6578 */
+    --chip: 238 242 250; /* #EEF2FA */
+    --code: 248 250 253; /* #F8FAFD */
+    --sidebar: 31 56 100;
+    --sidebar-fg: 255 255 255;
+    --sidebar-muted: 201 212 234; /* #C9D4EA */
+    --success: 30 123 52; /* #1E7B34 */
+    --success-bg: 230 244 234; /* #E6F4EA */
+    --warning: 180 83 9; /* #B45309 */
+    --warning-bg: 254 243 199; /* #FEF3C7 */
+    --danger: 192 0 0; /* #C00000 */
+    --danger-bg: 253 236 236; /* #FDECEC */
+    color-scheme: light;
+  }
+
+  .dark {
+    --primary: 143 179 255; /* #8FB3FF */
+    --primary-hover: 169 196 255; /* #A9C4FF */
+    --primary-fg: 14 20 34;
+    --bg: 14 20 34; /* #0E1422 */
+    --card: 21 29 46; /* #151D2E */
+    --line: 38 49 74; /* #26314A */
+    --text: 230 235 245; /* #E6EBF5 */
+    --muted: 154 166 189; /* #9AA6BD */
+    --chip: 30 40 64; /* #1E2840 */
+    --code: 16 24 40;
+    --sidebar: 11 17 32; /* la sidebar no puede usar el primario claro del modo oscuro */
+    --sidebar-fg: 230 235 245;
+    --sidebar-muted: 154 166 189;
+    --success: 74 222 128; /* #4ADE80 */
+    --success-bg: 18 48 30; /* #12301E */
+    --warning: 251 191 36; /* #FBBF24 */
+    --warning-bg: 58 42 10; /* #3A2A0A */
+    --danger: 248 113 113; /* #F87171 */
+    --danger-bg: 58 20 20; /* #3A1414 */
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-bg font-sans text-cuerpo text-text antialiased;
+  }
+
+  code,
+  pre,
+  kbd {
+    @apply font-mono;
+    line-height: 1.7;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-bg;
+  }
+}

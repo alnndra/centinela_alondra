@@ -1,0 +1,302 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { CheckCircle2, Play, XCircle } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+
+import { api, ApiError, urls } from "@/api/client";
+import type { DatosAutomata, SimulacionCadena } from "@/api/modelos";
+import { DiagramViewer } from "@/components/DiagramViewer";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
+
+type Vista = "er" | "afnd" | "afd" | "delta" | "simular";
+
+const VISTAS: { id: Vista; texto: string }[] = [
+  { id: "er", texto: "ER" },
+  { id: "afnd", texto: "AFND" },
+  { id: "afd", texto: "AFD" },
+  { id: "delta", texto: "Tabla δ" },
+  { id: "simular", texto: "Simular cadena" },
+];
+
+const EJEMPLOS: Record<string, string> = {
+  identificador: "MONTO_TX",
+  solo_numeros: "5000",
+  solo_minusculas: "hola",
+  solo_mayusculas: "SI",
+  letras: "Regla",
+  numero: "1500.50",
+  cadena: "'VE'",
+  op_relacional: ">=",
+};
+
+const PASO_MS = 450;
+
+function TablaDelta({ datos }: { datos: DatosAutomata }) {
+  const { columnas, filas } = datos.tabla_delta;
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-meta">
+        <thead className="bg-bg text-left text-[11px] uppercase tracking-wide text-muted">
+          <tr>
+            <th scope="col" className="px-2.5 py-2">
+              Estado
+            </th>
+            <th scope="col" className="px-2.5 py-2">
+              Tipo
+            </th>
+            {columnas.map((c) => (
+              <th key={c.nombre} scope="col" className="px-2.5 py-2 normal-case">
+                δ(·, {c.etiqueta})
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {filas.map((f) => (
+            <tr key={f.estado} className="border-t border-line">
+              <th scope="row" className="px-2.5 py-1.5 text-left font-mono font-semibold">
+                {f.inicial && <span aria-label="inicial">→ </span>}
+                {f.aceptacion ? (
+                  <span className="rounded-full border-2 border-double border-primary px-1">
+                    {f.estado}
+                  </span>
+                ) : (
+                  f.estado
+                )}
+              </th>
+              <td className="px-2.5 py-1.5 text-muted">{f.tipo}</td>
+              {f.destinos.map((d, i) => (
+                <td key={i} className={cn("px-2.5 py-1.5 font-mono", d === "qe" && "text-danger")}>
+                  {d ?? <span className="text-muted">—</span>}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Simulador({ automataId }: { automataId: string }) {
+  const [cadena, setCadena] = useState(EJEMPLOS[automataId] ?? "");
+  const [paso, setPaso] = useState(0);
+  const simulacion = useMutation({
+    mutationFn: (texto: string) => api.simularCadena(automataId, texto),
+    onSuccess: () => setPaso(0),
+  });
+  const resultado: SimulacionCadena | undefined = simulacion.data;
+  const total = resultado?.pasos.length ?? 0;
+
+  useEffect(() => {
+    if (!resultado || paso >= total) return;
+    const t = setTimeout(() => setPaso((p) => p + 1), PASO_MS);
+    return () => clearTimeout(t);
+  }, [resultado, paso, total]);
+
+  useEffect(() => {
+    setCadena(EJEMPLOS[automataId] ?? "");
+    simulacion.reset();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reiniciar solo al cambiar de autómata
+  }, [automataId]);
+
+  const enviar = (e: FormEvent) => {
+    e.preventDefault();
+    simulacion.mutate(cadena);
+  };
+  const terminado = resultado && paso >= total;
+  const actual = resultado
+    ? paso === 0
+      ? resultado.estados[0]
+      : resultado.pasos[paso - 1]?.hacia
+    : null;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <form onSubmit={enviar} className="flex gap-2">
+        <label htmlFor={`cadena-${automataId}`} className="sr-only">
+          Cadena a simular
+        </label>
+        <input
+          id={`cadena-${automataId}`}
+          value={cadena}
+          onChange={(e) => setCadena(e.target.value)}
+          placeholder="Escribe una cadena"
+          className="h-9 min-w-0 flex-1 rounded-control border border-line bg-card px-3 font-mono text-cuerpo"
+        />
+        <Button type="submit" variant="primary" loading={simulacion.isPending}>
+          <Play /> Simular
+        </Button>
+      </form>
+      {simulacion.isError && (
+        <p role="alert" className="text-meta text-danger">
+          {simulacion.error instanceof ApiError ? simulacion.error.message : "No se pudo simular."}
+        </p>
+      )}
+      {resultado && (
+        <div aria-live="polite" className="flex flex-col gap-3">
+          <ol
+            className="flex flex-wrap items-center gap-1.5 font-mono text-meta"
+            aria-label="Recorrido de estados"
+          >
+            {resultado.estados.slice(0, paso + 1).map((estado, i) => (
+              <li key={i} className="flex items-center gap-1.5">
+                {i > 0 && (
+                  <span className="text-muted">
+                    —
+                    {resultado.pasos[i - 1]?.caracter === " "
+                      ? "␠"
+                      : resultado.pasos[i - 1]?.caracter}
+                    →
+                  </span>
+                )}
+                <span
+                  className={cn(
+                    "rounded-full border px-2 py-0.5",
+                    i === paso
+                      ? "border-primary bg-primary text-primary-fg"
+                      : "border-line bg-chip",
+                    estado === "qe" && "border-danger bg-danger-bg text-danger",
+                  )}
+                >
+                  {estado}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p className="text-meta text-muted">
+            Paso {Math.min(paso, total)} de {total} · estado actual{" "}
+            <b className="font-mono text-text">{actual ?? "—"}</b>
+          </p>
+          {terminado && (
+            <div
+              className={cn(
+                "flex items-start gap-2 rounded-control px-3 py-2 text-cuerpo",
+                resultado.aceptada ? "bg-success-bg text-success" : "bg-danger-bg text-danger",
+              )}
+            >
+              {resultado.aceptada ? (
+                <CheckCircle2 className="mt-0.5 size-4" aria-hidden />
+              ) : (
+                <XCircle className="mt-0.5 size-4" aria-hidden />
+              )}
+              <span>
+                <b>{resultado.aceptada ? "Acepta" : "Rechaza"}</b> “{resultado.cadena}”:{" "}
+                {resultado.motivo}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface AutomataPanelProps {
+  automataId: string;
+  /** Muestra el selector de los 8 autómatas del contexto §3.3. */
+  conSelector?: boolean;
+  onCambiar?: (id: string) => void;
+  vistaInicial?: Vista;
+  className?: string;
+}
+
+export function AutomataPanel({
+  automataId,
+  conSelector = false,
+  onCambiar,
+  vistaInicial = "afd",
+  className,
+}: AutomataPanelProps) {
+  const [vista, setVista] = useState<Vista>(vistaInicial);
+  const lista = useQuery({
+    queryKey: ["automatas"],
+    queryFn: api.automatas,
+    enabled: conSelector,
+    staleTime: Infinity,
+  });
+  const datos = useQuery({
+    queryKey: ["automata", automataId],
+    queryFn: () => api.automata(automataId),
+    staleTime: Infinity,
+  });
+  const sinAfnd = datos.data !== undefined && datos.data.afnd === null;
+  const vistaEfectiva = vista === "afnd" && sinAfnd ? "afd" : vista;
+
+  return (
+    <div className={cn("flex min-w-0 flex-col gap-2.5", className)}>
+      <div className="flex flex-wrap items-center gap-1.5">
+        {conSelector && (
+          <select
+            aria-label="Autómata"
+            value={automataId}
+            onChange={(e) => onCambiar?.(e.target.value)}
+            className="mr-1 h-7 rounded-chip border border-line bg-card px-2 text-meta"
+          >
+            {(lista.data ?? [{ id: automataId, nombre: automataId }]).map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.nombre}
+              </option>
+            ))}
+          </select>
+        )}
+        <div role="tablist" aria-label="Vista del autómata" className="flex flex-wrap gap-1.5">
+          {VISTAS.map((v) => {
+            const deshabilitada = v.id === "afnd" && sinAfnd;
+            return (
+              <button
+                key={v.id}
+                type="button"
+                role="tab"
+                aria-selected={vistaEfectiva === v.id}
+                disabled={deshabilitada}
+                title={
+                  deshabilitada ? "Este autómata se construye directamente como AFD" : undefined
+                }
+                onClick={() => setVista(v.id)}
+                className={cn(
+                  "rounded-chip border px-2.5 py-1 text-[11.5px] transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+                  vistaEfectiva === v.id
+                    ? "border-primary bg-primary text-primary-fg"
+                    : "border-line text-muted hover:text-text",
+                )}
+              >
+                {v.texto}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {datos.isError && (
+        <p role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-cuerpo text-danger">
+          {datos.error instanceof ApiError ? datos.error.message : "No se pudo cargar el autómata."}
+        </p>
+      )}
+      {!datos.data && !datos.isError && <Skeleton className="h-60 w-full" />}
+      {datos.data && vistaEfectiva === "er" && (
+        <div className="flex flex-col gap-2 rounded-control border border-line p-4">
+          <p className="text-meta text-muted">Expresión regular de {datos.data.nombre}</p>
+          <code className="w-fit rounded-control bg-editor-bg px-3 py-2 text-destacado text-editor-cadena">
+            {datos.data.er}
+          </code>
+          <p className="text-meta text-muted">
+            {datos.data.afnd
+              ? "Construcción: ER → AFND → AFD por construcción de subconjuntos y minimización de Moore."
+              : "Este autómata se define directamente como AFD."}
+          </p>
+        </div>
+      )}
+      {datos.data && (vistaEfectiva === "afnd" || vistaEfectiva === "afd") && (
+        <DiagramViewer
+          url={urls.automataSvg(automataId, vistaEfectiva)}
+          nombre={`${automataId}_${vistaEfectiva}`}
+          alto={260}
+        />
+      )}
+      {datos.data && vistaEfectiva === "delta" && <TablaDelta datos={datos.data} />}
+      {vistaEfectiva === "simular" && <Simulador automataId={automataId} />}
+    </div>
+  );
+}
