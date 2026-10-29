@@ -1,0 +1,362 @@
+[
+  {
+    "id": "V01",
+    "codigo": "# V01 — válida (Anexo A)\nSI MONTO_TX > 5000 Y PAIS_ORIGEN == 'ALTO_RIESGO' ENTONCES BLOQUEAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V02",
+    "codigo": "# V02 — válida (Anexo A)\nSI INTENTOS_1H >= 5 O SCORE_DISPOSITIVO < 30 ENTONCES REVISAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V03",
+    "codigo": "# V03 — válida (Anexo A)\nSI CANAL EN ['WEB', 'APP'] Y ES_TARJETA_NUEVA == VERDADERO Y MONTO_TX > 1500 ENTONCES REVISAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V04",
+    "codigo": "# V04 — válida (Anexo A)\nSI NO (MONEDA == 'PEN') Y MONTO_TX > PROMEDIO_30D * 5 ENTONCES BLOQUEAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V05",
+    "codigo": "# V05 — cabecera con nombre y prioridad; booleano\nREGLA 'Madrugada internacional' PRIORIDAD 2:\nSI HORA_TX < 5 Y ES_INTERNACIONAL == VERDADERO ENTONCES REVISAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V06",
+    "codigo": "# V06 — operador <=\nSI SCORE_DISPOSITIVO <= 20 ENTONCES BLOQUEAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V07",
+    "codigo": "# V07 — dominio enumerado de MONEDA\nSI MONEDA == 'USD' Y MONTO_TX >= 10000 ENTONCES REVISAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V08",
+    "codigo": "# V08 — canal QR con tarjeta nueva\nSI CANAL == 'QR' Y ES_TARJETA_NUEVA == VERDADERO ENTONCES REVISAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V09",
+    "codigo": "# V09 — resta entre campos\nSI MONTO_TX - PROMEDIO_30D > 2000 ENTONCES REVISAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V10",
+    "codigo": "# V10 — división entre campos (T-SQL usa CAST AS FLOAT)\nSI MONTO_TX / PROMEDIO_30D > 4 ENTONCES BLOQUEAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V11",
+    "codigo": "# V11 — paréntesis aritméticos\nSI (MONTO_TX + 500) * 2 > PROMEDIO_30D * 10 ENTONCES REVISAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V12",
+    "codigo": "# V12 — negación de una lista\nSI NO (CANAL EN ['WEB', 'APP']) Y MONTO_TX > 3000 ENTONCES REVISAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V13",
+    "codigo": "# V13 — lista EN numérica\nSI HORA_TX EN [0, 1, 2, 3] Y INTENTOS_1H > 2 ENTONCES BLOQUEAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V14",
+    "codigo": "# V14 — precedencia: Y antes que O\nSI PAIS_ORIGEN EN ['VE', 'NG', 'KP'] O ES_INTERNACIONAL == VERDADERO Y SCORE_DISPOSITIVO < 40 ENTONCES REVISAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V15",
+    "codigo": "# V15 — programa de tres reglas ordenadas por prioridad\nREGLA 'Bloqueo por intentos' PRIORIDAD 1:\nSI INTENTOS_1H >= 10 ENTONCES BLOQUEAR\nREGLA 'Revision por intentos' PRIORIDAD 2:\nSI INTENTOS_1H >= 5 ENTONCES REVISAR\nREGLA 'Clientes locales' PRIORIDAD 3:\nSI PAIS_ORIGEN == 'PE' Y MONTO_TX < 500 ENTONCES PERMITIR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V16",
+    "codigo": "# V16 — número decimal\nSI MONTO_TX > 250.50 ENTONCES REVISAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V17",
+    "codigo": "# V17 — cabecera sin prioridad\nREGLA 'Tarjeta nueva en POS':\nSI CANAL == 'POS' Y ES_TARJETA_NUEVA == VERDADERO Y MONTO_TX > 800 ENTONCES REVISAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V18",
+    "codigo": "# V18 — != con booleano\nSI ES_TARJETA_NUEVA != FALSO Y ES_INTERNACIONAL == VERDADERO ENTONCES BLOQUEAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V19",
+    "codigo": "# V19 — acción PERMITIR\nSI SCORE_DISPOSITIVO > 90 Y MONTO_TX < 100 ENTONCES PERMITIR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V20",
+    "codigo": "# V20 — != con texto\nSI CANAL != 'WEB' Y HORA_TX >= 22 ENTONCES REVISAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V21",
+    "codigo": "# V21 — paréntesis lógicos anidados\nSI ((MONTO_TX > 1000)) ENTONCES REVISAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V22",
+    "codigo": "# V22 — varias líneas y comentarios al final de línea\nSI INTENTOS_1H > 3      # varios intentos seguidos\n  Y MONTO_TX < 50       # montos pequeños: prueba de tarjeta\nENTONCES BLOQUEAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V23",
+    "codigo": "# V23 — precedencia aritmética: * antes que -\nSI MONTO_TX > PROMEDIO_30D * 3 - 100 ENTONCES REVISAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V24",
+    "codigo": "# V24 — lista EN con todo el dominio de MONEDA\nSI MONEDA EN ['PEN', 'USD'] Y MONTO_TX > 20000 ENTONCES REVISAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V25",
+    "codigo": "# V25 — dos negaciones unidas por O\nSI NO (SCORE_DISPOSITIVO >= 50) O NO (ES_TARJETA_NUEVA == FALSO) ENTONCES REVISAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V26",
+    "codigo": "# V26 — producto de campo por constante\nSI INTENTOS_1H * 100 > SCORE_DISPOSITIVO ENTONCES REVISAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V27",
+    "codigo": "# V27 — misma prioridad y misma acción (no es SEM010)\nREGLA 'Alto monto USD' PRIORIDAD 1:\nSI MONEDA == 'USD' Y MONTO_TX > 15000 ENTONCES BLOQUEAR\nREGLA 'Alto monto PEN' PRIORIDAD 1:\nSI MONEDA == 'PEN' Y MONTO_TX > 50000 ENTONCES BLOQUEAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V28",
+    "codigo": "# V28 — límite inferior del dominio de HORA_TX\nSI HORA_TX == 0 ENTONCES REVISAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V29",
+    "codigo": "# V29 — límite superior del dominio de SCORE_DISPOSITIVO\nSI SCORE_DISPOSITIVO == 100 Y ES_INTERNACIONAL == FALSO ENTONCES PERMITIR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "V30",
+    "codigo": "# V30 — cero en el límite de MONTO_TX\nSI MONTO_TX >= 0 Y PAIS_ORIGEN != 'PE' ENTONCES REVISAR\n",
+    "esperado": "VALIDA",
+    "fase": ""
+  },
+  {
+    "id": "L01",
+    "codigo": "# ESPERA: LEX001\nSI MONTO_TX > 50$0 ENTONCES BLOQUEAR\n",
+    "esperado": "LEX001",
+    "fase": "LEXICO"
+  },
+  {
+    "id": "L02",
+    "codigo": "# ESPERA: LEX002\nSI PAIS_ORIGEN == 'PE ENTONCES PERMITIR\n",
+    "esperado": "LEX002",
+    "fase": "LEXICO"
+  },
+  {
+    "id": "L03",
+    "codigo": "# ESPERA: LEX001\nSI MONTO_TX > 500 ENTONCES BLOQUEAR @\n",
+    "esperado": "LEX001",
+    "fase": "LEXICO"
+  },
+  {
+    "id": "L04",
+    "codigo": "# ESPERA: LEX001\nSI MONTO_TX > 1000 ENTONCES BLOQUEAR;\n",
+    "esperado": "LEX001",
+    "fase": "LEXICO"
+  },
+  {
+    "id": "L05",
+    "codigo": "# ESPERA: LEX001\nSI PAIS_ORIGEN == \"VE\" ENTONCES BLOQUEAR\n",
+    "esperado": "LEX001",
+    "fase": "LEXICO"
+  },
+  {
+    "id": "L06",
+    "codigo": "# ESPERA: LEX001\nSI MONTO_TX > 5000 € ENTONCES BLOQUEAR\n",
+    "esperado": "LEX001",
+    "fase": "LEXICO"
+  },
+  {
+    "id": "L07",
+    "codigo": "# ESPERA: LEX002\nREGLA 'Canal web':\nSI CANAL == 'WEB\nENTONCES REVISAR\n",
+    "esperado": "LEX002",
+    "fase": "LEXICO"
+  },
+  {
+    "id": "L08",
+    "codigo": "# ESPERA: LEX001\nSI MONTO_TX > 5000 ENTONCES BLOQUEAR!\n",
+    "esperado": "LEX001",
+    "fase": "LEXICO"
+  },
+  {
+    "id": "L09",
+    "codigo": "# ESPERA: LEX002\nSI PAIS_ORIGEN == 'PE' ENTONCES PERMITIR '\n",
+    "esperado": "LEX002",
+    "fase": "LEXICO"
+  },
+  {
+    "id": "L10",
+    "codigo": "# ESPERA: LEX001\nSI MONTO_TX > 5000 ENTONCES BLOQUEAR %\n",
+    "esperado": "LEX001",
+    "fase": "LEXICO"
+  },
+  {
+    "id": "E01",
+    "codigo": "# ESPERA: SEM001\nSI MONTO_TOTAL > 100 ENTONCES REVISAR\n",
+    "esperado": "SEM001",
+    "fase": "SEMANTICO"
+  },
+  {
+    "id": "E02",
+    "codigo": "# ESPERA: SEM002\nSI PAIS_ORIGEN == 5000 ENTONCES BLOQUEAR\n",
+    "esperado": "SEM002",
+    "fase": "SEMANTICO"
+  },
+  {
+    "id": "E03",
+    "codigo": "# ESPERA: SEM003\nSI CANAL > 'WEB' ENTONCES REVISAR\n",
+    "esperado": "SEM003",
+    "fase": "SEMANTICO"
+  },
+  {
+    "id": "E04",
+    "codigo": "# ESPERA: SEM005\nSI CANAL EN ['WEB', 3] ENTONCES REVISAR\n",
+    "esperado": "SEM005",
+    "fase": "SEMANTICO"
+  },
+  {
+    "id": "E05",
+    "codigo": "# ESPERA: SEM007\nSI HORA_TX > 25 ENTONCES BLOQUEAR\n",
+    "esperado": "SEM007",
+    "fase": "SEMANTICO"
+  },
+  {
+    "id": "E06",
+    "codigo": "# ESPERA: SEM004\nSI CANAL + 1 > 5 ENTONCES REVISAR\n",
+    "esperado": "SEM004",
+    "fase": "SEMANTICO"
+  },
+  {
+    "id": "E07",
+    "codigo": "# ESPERA: SEM006\nSI MONTO_TX / 0 > 5 ENTONCES BLOQUEAR\n",
+    "esperado": "SEM006",
+    "fase": "SEMANTICO"
+  },
+  {
+    "id": "E08",
+    "codigo": "# ESPERA: SEM008\nREGLA 'Duplicada' PRIORIDAD 1:\nSI MONTO_TX > 1000 ENTONCES REVISAR\nREGLA 'Duplicada' PRIORIDAD 2:\nSI MONTO_TX > 5000 ENTONCES BLOQUEAR\n",
+    "esperado": "SEM008",
+    "fase": "SEMANTICO"
+  },
+  {
+    "id": "E09",
+    "codigo": "# ESPERA: SEM007\nSI MONEDA == 'EUR' ENTONCES REVISAR\n",
+    "esperado": "SEM007",
+    "fase": "SEMANTICO"
+  },
+  {
+    "id": "E10",
+    "codigo": "# ESPERA: SEM001\nSI SCORE_DISPOSTIVO < 30 ENTONCES REVISAR\n",
+    "esperado": "SEM001",
+    "fase": "SEMANTICO"
+  },
+  {
+    "id": "S01",
+    "codigo": "# ESPERA: SIN001\nMONTO_TX > 5000 ENTONCES BLOQUEAR\n",
+    "esperado": "SIN001",
+    "fase": "SINTACTICO"
+  },
+  {
+    "id": "S02",
+    "codigo": "# ESPERA: SIN002\nSI MONTO_TX > 5000 ENTONCES\n",
+    "esperado": "SIN002",
+    "fase": "SINTACTICO"
+  },
+  {
+    "id": "S03",
+    "codigo": "# ESPERA: SIN003\nSI (MONTO_TX > 5000 ENTONCES BLOQUEAR\n",
+    "esperado": "SIN003",
+    "fase": "SINTACTICO"
+  },
+  {
+    "id": "S04",
+    "codigo": "# ESPERA: SIN001\nSI MONTO_TX > ENTONCES BLOQUEAR\n",
+    "esperado": "SIN001",
+    "fase": "SINTACTICO"
+  },
+  {
+    "id": "S05",
+    "codigo": "# ESPERA: SIN001\nSI MONTO_TX > 5000 BLOQUEAR\n",
+    "esperado": "SIN001",
+    "fase": "SINTACTICO"
+  },
+  {
+    "id": "S06",
+    "codigo": "# ESPERA: SIN003\nSI CANAL EN ['WEB', 'APP' ENTONCES REVISAR\n",
+    "esperado": "SIN003",
+    "fase": "SINTACTICO"
+  },
+  {
+    "id": "S07",
+    "codigo": "# ESPERA: SIN002\nSI MONTO_TX > 5000 ENTONCES ALERTAR\n",
+    "esperado": "SIN002",
+    "fase": "SINTACTICO"
+  },
+  {
+    "id": "S08",
+    "codigo": "# ESPERA: SIN001\nREGLA 'Sin dos puntos' PRIORIDAD 1\nSI MONTO_TX > 1 ENTONCES BLOQUEAR\n",
+    "esperado": "SIN001",
+    "fase": "SINTACTICO"
+  },
+  {
+    "id": "S09",
+    "codigo": "# ESPERA: SIN003\nSI (MONTO_TX > 5000 Y (CANAL == 'WEB') ENTONCES BLOQUEAR\n",
+    "esperado": "SIN003",
+    "fase": "SINTACTICO"
+  },
+  {
+    "id": "S10",
+    "codigo": "# ESPERA: SIN001\nSI MONTO_TX > 5000 Y ENTONCES BLOQUEAR\n",
+    "esperado": "SIN001",
+    "fase": "SINTACTICO"
+  }
+]

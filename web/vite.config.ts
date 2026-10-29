@@ -9,7 +9,12 @@ const API = process.env.CENTINELA_API ?? "http://127.0.0.1:8000";
 export default defineConfig({
   plugins: [react()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
-  server: { port: 5173, proxy: { "/api": API } },
+  server: {
+    port: 5173,
+    proxy: { "/api": API },
+    // el reporte de cobertura (npm run test:cobertura) no debe recargar la página
+    watch: { ignored: ["**/coverage/**"] },
+  },
   build: {
     // Monaco (~3,3 MB) va en su propio chunk y solo se descarga en las pantallas con editor
     chunkSizeWarningLimit: 3500,

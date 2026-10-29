@@ -1,0 +1,83 @@
+{
+  "info": {
+    "name": "CENTINELA corpus",
+    "description": "Corpus del TF por /compilar: se ejecuta con -d tests/postman/corpus.json (una iteración por regla). Generada por scripts/construir_coleccion_postman.py.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Compilar un caso del corpus",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.request.body.raw = JSON.stringify({ codigo: pm.iterationData.get('codigo') });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const d = pm.response.json();",
+              "const id = pm.iterationData.get('id');",
+              "const esperado = pm.iterationData.get('esperado');",
+              "if (esperado === 'VALIDA') {",
+              "  pm.test(id + ': compila sin diagnósticos', () => {",
+              "    pm.expect(d.exitosa).to.be.true;",
+              "    pm.expect(d.diagnosticos).to.eql([]);",
+              "  });",
+              "  pm.test(id + ': traduce a T-SQL, Python y JSON', () =>",
+              "    pm.expect(Object.keys(d.traducciones).sort()).to.eql(['json', 'python', 'sql']));",
+              "} else {",
+              "  pm.test(id + ': se rechaza con ' + esperado, () => {",
+              "    pm.expect(d.exitosa).to.be.false;",
+              "    pm.expect(d.diagnosticos[0].codigo).to.eql(esperado);",
+              "  });",
+              "  pm.test(id + ': solo errores de su fase', () => pm.expect(",
+              "    d.diagnosticos.every(x => x.fase === pm.iterationData.get('fase'))).to.be.true);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/compilar",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "compilar"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"codigo\": \"\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api/v1"
+    }
+  ]
+}

@@ -51,7 +51,7 @@
     {
       "label": "Postman: correr colección",
       "type": "shell",
-      "command": "npx --yes newman@6 run tests/postman/centinela.postman_collection.json --working-dir .",
+      "command": "npx --yes -p newman@6 -p newman-reporter-htmlextra@1 newman run tests/postman/centinela.postman_collection.json --working-dir . -r cli,htmlextra --reporter-htmlextra-export reports/newman_api.html; npx --yes -p newman@6 -p newman-reporter-htmlextra@1 newman run tests/postman/centinela_corpus.postman_collection.json -d tests/postman/corpus.json -r cli,htmlextra --reporter-htmlextra-export reports/newman_corpus.html",
       "problemMatcher": []
     },
     {
@@ -104,6 +104,12 @@
       "options": {
         "cwd": "${workspaceFolder}/web"
       },
+      "problemMatcher": []
+    },
+    {
+      "label": "E2E (Selenium)",
+      "type": "shell",
+      "command": ".venv/Scripts/python.exe -m pytest -m e2e tests/e2e --junitxml=reports/e2e.xml",
       "problemMatcher": []
     }
   ]

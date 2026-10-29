@@ -5,11 +5,16 @@ Uso: python scripts/construir_coleccion_postman.py
 """
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
 RAIZ = Path(__file__).resolve().parents[1]
 DESTINO = RAIZ / "tests" / "postman" / "centinela.postman_collection.json"
+DESTINO_CORPUS = RAIZ / "tests" / "postman" / "centinela_corpus.postman_collection.json"
+DATOS_CORPUS = RAIZ / "tests" / "postman" / "corpus.json"
+CORPUS = RAIZ / "tests" / "corpus"
+FASE_DE_CARPETA = {"lexicas": "LEXICO", "sintacticas": "SINTACTICO", "semanticas": "SEMANTICO"}
 
 REFERENCIA = (
     "REGLA 'Monto atipico extranjero' PRIORIDAD 1:\n"
@@ -442,11 +447,78 @@ COLECCION: Json = {
 }  # fmt: skip
 
 
+def datos_corpus() -> list[Json]:
+    """Una iteración de Newman por regla del corpus (§14): 30 válidas y 30 inválidas."""
+    filas: list[Json] = []
+    for archivo in sorted((CORPUS / "validas").glob("*.cnl")):
+        codigo = archivo.read_text(encoding="utf-8")
+        filas.append({"id": archivo.stem, "codigo": codigo, "esperado": "VALIDA", "fase": ""})
+    for archivo in sorted((CORPUS / "invalidas").glob("*/*.cnl")):
+        codigo = archivo.read_text(encoding="utf-8")
+        esperado = re.match(r"# ESPERA: (\w+)", codigo)
+        assert esperado, f"{archivo.name} no declara # ESPERA"
+        fase = FASE_DE_CARPETA[archivo.parent.name]
+        filas.append(
+            {"id": archivo.stem, "codigo": codigo, "esperado": esperado.group(1), "fase": fase}
+        )
+    return filas
+
+
+CASO_DEL_CORPUS = pedido(
+    "Compilar un caso del corpus",
+    "POST",
+    "/compilar",
+    cuerpo='{"codigo": ""}',
+    # el código va como dato de la iteración: JSON.stringify respeta comillas y saltos de línea
+    previo=["pm.request.body.raw = JSON.stringify({ codigo: pm.iterationData.get('codigo') });"],
+    pruebas=[
+        estado(200),
+        "const d = pm.response.json();",
+        "const id = pm.iterationData.get('id');",
+        "const esperado = pm.iterationData.get('esperado');",
+        "if (esperado === 'VALIDA') {",
+        "  pm.test(id + ': compila sin diagnósticos', () => {",
+        "    pm.expect(d.exitosa).to.be.true;",
+        "    pm.expect(d.diagnosticos).to.eql([]);",
+        "  });",
+        "  pm.test(id + ': traduce a T-SQL, Python y JSON', () =>",
+        "    pm.expect(Object.keys(d.traducciones).sort()).to.eql(['json', 'python', 'sql']));",
+        "} else {",
+        "  pm.test(id + ': se rechaza con ' + esperado, () => {",
+        "    pm.expect(d.exitosa).to.be.false;",
+        "    pm.expect(d.diagnosticos[0].codigo).to.eql(esperado);",
+        "  });",
+        "  pm.test(id + ': solo errores de su fase', () => pm.expect(",
+        "    d.diagnosticos.every(x => x.fase === pm.iterationData.get('fase'))).to.be.true);",
+        "}",
+    ],
+)
+
+COLECCION_CORPUS: Json = {
+    "info": {
+        "name": "CENTINELA corpus",
+        "description": "Corpus del TF por /compilar: se ejecuta con -d tests/postman/corpus.json "
+        "(una iteración por regla). Generada por scripts/construir_coleccion_postman.py.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    },
+    "item": [CASO_DEL_CORPUS],
+    "variable": [{"key": "baseUrl", "value": "http://127.0.0.1:8000/api/v1"}],
+}
+
+
+def _escribir(ruta: Path, contenido: object) -> None:
+    ruta.write_text(json.dumps(contenido, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def main() -> None:
     DESTINO.parent.mkdir(parents=True, exist_ok=True)
-    DESTINO.write_text(json.dumps(COLECCION, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _escribir(DESTINO, COLECCION)
     total = sum(len(carpeta["item"]) for carpeta in COLECCION["item"])
     print(f"{total} solicitudes en {DESTINO.relative_to(RAIZ)}")
+    _escribir(DESTINO_CORPUS, COLECCION_CORPUS)
+    datos = datos_corpus()
+    _escribir(DATOS_CORPUS, datos)
+    print(f"{len(datos)} casos del corpus en {DATOS_CORPUS.relative_to(RAIZ)}")
 
 
 if __name__ == "__main__":
