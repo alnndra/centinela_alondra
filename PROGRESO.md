@@ -6,10 +6,10 @@ Claude Code marca cada paso al terminarlo: `[x]`, fecha y una línea de resumen.
 - [x] Paso 01 — Verificar entorno — 2026-10-29: Python 3.12.10, Java 20, Node 24, Docker 29.8, Git 2.42, Graphviz 16.1, gh 2.103, ODBC 18 ✔
 - [x] Paso 02 — Git y repositorio ⏸ — 2026-10-29: repo privado https://github.com/straytg/centinela-dsl-antifraude, rama main publicada
 - [x] Paso 03 — Esqueleto y tooling — 2026-10-29: pyproject (src layout), ruff, mypy strict domain/semantic, pytest+cobertura 80 %, import-linter (2 contratos), config.py, docker-compose, .vscode, README
-- [ ] ✅ Checkpoint Fase 1
+- [x] ✅ Checkpoint Fase 1 — 2026-10-29: aprobado; venv recreado tras mover la carpeta fuera de OneDrive
 
 ## Fase 2 — Núcleo del compilador
-- [ ] Paso 04 — Gramática ANTLR y generación
+- [x] Paso 04 — Gramática ANTLR y generación — 2026-10-29: scripts generar_parser (.ps1/.sh) con -Werror, parser ANTLR 4.13.2 sin advertencias, humo: §9 y V01–V04 parsean, S01–S03 fallan
 - [ ] Paso 05 — Dominio
 - [ ] Paso 06 — Lexer, parser y errores
 - [ ] Paso 07 — Constructor del AST
