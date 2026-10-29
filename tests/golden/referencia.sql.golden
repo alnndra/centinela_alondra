@@ -1,0 +1,9 @@
+-- Generado por CENTINELA a partir de reglas.cnl
+CREATE OR ALTER VIEW dsl.v_decision_antifraude AS
+SELECT t.tx_id,
+  CASE
+    WHEN (t.monto_tx > t.promedio_30d * 3) AND (t.pais_origen IN (N'VE', N'NG'))
+      THEN N'BLOQUEAR'   -- 'Monto atipico extranjero' (prioridad 1)
+    ELSE N'PERMITIR'
+  END AS decision
+FROM dbo.transaccion AS t;

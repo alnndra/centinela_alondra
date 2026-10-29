@@ -14,7 +14,7 @@ Claude Code marca cada paso al terminarlo: `[x]`, fecha y una línea de resumen.
 - [x] Paso 06 — Lexer, parser y errores — 2026-10-29: tabla de tokens §9.3 idéntica al TF; L01→LEX001, L02→LEX002, S01→SIN001, S02→SIN002, S03→SIN003 con línea/columna (base 0); ANTLR crudo en detalle_tecnico; árbol con G en MAYÚSCULAS
 - [x] Paso 07 — Constructor del AST — 2026-10-29: Visitor ANTLR → AST; golden Fig. 15 ✔, `A Y B O C` = (A Y B) O C ✔, `1 - 2 - 3` = (1 - 2) - 3 ✔, agrupaciones sin nodo, Literal tipado; Regla.pos = posición del SI
 - [x] Paso 08 — Análisis semántico — 2026-10-29: tabla de símbolos, verificador de tipos ↑/↓, SEM001–SEM010 como estrategias; E01–E05 ✔, referencia sin diagnósticos con tipos de la Fig. 15, 0 falsos positivos; corpus inicial (V01–V04, L01–L02, S01–S03, E01–E05)
-- [ ] Paso 09 — Traductores
+- [x] Paso 09 — Traductores — 2026-10-29: T-SQL, Python y JSON; SQL/Python idénticos carácter por carácter a §9.1 (tests/golden), orden de evaluación, escape de literales (`'`→`''`), lista blanca de campos, paréntesis solo donde lo exige el AST
 - [ ] Paso 10 — Runtime y equivalencia
 - [ ] Paso 11 — Orquestador y CLI
 - [ ] Paso 12 — Visualización

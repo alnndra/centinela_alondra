@@ -1,0 +1,5 @@
+def evaluar(tx: dict) -> str:
+    # 'Monto atipico extranjero' (prioridad 1)
+    if (tx["monto_tx"] > tx["promedio_30d"] * 3) and (tx["pais_origen"] in ("VE", "NG")):
+        return "BLOQUEAR"
+    return "PERMITIR"
