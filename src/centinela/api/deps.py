@@ -11,8 +11,10 @@ from centinela.config import obtener_configuracion
 from centinela.infrastructure.composicion import crear_compilador
 from centinela.infrastructure.db.repositories import UnidadDeTrabajoSql
 from centinela.infrastructure.db.session import crear_motor, fabrica_sesiones
+from centinela.infrastructure.reporting.pdf_report import generar_pdf
 from centinela.pipeline.servicios.metricas import ServicioMetricas
 from centinela.pipeline.servicios.reglas import ServicioReglas
+from centinela.pipeline.servicios.reportes import ServicioReportes
 from centinela.pipeline.servicios.simulacion import ServicioSimulacion
 from centinela.semantic.symbol_table import TablaSimbolos
 
@@ -53,3 +55,10 @@ def obtener_servicio_metricas(uow: Uow) -> ServicioMetricas:
 
 Simulacion = Annotated[ServicioSimulacion, Depends(obtener_servicio_simulacion)]
 Metricas = Annotated[ServicioMetricas, Depends(obtener_servicio_metricas)]
+
+
+def obtener_servicio_reportes(uow: Uow, reglas: Reglas) -> ServicioReportes:
+    return ServicioReportes(uow, reglas, generar_pdf)
+
+
+Reportes = Annotated[ServicioReportes, Depends(obtener_servicio_reportes)]

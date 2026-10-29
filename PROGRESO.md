@@ -24,7 +24,7 @@ Claude Code marca cada paso al terminarlo: `[x]`, fecha y una línea de resumen.
 - [x] Paso 13 — Levantar SQL Server ⏸ — 2026-10-29: .env creado (contraseña solo local), contenedor centinela-sqlserver-1 healthy, pyodbc + ODBC 18 → SELECT 1 = 1 (SQL Server 16.0 Developer)
 - [x] Paso 14 — Persistencia — 2026-10-29: 6 tablas (Fig. 18) con Alembic + esquema dsl + semilla del catálogo, repositorios tras Protocols, servicios reglas/simulación/métricas; 38 pruebas SQLite + 6 SQL Server; vista T-SQL ≡ evaluador en 10 000 tx con 7 reglas; `/` en T-SQL como CAST(... AS FLOAT)
 - [x] Paso 15 — API REST — 2026-10-29: 13 rutas /api/v1 (compilar, archivo, reglas CRUD + activar, autómatas, gramática, árboles SVG, simulaciones, dashboard, salud), errores uniformes {error:{codigo,mensaje,detalles}}, 413/415/422; Swagger /docs ✔; 29 pruebas de API ✔; Newman 27 solicitudes / 65 aserciones contra SQL Server ✔
-- [ ] Paso 16 — Reporte PDF
+- [x] Paso 16 — Reporte PDF — 2026-10-29: infrastructure/reporting (ReportLab + svglib, fuentes TrueType con ↑ ↓ → ⇒), puerto GeneradorReporte + ServicioReportes, GET /api/v1/reportes/compilacion/{id}.pdf; referencia → 6 páginas con v_decision_antifraude ✔; 9 pruebas nuevas; Newman 28 / 68 ✔
 - [ ] ✅ Checkpoint Fase 3
 
 ## Fase 4 — Front-end

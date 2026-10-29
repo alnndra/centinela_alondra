@@ -11,6 +11,7 @@ from typing import Any, Protocol
 
 from centinela.domain.catalogo import CampoCatalogo
 from centinela.domain.diagnosticos import Diagnostico
+from centinela.domain.resultado import CompilationResult
 
 
 class EstadoRegla(StrEnum):
@@ -65,6 +66,20 @@ class ResumenCompilaciones:
     errores_por_fase: dict[str, int]
     errores_por_codigo: dict[str, int]
     tiempos_ms: list[float]
+
+
+@dataclass(frozen=True)
+class DatosReporte:
+    compilacion_id: int
+    resultado: CompilationResult
+    fecha: datetime
+    usuario: str
+
+
+class GeneradorReporte(Protocol):
+    """Convierte una compilación en un documento (la infraestructura lo implementa en PDF)."""
+
+    def __call__(self, datos: DatosReporte) -> bytes: ...
 
 
 class RepositorioCatalogo(Protocol):

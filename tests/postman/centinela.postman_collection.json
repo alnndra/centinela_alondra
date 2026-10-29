@@ -533,6 +533,37 @@
           }
         },
         {
+          "name": "Reporte PDF",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Es PDF', () => pm.expect(pm.response.headers.get('Content-Type')).to.eql('application/pdf'));",
+                  "pm.test('Firma %PDF', () => pm.expect(pm.response.text().startsWith('%PDF')).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reportes/compilacion/{{compilacionId}}.pdf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reportes",
+                "compilacion",
+                "{{compilacionId}}.pdf"
+              ]
+            }
+          }
+        },
+        {
           "name": "Árbol semántico (SVG)",
           "event": [
             {

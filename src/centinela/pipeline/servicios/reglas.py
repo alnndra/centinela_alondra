@@ -78,12 +78,15 @@ class ServicioReglas:
         assert registro.id is not None
         return resultado, registro.id
 
-    def recompilar(self, compilacion_id: int) -> CompilationResult:
-        """Vuelve a compilar el código de una compilación guardada (es determinista)."""
+    def compilacion(self, compilacion_id: int) -> CompilacionRegistro:
         compilacion = self._uow.compilaciones.obtener(compilacion_id)
         if compilacion is None:
             raise CompilacionNoEncontradaError(f"No existe la compilación {compilacion_id}.")
-        return self._compilador.compilar(compilacion.codigo_fuente, OBJETIVOS)
+        return compilacion
+
+    def recompilar(self, compilacion_id: int) -> CompilationResult:
+        """Vuelve a compilar el código de una compilación guardada (es determinista)."""
+        return self._compilador.compilar(self.compilacion(compilacion_id).codigo_fuente, OBJETIVOS)
 
     def _aplicar_compilacion(self, regla: ReglaRegistro) -> ReglaRegistro:
         assert regla.id is not None

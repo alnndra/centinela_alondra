@@ -4,7 +4,7 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 ACCEPT_EULA=Y
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl gnupg graphviz unixodbc \
+    && apt-get install -y --no-install-recommends curl gnupg graphviz fonts-dejavu-core unixodbc \
     && curl -fsSL https://packages.microsoft.com/keys/microsoft.asc \
        | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg \
     && curl -fsSL https://packages.microsoft.com/config/debian/12/prod.list \

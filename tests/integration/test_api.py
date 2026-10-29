@@ -1,10 +1,12 @@
 """API REST (§10) con TestClient sobre SQLite: contratos, errores uniformes y límites."""
 
 from collections.abc import Iterator
+from io import BytesIO
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from pypdf import PdfReader
 
 from centinela.api import deps
 from centinela.api.main import crear_app
@@ -54,6 +56,7 @@ def test_salud_y_documentacion(cliente: TestClient) -> None:
         f"{API}/automatas/{{automata_id}}", f"{API}/automatas/{{automata_id}}/simular",
         f"{API}/gramatica", f"{API}/simulaciones",
         f"{API}/dashboard/metricas", f"{API}/arboles/{{compilacion_id}}/{{tipo}}.svg",
+        f"{API}/reportes/compilacion/{{compilacion_id}}.pdf",
     } <= rutas  # fmt: skip
 
 
@@ -272,3 +275,23 @@ def test_ruta_inexistente_tiene_error_uniforme(cliente: TestClient) -> None:
     r = cliente.get(f"{API}/nada")
     assert r.status_code == 404
     assert _error(r)["codigo"] == "NO_ENCONTRADO"
+
+
+# ---------------------------------------------------------------- reporte PDF
+def test_reporte_pdf_de_una_compilacion(cliente: TestClient) -> None:
+    rid = cliente.post(f"{API}/reglas", json={"nombre": "Ref", "codigo_fuente": REFERENCIA}).json()
+    cid = cliente.post(f"{API}/compilar", json={"codigo": REFERENCIA}).json()["compilacion_id"]
+    r = cliente.get(f"{API}/reportes/compilacion/{cid}.pdf")
+    assert r.status_code == 200
+    assert r.headers["content-type"] == "application/pdf"
+    assert f'filename="centinela_compilacion_{cid}.pdf"' in r.headers["content-disposition"]
+    lector = PdfReader(BytesIO(r.content))
+    assert len(lector.pages) > 1
+    assert "v_decision_antifraude" in "".join(p.extract_text() for p in lector.pages)
+    assert rid["estado"] == "COMPILADA"
+
+
+def test_reporte_de_compilacion_inexistente_es_404(cliente: TestClient) -> None:
+    r = cliente.get(f"{API}/reportes/compilacion/999999.pdf")
+    assert r.status_code == 404
+    assert _error(r)["codigo"] == "COMPILACION_NO_ENCONTRADA"

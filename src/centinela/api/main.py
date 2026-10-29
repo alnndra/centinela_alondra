@@ -14,6 +14,7 @@ from centinela.api.routers import (
     dashboard,
     gramatica,
     reglas,
+    reportes,
     simulaciones,
 )
 from centinela.config import obtener_configuracion
@@ -63,7 +64,8 @@ def crear_app() -> FastAPI:
         return await siguiente(request)
 
     registrar_manejadores(app)
-    for modulo in (compilar, reglas, automatas, gramatica, arboles, simulaciones, dashboard):
+    routers = (compilar, reglas, automatas, gramatica, arboles, simulaciones, dashboard, reportes)
+    for modulo in routers:
         app.include_router(modulo.router, prefix=PREFIJO)
 
     @app.get(f"{PREFIJO}/salud", tags=["Sistema"], summary="Comprueba que la API responde")

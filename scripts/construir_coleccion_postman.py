@@ -228,6 +228,19 @@ PROCESO = [
         ],
     ),
     pedido(
+        "Reporte PDF",
+        "GET",
+        "/reportes/compilacion/{{compilacionId}}.pdf",
+        pruebas=[
+            estado(200),
+            prueba(
+                "Es PDF",
+                "pm.expect(pm.response.headers.get('Content-Type')).to.eql('application/pdf')",
+            ),
+            prueba("Firma %PDF", "pm.expect(pm.response.text().startsWith('%PDF')).to.be.true"),
+        ],
+    ),
+    pedido(
         "Árbol semántico (SVG)",
         "GET",
         "/arboles/{{compilacionId}}/semantico.svg",
