@@ -38,12 +38,16 @@ def _salir(mensaje: str, codigo: int = 2) -> typer.Exit:
     return typer.Exit(codigo)
 
 
-@app.callback()
 def _preparar_consola() -> None:
-    """La consola de Windows usa cp1252 por defecto y no puede escribir ε, δ o →."""
+    """La consola de Windows usa cp1252 por defecto y no puede escribir ε, δ o →.
+
+    Se ejecuta al importar el módulo: un callback de Typer llegaría tarde para --help."""
     for flujo in (sys.stdout, sys.stderr):
         with contextlib.suppress(AttributeError, ValueError):
             flujo.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
+
+
+_preparar_consola()
 
 
 def _leer(archivo: Path) -> str:
