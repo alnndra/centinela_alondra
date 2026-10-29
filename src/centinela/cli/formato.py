@@ -46,16 +46,6 @@ def _nombre_estado(automata: Automata, estado: str) -> str:
     return f"{inicio}{estado}{fin}"
 
 
-def _tipo_estado(automata: Automata, estado: str) -> str:
-    if estado == automata.inicial and estado in automata.aceptacion:
-        return "Inicial, aceptación"
-    if estado == automata.inicial:
-        return "Inicial"
-    if estado in automata.aceptacion:
-        return "Aceptación"
-    return "Error" if estado == "qe" else "Intermedio"
-
-
 def _resumen(automata: Automata) -> str:
     aceptacion = ", ".join(sorted(automata.aceptacion))
     return (
@@ -71,7 +61,7 @@ def tabla_delta(afd: Automata) -> str:
         [
             _nombre_estado(afd, estado),
             *[destino or _SIN_TRANSICION for destino in destinos],
-            _tipo_estado(afd, estado),
+            afd.tipo_estado(estado),
         ]
         for estado, destinos in tabla.filas.items()
     ]

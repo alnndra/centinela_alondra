@@ -17,7 +17,7 @@ Claude Code marca cada paso al terminarlo: `[x]`, fecha y una línea de resumen.
 - [x] Paso 09 — Traductores — 2026-10-29: T-SQL, Python y JSON; SQL/Python idénticos carácter por carácter a §9.1 (tests/golden), orden de evaluación, escape de literales (`'`→`''`), lista blanca de campos, paréntesis solo donde lo exige el AST
 - [x] Paso 10 — Runtime y equivalencia — 2026-10-29: evaluador por cierres (sin eval/exec, verificado por prueba), generador con semilla 42 (incluye bordes); evaluador ≡ Python generado en 100 % de 10 000 tx × 7 programas; ≈1,7 µs/tx (límite 1 ms); pytest fijado <9 por pytest-benchmark; corregido BOM/mojibake del `__init__` generado (paso 04)
 - [x] Paso 11 — Orquestador y CLI — 2026-10-29: `Compilador` → CompilationResult con tiempos por fase (corta ante LEX/SIN), serialización JSON, CLI `compilar` y `automata` (salida 0/1/2), ejemplos/*.cnl; la derivación se inyecta (la implementa infraestructura en el paso 12)
-- [ ] Paso 12 — Visualización
+- [x] Paso 12 — Visualización — 2026-10-29: derivación BNF idéntica a §9.2 (golden + prueba de que cada paso aplica una producción de G), G=(V,T,P,S) verificada contra el lexer generado, SVG de autómatas (AFND/AFD lado a lado), árbol sintáctico y semántico con ↑/↓ en los colores del TF; Graphviz se localiza solo si no está en el PATH; CLI usa `crear_compilador()` (con derivación) y tiene `__main__`
 - [ ] ✅ Checkpoint Fase 2
 
 ## Fase 3 — Base de datos, API y PDF

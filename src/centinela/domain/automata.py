@@ -85,6 +85,16 @@ class Automata:
             )
         return resto
 
+    def tipo_estado(self, estado: str) -> str:
+        """Rol del estado en la tabla de transición: Inicial, Aceptación, Error o Intermedio."""
+        if estado == self.inicial and estado in self.aceptacion:
+            return "Inicial, aceptación"
+        if estado == self.inicial:
+            return "Inicial"
+        if estado in self.aceptacion:
+            return "Aceptación"
+        return "Error" if estado == ERROR else "Intermedio"
+
     # ------------------------------------------------------------ movimientos
     def destinos(self, estado: str, simbolo: str) -> frozenset[str]:
         return frozenset(

@@ -17,7 +17,7 @@ import typer
 
 from centinela.cli import formato
 from centinela.domain.automata import AUTOMATAS, obtener
-from centinela.pipeline.compiler import Compilador
+from centinela.infrastructure.composicion import crear_compilador
 from centinela.pipeline.serializacion import a_dict
 
 app = typer.Typer(
@@ -65,7 +65,7 @@ def compilar(
     ] = False,
 ) -> None:
     """Compila un archivo de reglas y muestra la traducción o los errores."""
-    resultado = Compilador().compilar(_leer(archivo), [objetivo.value], archivo.name)
+    resultado = crear_compilador().compilar(_leer(archivo), [objetivo.value], archivo.name)
     if como_json:
         typer.echo(json.dumps(a_dict(resultado), ensure_ascii=False, indent=2))
     else:
@@ -101,3 +101,7 @@ def automata(
         typer.echo(formato.describir_simulacion(definicion.afd, resultado))
         if not resultado.aceptada:
             raise typer.Exit(1)
+
+
+if __name__ == "__main__":
+    app()
