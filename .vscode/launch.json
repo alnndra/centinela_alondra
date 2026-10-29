@@ -1,0 +1,30 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "API (uvicorn --reload)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["centinela.api.main:app", "--reload", "--port", "8000"],
+      "envFile": "${workspaceFolder}/.env",
+      "justMyCode": true
+    },
+    {
+      "name": "CLI: compilar referencia",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "centinela.cli.main",
+      "args": ["compilar", "ejemplos/referencia.cnl", "--tokens"],
+      "justMyCode": true
+    },
+    {
+      "name": "pytest (archivo actual)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["${file}", "-q"],
+      "justMyCode": false
+    }
+  ]
+}

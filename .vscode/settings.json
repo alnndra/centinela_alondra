@@ -1,0 +1,17 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestArgs": ["tests"],
+  "python.analysis.extraPaths": ["src"],
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": { "source.organizeImports": "explicit" }
+  },
+  "files.eol": "\n",
+  "files.associations": { "*.cnl": "plaintext" },
+  "files.exclude": { "**/__pycache__": true, ".pytest_cache": true, ".mypy_cache": true, ".ruff_cache": true },
+  "files.readonlyInclude": { "src/centinela/frontend/generated/**": true },
+  "antlr4.generation": { "mode": "none" }
+}

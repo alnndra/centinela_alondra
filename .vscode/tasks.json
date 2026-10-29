@@ -1,0 +1,42 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Generar parser",
+      "type": "shell",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/generar_parser.ps1",
+      "problemMatcher": []
+    },
+    {
+      "label": "Test",
+      "type": "shell",
+      "command": ".venv/Scripts/python.exe -m pytest -q",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Cobertura",
+      "type": "shell",
+      "command": ".venv/Scripts/python.exe -m pytest --cov=centinela --cov-report=term-missing --cov-report=html:reports/cobertura --cov-report=xml:reports/coverage.xml",
+      "problemMatcher": []
+    },
+    {
+      "label": "Métricas",
+      "type": "shell",
+      "command": ".venv/Scripts/python.exe scripts/metricas.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "Lint (ruff + mypy + import-linter)",
+      "type": "shell",
+      "command": ".venv/Scripts/ruff.exe check . ; .venv/Scripts/mypy.exe ; .venv/Scripts/lint-imports.exe",
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker up",
+      "type": "shell",
+      "command": "docker compose up -d",
+      "problemMatcher": []
+    }
+  ]
+}
