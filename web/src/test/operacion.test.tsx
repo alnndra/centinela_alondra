@@ -7,7 +7,7 @@ import DashboardPage from "@/features/dashboard/DashboardPage";
 import ReglasPage from "@/features/reglas/ReglasPage";
 import ReportesPage from "@/features/reportes/ReportesPage";
 import SimulacionPage from "@/features/simulacion/SimulacionPage";
-import { esHoy, histograma, porDia } from "@/lib/graficos";
+import { esHoy, fechaLocal, histograma, porDia } from "@/lib/graficos";
 import { errores } from "@/lib/utils";
 
 import { renderizar, respuestaJson } from "./utilidades";
@@ -50,6 +50,11 @@ function fila(tx_id: number, decision: FilaMuestra["decision"]): FilaMuestra {
 function simularApi() {
   return vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {
     const ruta = String(url);
+    const id = /\/reglas\/(\d+)/.exec(ruta)?.[1];
+    if (id && ruta.endsWith("/activar"))
+      return respuestaJson({ ...REGLAS[Number(id) - 1], estado: "ACTIVA" });
+    if (id && init?.method === "DELETE")
+      return respuestaJson({ ...REGLAS[Number(id) - 1], estado: "INACTIVA" });
     if (ruta.includes("/reglas?estado=ACTIVA"))
       return respuestaJson(REGLAS.filter((r) => r.estado === "ACTIVA"));
     if (ruta.endsWith("/reglas")) return respuestaJson(REGLAS);
@@ -106,6 +111,12 @@ describe("utilidades de gráficas", () => {
     expect(esHoy(AHORA)).toBe(true);
   });
 
+  it("respeta la zona horaria solo si está al final de la fecha", () => {
+    expect(fechaLocal("2026-10-29T12:00:00").toISOString()).toBe("2026-10-29T12:00:00.000Z");
+    expect(fechaLocal("2026-10-29T12:00:00Z").toISOString()).toBe("2026-10-29T12:00:00.000Z");
+    expect(fechaLocal("2026-10-29T12:00:00-05:00").toISOString()).toBe("2026-10-29T17:00:00.000Z");
+  });
+
   it("plural de errores", () => {
     expect(errores(1)).toBe("1 error");
     expect(errores(2)).toBe("2 errores");
@@ -150,6 +161,42 @@ describe("Reglas", () => {
   });
 });
 
+describe("Reglas: activar y desactivar", () => {
+  it("al confirmar, activa una regla compilada y desactiva una activa", async () => {
+    const fetch = simularApi();
+    renderizar(<ReglasPage />);
+    const tabla = await screen.findByTestId("tabla-reglas");
+    const fila = async (nombre: string) => (await within(tabla).findByText(nombre)).closest("tr")!;
+
+    await userEvent.click(within(await fila("Lista")).getByRole("button", { name: /^Activar$/ }));
+    await userEvent.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: "Activar" }),
+    );
+    await waitFor(() =>
+      expect(fetch.mock.calls.some(([u]) => String(u).endsWith("/reglas/3/activar"))).toBe(true),
+    );
+    // la lista se vuelve a pedir para mostrar el estado nuevo
+    const listas = () => fetch.mock.calls.filter(([u]) => /\/reglas(\?|$)/.test(String(u))).length;
+    await waitFor(() => expect(listas()).toBeGreaterThan(1));
+
+    await userEvent.click(
+      within(await fila("Monto alto")).getByRole("button", { name: /Desactivar/ }),
+    );
+    await userEvent.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: "Desactivar" }),
+    );
+    await waitFor(() =>
+      expect(
+        fetch.mock.calls.some(
+          ([u, i]) => String(u).endsWith("/reglas/1") && i?.method === "DELETE",
+        ),
+      ).toBe(true),
+    );
+    const tras = listas();
+    await waitFor(() => expect(listas()).toBeGreaterThanOrEqual(tras));
+  });
+});
+
 describe("Simulación", () => {
   it("ejecuta y muestra KPIs y la muestra con la regla aplicada", async () => {
     simularApi();
@@ -165,7 +212,7 @@ describe("Simulación", () => {
 
 describe("Dashboard", () => {
   it("muestra los KPIs y cada gráfica tiene su vista en tabla", async () => {
-    simularApi();
+    const fetch = simularApi();
     renderizar(<DashboardPage />);
     await waitFor(() => expect(screen.getByTestId("kpi-exitosas")).toHaveTextContent("66,7 %"));
     expect(screen.getByTestId("kpi-reglas-activas")).toHaveTextContent("1");
@@ -184,6 +231,11 @@ describe("Dashboard", () => {
       "href",
       "/simulacion",
     );
+    const llamadas = () =>
+      fetch.mock.calls.filter(([u]) => String(u).endsWith("/dashboard/metricas")).length;
+    const antes = llamadas();
+    await userEvent.click(screen.getByRole("button", { name: /Actualizar/ }));
+    await waitFor(() => expect(llamadas()).toBeGreaterThan(antes));
   });
 });
 

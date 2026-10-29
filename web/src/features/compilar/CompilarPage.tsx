@@ -96,7 +96,7 @@ export default function CompilarPage() {
   const activar = useMutation({
     mutationFn: (id: number) => api.activarRegla(id),
     onSuccess: (r: Regla) => {
-      cliente.invalidateQueries({ queryKey: ["reglas"] });
+      void cliente.invalidateQueries({ queryKey: ["reglas"] });
       toast.success(`Regla "${r.nombre}" activa: la vista dsl.v_decision_antifraude ya la aplica`);
     },
     onError: (e) => toast.error(mensajeError(e)),

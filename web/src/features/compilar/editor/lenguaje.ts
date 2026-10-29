@@ -13,7 +13,9 @@ export const MONARCH: Monaco.languages.IMonarchLanguage = {
   acciones: [...ACCIONES],
   tokenizer: {
     root: [
-      [/#.*$/, "comment"], // COMENTARIO
+      // COMENTARIO, misma ER que AntifraudeLexer.g4. Monarch aplica cada regla anclada en la
+      // posición actual, así que no hay retroceso cuadrático (falso positivo de S8786).
+      [/#[^\r\n]*/, "comment"], // NOSONAR
       [/'[^'\r\n]*'/, "string"], // CADENA
       [/'[^'\r\n]*$/, "string.invalid"], // cadena sin cerrar → LEX002
       [/\d+(\.\d+)?/, "number"], // NUMERO

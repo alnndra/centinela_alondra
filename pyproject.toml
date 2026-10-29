@@ -92,6 +92,7 @@ markers = [
 [tool.coverage.run]
 source = ["centinela"]
 branch = true
+relative_files = true  # rutas relativas en coverage.xml: SonarQube lo lee desde un contenedor Linux
 omit = ["*/frontend/generated/*", "*/infrastructure/db/migrations/*"]
 
 [tool.coverage.report]

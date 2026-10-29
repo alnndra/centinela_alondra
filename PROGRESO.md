@@ -38,7 +38,7 @@ Claude Code marca cada paso al terminarlo: `[x]`, fecha y una línea de resumen.
 
 ## Fase 5 — Pruebas y métricas
 - [x] Paso 23 — Corpus y pruebas del núcleo — 2026-10-29: corpus de 60 reglas (30 válidas V01–V30; 10 LEX, 10 SIN y 10 SEM con `# ESPERA`; incluye el Anexo A), verificado caso por caso contra el compilador; tests/unit/test_corpus.py: 60/60 (válidas sin ningún diagnóstico; inválidas rechazadas con el código esperado y sin errores de otra fase); tests/perf/test_rendimiento.py: compilar p95 1,65 ms (≤ 10) y evaluar con 33 reglas p95 7,3 µs (≤ 1 ms); 620 + 6 pruebas; cobertura 98 %
-- [ ] Paso 24 — SonarQube ⏸ — EN PAUSA (2026-10-29): contenedor `centinela-sonarqube-1` levantado en http://localhost:9000; falta que el usuario genere el token y lo pegue en `.env` como SONAR_TOKEN y escriba `listo`
+- [x] Paso 24 — SonarQube ⏸ — 2026-10-29: Quality Gate **Passed** (SonarQube 26.10): 0 bugs, 0 vulnerabilidades, 0 code smells, 0 hotspots, cobertura 93 % (Python 98 %, front 91 %), duplicación 0,3 % sobre 11 112 líneas; scripts/calidad.py (coberturas + sonar-scanner en Docker + resultado en reports/sonar.json); se corrigieron 11 bugs reales del front (promesas sin manejar, regex de zona horaria, sort sin comparador) y una prueba; S2245 en transacciones.py queda como excepción revisada (lote sintético con semilla); 19 pruebas Vitest nuevas (editor, visor, router, /estilos, flujos guardar/activar)
 - [ ] Paso 25 — Pruebas de API y E2E
 - [ ] Paso 26 — Línea base y métricas
 - [ ] ✅ Checkpoint Fase 5

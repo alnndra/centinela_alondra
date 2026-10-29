@@ -229,10 +229,10 @@ export default function DashboardPage() {
   const p95 = m?.latencia_compilacion_ms.p95 ?? 0;
 
   const refrescar = () => {
-    metricas.refetch();
-    compilaciones.refetch();
-    activas.refetch();
-    reglas.refetch();
+    void metricas.refetch();
+    void compilaciones.refetch();
+    void activas.refetch();
+    void reglas.refetch();
   };
 
   return (

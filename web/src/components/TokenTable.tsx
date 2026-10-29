@@ -17,7 +17,10 @@ const TODOS = "";
 
 export function TokenTable({ tokens, onSeleccionar, seleccionado, className }: TokenTableProps) {
   const [filtro, setFiltro] = useState(TODOS);
-  const tipos = useMemo(() => [...new Set(tokens.map((t) => t.token))].sort(), [tokens]);
+  const tipos = useMemo(
+    () => [...new Set(tokens.map((t) => t.token))].sort((a, b) => a.localeCompare(b)),
+    [tokens],
+  );
   const visibles = filtro ? tokens.filter((t) => t.token === filtro) : tokens;
 
   if (!tokens.length) {

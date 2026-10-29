@@ -27,5 +27,18 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
     css: false,
+    coverage: {
+      provider: "v8",
+      reporter: ["text-summary", "lcov"], // lcov lo lee SonarQube
+      reportsDirectory: "coverage",
+      include: ["src/**/*.{ts,tsx}"],
+      // pruebas, tipos generados desde OpenAPI y datos de muestra generados por el compilador
+      exclude: [
+        "src/test/**",
+        "src/api/types.ts",
+        "src/features/estilos/muestras.ts",
+        "src/vite-env.d.ts",
+      ],
+    },
   },
 });

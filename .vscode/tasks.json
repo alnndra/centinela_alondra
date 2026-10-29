@@ -90,6 +90,21 @@
         "cwd": "${workspaceFolder}/web"
       },
       "problemMatcher": []
+    },
+    {
+      "label": "Calidad (SonarQube)",
+      "type": "shell",
+      "command": "docker compose --profile calidad up -d sonarqube; .venv/Scripts/python.exe scripts/calidad.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "Web: cobertura",
+      "type": "shell",
+      "command": "npm run test:cobertura",
+      "options": {
+        "cwd": "${workspaceFolder}/web"
+      },
+      "problemMatcher": []
     }
   ]
 }

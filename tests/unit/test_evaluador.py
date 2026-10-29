@@ -95,8 +95,9 @@ def test_un_campo_fuera_del_catalogo_no_se_compila() -> None:
 
 # ---------------------------------------------------------------- transacciones sintéticas
 def test_misma_semilla_mismo_lote() -> None:
-    assert generar_transacciones(500, 42) == generar_transacciones(500, 42)
-    assert generar_transacciones(500, 42) != generar_transacciones(500, 7)
+    primero, segundo = generar_transacciones(500, 42), generar_transacciones(500, 42)
+    assert primero == segundo
+    assert primero != generar_transacciones(500, 7)
 
 
 def test_el_lote_cumple_los_dominios_del_catalogo() -> None:

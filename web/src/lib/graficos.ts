@@ -80,7 +80,8 @@ function claveDia(fecha: Date): string {
 
 /** La API guarda UTC sin zona: se marca como UTC para agrupar por el día local del analista. */
 export function fechaLocal(iso: string): Date {
-  return new Date(/[zZ]|[+-]\d\d:\d\d$/.test(iso) ? iso : `${iso}Z`);
+  // con zona explícita al final (Z o ±hh:mm) se respeta; si no, es UTC sin zona
+  return new Date(/(?:[zZ]|[+-]\d\d:\d\d)$/.test(iso) ? iso : `${iso}Z`);
 }
 
 /** Compilaciones por día (ok / con error), con los días sin actividad en cero. */

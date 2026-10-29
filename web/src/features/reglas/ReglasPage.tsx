@@ -30,8 +30,8 @@ const FILTROS: { valor: EstadoRegla | ""; texto: string }[] = [
 function useAccionesRegla() {
   const cliente = useQueryClient();
   const refrescar = () => {
-    cliente.invalidateQueries({ queryKey: ["reglas"] });
-    cliente.invalidateQueries({ queryKey: ["compilaciones"] });
+    void cliente.invalidateQueries({ queryKey: ["reglas"] });
+    void cliente.invalidateQueries({ queryKey: ["compilaciones"] });
   };
   const activar = useMutation({
     mutationFn: (r: Regla) => api.activarRegla(r.id),

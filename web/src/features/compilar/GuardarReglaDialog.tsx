@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { api } from "@/api/client";
@@ -28,6 +28,7 @@ export function GuardarReglaDialog({ abierto, onAbierto, onGuardada }: GuardarRe
   const { codigo, reglaId, setReglaId } = useEditor();
   const cliente = useQueryClient();
   const [nombre, setNombre] = useState("");
+  const campo = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (abierto) setNombre(nombreDeclarado(codigo));
@@ -40,7 +41,7 @@ export function GuardarReglaDialog({ abierto, onAbierto, onGuardada }: GuardarRe
         : api.crearRegla({ nombre, codigo_fuente: codigo, creado_por: "analista" }),
     onSuccess: (regla) => {
       setReglaId(regla.id);
-      cliente.invalidateQueries({ queryKey: ["reglas"] });
+      void cliente.invalidateQueries({ queryKey: ["reglas"] });
       toast.success(
         regla.estado === "BORRADOR"
           ? `Regla "${regla.nombre}" guardada como borrador: tiene errores`
@@ -58,7 +59,13 @@ export function GuardarReglaDialog({ abierto, onAbierto, onGuardada }: GuardarRe
 
   return (
     <AlertDialog open={abierto} onOpenChange={onAbierto}>
-      <AlertDialogContent>
+      <AlertDialogContent
+        onOpenAutoFocus={(e) => {
+          // el foco va al nombre (lo único que se escribe) y no al botón Cancelar
+          e.preventDefault();
+          campo.current?.focus();
+        }}
+      >
         <form onSubmit={enviar}>
           <AlertDialogTitle className="text-subtitulo font-semibold">
             {reglaId ? "Guardar nueva versión" : "Guardar regla"}
@@ -69,7 +76,7 @@ export function GuardarReglaDialog({ abierto, onAbierto, onGuardada }: GuardarRe
           <label className="mt-4 flex flex-col gap-1 text-meta font-semibold">
             Nombre de la regla
             <input
-              autoFocus
+              ref={campo}
               required
               maxLength={200}
               value={nombre}

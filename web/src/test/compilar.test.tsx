@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { CodeEditorProps } from "@/components/CodeEditor";
 import CompilarPage from "@/features/compilar/CompilarPage";
+import { GuardarReglaDialog } from "@/features/compilar/GuardarReglaDialog";
 import { nombreDeclarado, prepararFragmento, useEditor } from "@/features/compilar/store";
 import { MUESTRAS } from "@/features/estilos/muestras";
 
@@ -27,6 +28,21 @@ vi.mock("@/components/CodeEditor", () => ({
 }));
 
 const REF = { ...MUESTRAS.referencia, compilacion_id: 7 };
+const REGLA = {
+  id: 3,
+  nombre: "Monto atipico extranjero",
+  codigo_fuente: "",
+  estado: "COMPILADA",
+  prioridad: 1,
+  accion: "BLOQUEAR",
+  version: 1,
+  sql_generado: null,
+  python_generado: null,
+  ast_json: null,
+  creado_por: "analista",
+  creado_en: null,
+  actualizado_en: null,
+};
 const E02 = MUESTRAS.casos.E02;
 
 function resultadoE02(validacion: boolean) {
@@ -45,6 +61,15 @@ function simularApi() {
   return vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {
     const ruta = String(url);
     if (ruta.endsWith("/gramatica")) return respuestaJson(MUESTRAS.gramatica);
+    if (ruta.endsWith("/reglas") && init?.method === "POST")
+      return respuestaJson({
+        ...REGLA,
+        ...JSON.parse(String(init.body)),
+        id: 3,
+        estado: "COMPILADA",
+      });
+    if (ruta.endsWith("/reglas/3/activar"))
+      return respuestaJson({ ...REGLA, id: 3, estado: "ACTIVA" });
     if (ruta.includes("/automatas"))
       return respuestaJson(
         { error: { codigo: "X", mensaje: "sin autómatas en la prueba", detalles: [] } },
@@ -84,6 +109,15 @@ describe("store del editor", () => {
     expect(prepararFragmento("", "MONTO_TX > 5000")).toBe("SI MONTO_TX > 5000");
     expect(prepararFragmento("# comentario\n", "MONTO_TX > 5000")).toBe("SI MONTO_TX > 5000");
     expect(prepararFragmento("SI MONTO_TX > 1", "Y")).toBe("Y");
+  });
+});
+
+describe("GuardarReglaDialog", () => {
+  it("al abrirse enfoca el nombre y propone el declarado en REGLA '...'", async () => {
+    renderizar(<GuardarReglaDialog abierto onAbierto={() => {}} />);
+    const campo = await screen.findByRole("textbox", { name: "Nombre de la regla" });
+    await waitFor(() => expect(campo).toHaveFocus());
+    expect(campo).toHaveValue("Monto atipico extranjero");
   });
 });
 
@@ -136,6 +170,28 @@ describe("Compilar regla", () => {
     expect(
       within(screen.getByTestId("stepper")).getByRole("button", { name: /Semántico/ }),
     ).toBeInTheDocument();
+  });
+
+  it("Activar sin haber guardado pide el nombre, guarda la regla y la activa", async () => {
+    const fetch = simularApi();
+    renderizar(<CompilarPage />);
+    await userEvent.click(screen.getByTestId("btn-compilar"));
+    await screen.findByTestId("codigo-sql");
+    await userEvent.click(screen.getByRole("button", { name: /Activar regla/ }));
+    const campo = await screen.findByRole("textbox", { name: "Nombre de la regla" });
+    expect(campo).toHaveValue("Monto atipico extranjero");
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    await waitFor(() =>
+      expect(fetch.mock.calls.some(([u]) => String(u).endsWith("/reglas/3/activar"))).toBe(true),
+    );
+    const creacion = fetch.mock.calls.find(
+      ([u, i]) => String(u).endsWith("/reglas") && i?.method === "POST",
+    );
+    expect(JSON.parse(String(creacion?.[1]?.body))).toMatchObject({
+      nombre: "Monto atipico extranjero",
+    });
+    expect(useEditor.getState().reglaId).toBe(3);
+    expect(await screen.findByRole("button", { name: /Guardar versión/ })).toBeInTheDocument();
   });
 
   it("avisa cuando el código cambió después de compilar", async () => {
