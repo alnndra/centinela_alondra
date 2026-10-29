@@ -115,6 +115,15 @@ def test_diagnosticos_lexicos_y_sintacticos(
     assert datos["ast"] is None
 
 
+def test_validacion_en_vivo_sin_objetivos_no_se_registra(cliente: TestClient) -> None:
+    antes = cliente.get(f"{API}/dashboard/metricas").json()["compilaciones"]
+    datos = cliente.post(f"{API}/compilar", json={"codigo": E02, "objetivos": []}).json()
+    assert datos["compilacion_id"] is None
+    assert datos["traducciones"] == {}
+    assert [d["codigo"] for d in datos["diagnosticos"]] == ["SEM002"]
+    assert cliente.get(f"{API}/dashboard/metricas").json()["compilaciones"] == antes
+
+
 def test_objetivo_invalido_da_error_uniforme_422(cliente: TestClient) -> None:
     r = cliente.post(f"{API}/compilar", json={"codigo": REFERENCIA, "objetivos": ["cobol"]})
     assert r.status_code == 422

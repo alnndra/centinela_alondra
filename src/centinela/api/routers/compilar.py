@@ -14,7 +14,7 @@ from centinela.pipeline.serializacion import a_dict
 router = APIRouter(prefix="/compilar", tags=["Compilación"])
 
 
-def _respuesta(resultado: CompilationResult, compilacion_id: int) -> ResultadoCompilacion:
+def _respuesta(resultado: CompilationResult, compilacion_id: int | None) -> ResultadoCompilacion:
     return ResultadoCompilacion.model_validate(
         {**a_dict(resultado), "compilacion_id": compilacion_id}
     )

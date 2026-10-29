@@ -12,7 +12,10 @@ export const TabsList = forwardRef<
 >(({ className, ...props }, ref) => (
   <TabsPrimitive.List
     ref={ref}
-    className={cn("flex gap-0.5 overflow-x-auto border-b border-line px-2.5", className)}
+    className={cn(
+      "flex gap-0.5 overflow-x-auto overflow-y-hidden border-b border-line px-2.5",
+      className,
+    )}
     {...props}
   />
 ));

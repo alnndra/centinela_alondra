@@ -74,6 +74,14 @@
     line-height: 1.7;
   }
 
+  /* en código cada carácter se ve tal cual: == no debe convertirse en una ligadura */
+  .font-mono,
+  code,
+  pre,
+  kbd {
+    font-variant-ligatures: none;
+  }
+
   :focus-visible {
     @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-bg;
   }

@@ -61,9 +61,14 @@ class ServicioReglas:
         objetivos: Sequence[str] = OBJETIVOS,
         regla_id: int | None = None,
         origen: str = "reglas.cnl",
-    ) -> tuple[CompilationResult, int]:
-        """Compila, registra la compilación con sus diagnósticos y devuelve (resultado, id)."""
+    ) -> tuple[CompilationResult, int | None]:
+        """Compila, registra la compilación con sus diagnósticos y devuelve (resultado, id).
+
+        Sin objetivos es una validación en vivo del editor: solo analiza y no se registra
+        (no cuenta en el dashboard)."""
         resultado = self._compilador.compilar(codigo, objetivos, origen)
+        if not objetivos:
+            return resultado, None
         registro = self._uow.compilaciones.agregar(
             CompilacionRegistro(
                 codigo_fuente=codigo,

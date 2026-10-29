@@ -129,6 +129,17 @@ COMPILACION = [
         "E02 → SEM002", "POST", "/compilar", cuerpo={"codigo": E02}, pruebas=diagnostico("SEM002")
     ),
     pedido(
+        "Validación en vivo (sin objetivos)",
+        "POST",
+        "/compilar",
+        cuerpo={"codigo": E02, "objetivos": []},
+        pruebas=[
+            *diagnostico("SEM002"),
+            prueba("No se registra", "pm.expect(d.compilacion_id).to.be.null"),
+            prueba("Sin traducción", "pm.expect(d.traducciones).to.eql({})"),
+        ],
+    ),
+    pedido(
         "L01 → LEX001",
         "POST",
         "/compilar",

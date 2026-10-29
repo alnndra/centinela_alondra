@@ -29,8 +29,8 @@ Claude Code marca cada paso al terminarlo: `[x]`, fecha y una línea de resumen.
 
 ## Fase 4 — Front-end
 - [x] Paso 17 — Sistema de diseño y App Shell — 2026-10-29: web/ con Vite + React 18 + TS, Tailwind (tokens claro/oscuro de §3), primitivos shadcn/ui (Radix), Inter + JetBrains Mono locales; AppShell (sidebar 220 px → íconos < 1024 px), PageHeader; los 19 componentes de §5 (Monaco con lenguaje `centinela` empaquetado sin CDN, marcadores, autocompletado del catálogo); ruta /estilos con datos reales del compilador; tipos con openapi-typescript; build + lint (0 avisos) + 30 pruebas Vitest ✔; sin scroll horizontal a 1024 y 768 px
-- [ ] Paso 18 — Revisión visual del sistema de diseño ⏸
-- [ ] Paso 19 — Pantalla Compilar regla
+- [x] Paso 18 — Revisión visual del sistema de diseño ⏸ — 2026-10-29: aprobado por el usuario (más detalles visuales en la revisión del paso 22)
+- [x] Paso 19 — Pantalla Compilar regla — 2026-10-29: stepper, A) Monaco + constructor + dropzone + explicación plegable, B) T-SQL/Python/JSON + KPIs + PDF/Copiar/Guardar/Activar, C) resumen 3.1–3.3 + Traducción; Ctrl+Enter (una sola compilación) y validación en vivo a 400 ms con `objetivos: []` (solo análisis, no se registra); L01/S02/E02 subrayan el editor y listan LEX001/SIN002/SEM002 (verificado en Chrome contra SQL Server); 36 pruebas Vitest; móvil con pestañas A/B/C; Newman 29 / 73
 - [ ] Paso 20 — Proceso interno y Lenguaje
 - [ ] Paso 21 — Reglas, Simulación, Dashboard, Reportes
 - [ ] Paso 22 — Revisión visual completa ⏸

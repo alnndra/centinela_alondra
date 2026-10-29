@@ -4,1080 +4,1082 @@
  */
 
 export interface paths {
-  "/api/v1/compilar": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/compilar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Compila una regla escrita en el DSL
+         * @description Devuelve tokens, árbol, derivación, AST, diagnósticos y traducciones. Una regla con
+         *     errores responde 200 con `exitosa: false` y sus diagnósticos.
+         */
+        post: operations["compilar_api_v1_compilar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Compila una regla escrita en el DSL
-     * @description Devuelve tokens, árbol, derivación, AST, diagnósticos y traducciones. Una regla con
-     *     errores responde 200 con `exitosa: false` y sus diagnósticos.
-     */
-    post: operations["compilar_api_v1_compilar_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/compilar/archivo": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/compilar/archivo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compila un archivo .cnl (máximo 1 MB) */
+        post: operations["compilar_archivo_api_v1_compilar_archivo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Compila un archivo .cnl (máximo 1 MB) */
-    post: operations["compilar_archivo_api_v1_compilar_archivo_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/reglas": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/reglas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista las reglas (opcionalmente por estado) */
+        get: operations["listar_api_v1_reglas_get"];
+        put?: never;
+        /** Crea y compila una regla */
+        post: operations["crear_api_v1_reglas_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Lista las reglas (opcionalmente por estado) */
-    get: operations["listar_api_v1_reglas_get"];
-    put?: never;
-    /** Crea y compila una regla */
-    post: operations["crear_api_v1_reglas_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/reglas/{regla_id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/reglas/{regla_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Obtiene una regla */
+        get: operations["obtener_api_v1_reglas__regla_id__get"];
+        /** Edita una regla (nueva versión; hay que reactivarla) */
+        put: operations["actualizar_api_v1_reglas__regla_id__put"];
+        post?: never;
+        /** Desactiva una regla (borrado lógico) */
+        delete: operations["desactivar_api_v1_reglas__regla_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Obtiene una regla */
-    get: operations["obtener_api_v1_reglas__regla_id__get"];
-    /** Edita una regla (nueva versión; hay que reactivarla) */
-    put: operations["actualizar_api_v1_reglas__regla_id__put"];
-    post?: never;
-    /** Desactiva una regla (borrado lógico) */
-    delete: operations["desactivar_api_v1_reglas__regla_id__delete"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/reglas/{regla_id}/activar": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/reglas/{regla_id}/activar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Activa una regla */
+        post: operations["activar_api_v1_reglas__regla_id__activar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Activa una regla */
-    post: operations["activar_api_v1_reglas__regla_id__activar_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/automatas": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/automatas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista los autómatas disponibles */
+        get: operations["listar_api_v1_automatas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Lista los autómatas disponibles */
-    get: operations["listar_api_v1_automatas_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/automatas/{automata_id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/automatas/{automata_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** AFND, AFD y tabla de transiciones (JSON) o diagrama (SVG) */
+        get: operations["obtener_api_v1_automatas__automata_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** AFND, AFD y tabla de transiciones (JSON) o diagrama (SVG) */
-    get: operations["obtener_api_v1_automatas__automata_id__get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/automatas/{automata_id}/simular": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/automatas/{automata_id}/simular": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recorre una cadena paso a paso en el AFD */
+        post: operations["simular_api_v1_automatas__automata_id__simular_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Recorre una cadena paso a paso en el AFD */
-    post: operations["simular_api_v1_automatas__automata_id__simular_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/gramatica": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/gramatica": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gramática libre de contexto G = (V, T, P, S) */
+        get: operations["obtener_api_v1_gramatica_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Gramática libre de contexto G = (V, T, P, S) */
-    get: operations["obtener_api_v1_gramatica_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/arboles/{compilacion_id}/{tipo}.svg": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/arboles/{compilacion_id}/{tipo}.svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Árbol sintáctico o semántico (AST anotado) en SVG */
+        get: operations["arbol_api_v1_arboles__compilacion_id___tipo__svg_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Árbol sintáctico o semántico (AST anotado) en SVG */
-    get: operations["arbol_api_v1_arboles__compilacion_id___tipo__svg_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/simulaciones": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/simulaciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Simula las reglas activas sobre un lote sintético */
+        post: operations["simular_api_v1_simulaciones_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Simula las reglas activas sobre un lote sintético */
-    post: operations["simular_api_v1_simulaciones_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/dashboard/metricas": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/dashboard/metricas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compilaciones, errores por fase/código, decisiones y latencias */
+        get: operations["metricas_api_v1_dashboard_metricas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Compilaciones, errores por fase/código, decisiones y latencias */
-    get: operations["metricas_api_v1_dashboard_metricas_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/reportes/compilacion/{compilacion_id}.pdf": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/reportes/compilacion/{compilacion_id}.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Descarga el reporte PDF de una compilación
+         * @description Portada, código, tokens, gramática y derivación, árboles, tabla de símbolos,
+         *     diagnósticos, traducción T-SQL/Python y tiempos por fase.
+         */
+        get: operations["pdf_compilacion_api_v1_reportes_compilacion__compilacion_id__pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Descarga el reporte PDF de una compilación
-     * @description Portada, código, tokens, gramática y derivación, árboles, tabla de símbolos,
-     *     diagnósticos, traducción T-SQL/Python y tiempos por fase.
-     */
-    get: operations["pdf_compilacion_api_v1_reportes_compilacion__compilacion_id__pdf_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/salud": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/salud": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Comprueba que la API responde */
+        get: operations["salud_api_v1_salud_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Comprueba que la API responde */
-    get: operations["salud_api_v1_salud_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    /** AutomataResumen */
-    AutomataResumen: {
-      /** Id */
-      id: string;
-      /** Nombre */
-      nombre: string;
-      /** Er */
-      er: string;
-      /** Tiene Afnd */
-      tiene_afnd: boolean;
+    schemas: {
+        /** AutomataResumen */
+        AutomataResumen: {
+            /** Id */
+            id: string;
+            /** Nombre */
+            nombre: string;
+            /** Er */
+            er: string;
+            /** Tiene Afnd */
+            tiene_afnd: boolean;
+        };
+        /** Body_compilar_archivo_api_v1_compilar_archivo_post */
+        Body_compilar_archivo_api_v1_compilar_archivo_post: {
+            /**
+             * Archivo
+             * @description Archivo de reglas .cnl
+             */
+            archivo: string;
+        };
+        /** CompilarPeticion */
+        CompilarPeticion: {
+            /**
+             * Codigo
+             * @example REGLA 'Monto atipico extranjero' PRIORIDAD 1:
+             *     SI MONTO_TX > PROMEDIO_30D * 3 Y PAIS_ORIGEN EN ['VE', 'NG'] ENTONCES BLOQUEAR
+             */
+            codigo: string;
+            /**
+             * Objetivos
+             * @description Lista vacía: solo análisis (validación en vivo), sin traducir ni registrar.
+             * @default [
+             *       "sql",
+             *       "python",
+             *       "json"
+             *     ]
+             */
+            objetivos: ("sql" | "python" | "json")[];
+        };
+        /** DiagnosticoSchema */
+        DiagnosticoSchema: {
+            /** Codigo */
+            codigo: string;
+            /** Fase */
+            fase: string;
+            /** Severidad */
+            severidad: string;
+            /** Linea */
+            linea: number;
+            /** Columna */
+            columna: number;
+            /** Mensaje */
+            mensaje: string;
+            /** Sugerencia */
+            sugerencia?: string | null;
+            /** Detalle Tecnico */
+            detalle_tecnico?: string | null;
+        };
+        /**
+         * EstadoRegla
+         * @enum {string}
+         */
+        EstadoRegla: "BORRADOR" | "COMPILADA" | "ACTIVA" | "INACTIVA";
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
+        /** MetricasSchema */
+        MetricasSchema: {
+            /** Compilaciones */
+            compilaciones: {
+                [key: string]: number;
+            };
+            /** Errores Por Fase */
+            errores_por_fase: {
+                [key: string]: number;
+            };
+            /** Errores Por Codigo */
+            errores_por_codigo: {
+                [key: string]: number;
+            };
+            /** Decisiones */
+            decisiones: {
+                [key: string]: number;
+            };
+            /** Simulacion Id */
+            simulacion_id: string | null;
+            /** Latencia Compilacion Ms */
+            latencia_compilacion_ms: {
+                [key: string]: number;
+            };
+        };
+        /** NodoArbolSchema */
+        NodoArbolSchema: {
+            /** Nombre */
+            nombre: string;
+            /** Lexema */
+            lexema?: string | null;
+            /**
+             * Hijos
+             * @default []
+             */
+            hijos: components["schemas"]["NodoArbolSchema"][];
+        };
+        /** PasoSchema */
+        PasoSchema: {
+            /** Desde */
+            desde: string;
+            /** Caracter */
+            caracter: string;
+            /** Clase */
+            clase: string;
+            /** Hacia */
+            hacia: string | null;
+        };
+        /** ReglaActualizar */
+        ReglaActualizar: {
+            /** Nombre */
+            nombre?: string | null;
+            /** Codigo Fuente */
+            codigo_fuente?: string | null;
+        };
+        /** ReglaCrear */
+        ReglaCrear: {
+            /**
+             * Nombre
+             * @example Monto atipico extranjero
+             */
+            nombre: string;
+            /**
+             * Codigo Fuente
+             * @example REGLA 'Monto atipico extranjero' PRIORIDAD 1:
+             *     SI MONTO_TX > PROMEDIO_30D * 3 Y PAIS_ORIGEN EN ['VE', 'NG'] ENTONCES BLOQUEAR
+             */
+            codigo_fuente: string;
+            /**
+             * Creado Por
+             * @default analista
+             */
+            creado_por: string;
+        };
+        /** ReglaSchema */
+        ReglaSchema: {
+            /** Id */
+            id: number;
+            /** Nombre */
+            nombre: string;
+            /** Codigo Fuente */
+            codigo_fuente: string;
+            estado: components["schemas"]["EstadoRegla"];
+            /** Prioridad */
+            prioridad: number | null;
+            /** Accion */
+            accion: string | null;
+            /** Version */
+            version: number;
+            /** Sql Generado */
+            sql_generado: string | null;
+            /** Python Generado */
+            python_generado: string | null;
+            /** Ast Json */
+            ast_json: string | null;
+            /** Creado Por */
+            creado_por: string;
+            /** Creado En */
+            creado_en: string | null;
+            /** Actualizado En */
+            actualizado_en: string | null;
+        };
+        /**
+         * ResultadoCompilacion
+         * @description CompilationResult + el id con el que quedó registrada la compilación
+         *     (None en una validación sin objetivos, que no se registra).
+         */
+        ResultadoCompilacion: {
+            /** Compilacion Id */
+            compilacion_id: number | null;
+            /** Codigo Fuente */
+            codigo_fuente: string;
+            /** Exitosa */
+            exitosa: boolean;
+            /** Tokens */
+            tokens: components["schemas"]["TokenSchema"][];
+            arbol_sintactico: components["schemas"]["NodoArbolSchema"] | null;
+            /** Derivacion */
+            derivacion: string[];
+            /** Ast */
+            ast: {
+                [key: string]: unknown;
+            } | null;
+            /** Tabla Simbolos */
+            tabla_simbolos: components["schemas"]["SimboloSchema"][];
+            /** Diagnosticos */
+            diagnosticos: components["schemas"]["DiagnosticoSchema"][];
+            /** Traducciones */
+            traducciones: {
+                [key: string]: string;
+            };
+            /** Tiempos Ms */
+            tiempos_ms: {
+                [key: string]: number;
+            };
+        };
+        /** ResumenSimulacionSchema */
+        ResumenSimulacionSchema: {
+            /** Simulacion Id */
+            simulacion_id: string;
+            /** N Transacciones */
+            n_transacciones: number;
+            /** Semilla */
+            semilla: number;
+            /** Reglas Activas */
+            reglas_activas: number;
+            /** Decisiones */
+            decisiones: {
+                [key: string]: number;
+            };
+            /** Latencia Ms */
+            latencia_ms: {
+                [key: string]: number;
+            };
+            /** Fraude */
+            fraude: {
+                [key: string]: number;
+            };
+            /** Duracion Ms */
+            duracion_ms: number;
+        };
+        /** SimboloSchema */
+        SimboloSchema: {
+            /** Identificador */
+            identificador: string;
+            /** Tipo */
+            tipo: string;
+            /** Columna Sql */
+            columna_sql: string;
+            /** Dominio */
+            dominio: string;
+            /** Descripcion */
+            descripcion: string;
+        };
+        /** SimulacionCadena */
+        SimulacionCadena: {
+            /** Cadena */
+            cadena: string;
+            /** Aceptada */
+            aceptada: boolean;
+            /** Estados */
+            estados: string[];
+            /** Pasos */
+            pasos: components["schemas"]["PasoSchema"][];
+            /** Motivo */
+            motivo: string;
+        };
+        /** SimulacionPeticion */
+        SimulacionPeticion: {
+            /**
+             * N Transacciones
+             * @default 10000
+             */
+            n_transacciones: number;
+            /**
+             * Semilla
+             * @default 42
+             */
+            semilla: number;
+        };
+        /** SimularPeticion */
+        SimularPeticion: {
+            /**
+             * Cadena
+             * @example MONTO_TX
+             */
+            cadena: string;
+        };
+        /** TokenSchema */
+        TokenSchema: {
+            /** Indice */
+            indice: number;
+            /** Lexema */
+            lexema: string;
+            /** Token */
+            token: string;
+            /** Linea */
+            linea: number;
+            /** Columna */
+            columna: number;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
+        };
     };
-    /** Body_compilar_archivo_api_v1_compilar_archivo_post */
-    Body_compilar_archivo_api_v1_compilar_archivo_post: {
-      /**
-       * Archivo
-       * @description Archivo de reglas .cnl
-       */
-      archivo: string;
-    };
-    /** CompilarPeticion */
-    CompilarPeticion: {
-      /**
-       * Codigo
-       * @example REGLA 'Monto atipico extranjero' PRIORIDAD 1:
-       *     SI MONTO_TX > PROMEDIO_30D * 3 Y PAIS_ORIGEN EN ['VE', 'NG'] ENTONCES BLOQUEAR
-       */
-      codigo: string;
-      /**
-       * Objetivos
-       * @default [
-       *       "sql",
-       *       "python",
-       *       "json"
-       *     ]
-       */
-      objetivos: ("sql" | "python" | "json")[];
-    };
-    /** DiagnosticoSchema */
-    DiagnosticoSchema: {
-      /** Codigo */
-      codigo: string;
-      /** Fase */
-      fase: string;
-      /** Severidad */
-      severidad: string;
-      /** Linea */
-      linea: number;
-      /** Columna */
-      columna: number;
-      /** Mensaje */
-      mensaje: string;
-      /** Sugerencia */
-      sugerencia?: string | null;
-      /** Detalle Tecnico */
-      detalle_tecnico?: string | null;
-    };
-    /**
-     * EstadoRegla
-     * @enum {string}
-     */
-    EstadoRegla: "BORRADOR" | "COMPILADA" | "ACTIVA" | "INACTIVA";
-    /** HTTPValidationError */
-    HTTPValidationError: {
-      /** Detail */
-      detail?: components["schemas"]["ValidationError"][];
-    };
-    /** MetricasSchema */
-    MetricasSchema: {
-      /** Compilaciones */
-      compilaciones: {
-        [key: string]: number;
-      };
-      /** Errores Por Fase */
-      errores_por_fase: {
-        [key: string]: number;
-      };
-      /** Errores Por Codigo */
-      errores_por_codigo: {
-        [key: string]: number;
-      };
-      /** Decisiones */
-      decisiones: {
-        [key: string]: number;
-      };
-      /** Simulacion Id */
-      simulacion_id: string | null;
-      /** Latencia Compilacion Ms */
-      latencia_compilacion_ms: {
-        [key: string]: number;
-      };
-    };
-    /** NodoArbolSchema */
-    NodoArbolSchema: {
-      /** Nombre */
-      nombre: string;
-      /** Lexema */
-      lexema?: string | null;
-      /**
-       * Hijos
-       * @default []
-       */
-      hijos: components["schemas"]["NodoArbolSchema"][];
-    };
-    /** PasoSchema */
-    PasoSchema: {
-      /** Desde */
-      desde: string;
-      /** Caracter */
-      caracter: string;
-      /** Clase */
-      clase: string;
-      /** Hacia */
-      hacia: string | null;
-    };
-    /** ReglaActualizar */
-    ReglaActualizar: {
-      /** Nombre */
-      nombre?: string | null;
-      /** Codigo Fuente */
-      codigo_fuente?: string | null;
-    };
-    /** ReglaCrear */
-    ReglaCrear: {
-      /**
-       * Nombre
-       * @example Monto atipico extranjero
-       */
-      nombre: string;
-      /**
-       * Codigo Fuente
-       * @example REGLA 'Monto atipico extranjero' PRIORIDAD 1:
-       *     SI MONTO_TX > PROMEDIO_30D * 3 Y PAIS_ORIGEN EN ['VE', 'NG'] ENTONCES BLOQUEAR
-       */
-      codigo_fuente: string;
-      /**
-       * Creado Por
-       * @default analista
-       */
-      creado_por: string;
-    };
-    /** ReglaSchema */
-    ReglaSchema: {
-      /** Id */
-      id: number;
-      /** Nombre */
-      nombre: string;
-      /** Codigo Fuente */
-      codigo_fuente: string;
-      estado: components["schemas"]["EstadoRegla"];
-      /** Prioridad */
-      prioridad: number | null;
-      /** Accion */
-      accion: string | null;
-      /** Version */
-      version: number;
-      /** Sql Generado */
-      sql_generado: string | null;
-      /** Python Generado */
-      python_generado: string | null;
-      /** Ast Json */
-      ast_json: string | null;
-      /** Creado Por */
-      creado_por: string;
-      /** Creado En */
-      creado_en: string | null;
-      /** Actualizado En */
-      actualizado_en: string | null;
-    };
-    /**
-     * ResultadoCompilacion
-     * @description CompilationResult + el id con el que quedó registrada la compilación.
-     */
-    ResultadoCompilacion: {
-      /** Compilacion Id */
-      compilacion_id: number;
-      /** Codigo Fuente */
-      codigo_fuente: string;
-      /** Exitosa */
-      exitosa: boolean;
-      /** Tokens */
-      tokens: components["schemas"]["TokenSchema"][];
-      arbol_sintactico: components["schemas"]["NodoArbolSchema"] | null;
-      /** Derivacion */
-      derivacion: string[];
-      /** Ast */
-      ast: {
-        [key: string]: unknown;
-      } | null;
-      /** Tabla Simbolos */
-      tabla_simbolos: components["schemas"]["SimboloSchema"][];
-      /** Diagnosticos */
-      diagnosticos: components["schemas"]["DiagnosticoSchema"][];
-      /** Traducciones */
-      traducciones: {
-        [key: string]: string;
-      };
-      /** Tiempos Ms */
-      tiempos_ms: {
-        [key: string]: number;
-      };
-    };
-    /** ResumenSimulacionSchema */
-    ResumenSimulacionSchema: {
-      /** Simulacion Id */
-      simulacion_id: string;
-      /** N Transacciones */
-      n_transacciones: number;
-      /** Semilla */
-      semilla: number;
-      /** Reglas Activas */
-      reglas_activas: number;
-      /** Decisiones */
-      decisiones: {
-        [key: string]: number;
-      };
-      /** Latencia Ms */
-      latencia_ms: {
-        [key: string]: number;
-      };
-      /** Fraude */
-      fraude: {
-        [key: string]: number;
-      };
-      /** Duracion Ms */
-      duracion_ms: number;
-    };
-    /** SimboloSchema */
-    SimboloSchema: {
-      /** Identificador */
-      identificador: string;
-      /** Tipo */
-      tipo: string;
-      /** Columna Sql */
-      columna_sql: string;
-      /** Dominio */
-      dominio: string;
-      /** Descripcion */
-      descripcion: string;
-    };
-    /** SimulacionCadena */
-    SimulacionCadena: {
-      /** Cadena */
-      cadena: string;
-      /** Aceptada */
-      aceptada: boolean;
-      /** Estados */
-      estados: string[];
-      /** Pasos */
-      pasos: components["schemas"]["PasoSchema"][];
-      /** Motivo */
-      motivo: string;
-    };
-    /** SimulacionPeticion */
-    SimulacionPeticion: {
-      /**
-       * N Transacciones
-       * @default 10000
-       */
-      n_transacciones: number;
-      /**
-       * Semilla
-       * @default 42
-       */
-      semilla: number;
-    };
-    /** SimularPeticion */
-    SimularPeticion: {
-      /**
-       * Cadena
-       * @example MONTO_TX
-       */
-      cadena: string;
-    };
-    /** TokenSchema */
-    TokenSchema: {
-      /** Indice */
-      indice: number;
-      /** Lexema */
-      lexema: string;
-      /** Token */
-      token: string;
-      /** Linea */
-      linea: number;
-      /** Columna */
-      columna: number;
-    };
-    /** ValidationError */
-    ValidationError: {
-      /** Location */
-      loc: (string | number)[];
-      /** Message */
-      msg: string;
-      /** Error Type */
-      type: string;
-      /** Input */
-      input?: unknown;
-      /** Context */
-      ctx?: Record<string, never>;
-    };
-  };
-  responses: never;
-  parameters: never;
-  requestBodies: never;
-  headers: never;
-  pathItems: never;
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  compilar_api_v1_compilar_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    compilar_api_v1_compilar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompilarPeticion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoCompilacion"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["CompilarPeticion"];
-      };
+    compilar_archivo_api_v1_compilar_archivo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_compilar_archivo_api_v1_compilar_archivo_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoCompilacion"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    listar_api_v1_reglas_get: {
+        parameters: {
+            query?: {
+                estado?: components["schemas"]["EstadoRegla"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["ResultadoCompilacion"];
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReglaSchema"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
     };
-  };
-  compilar_archivo_api_v1_compilar_archivo_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    crear_api_v1_reglas_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReglaCrear"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReglaSchema"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody: {
-      content: {
-        "multipart/form-data": components["schemas"]["Body_compilar_archivo_api_v1_compilar_archivo_post"];
-      };
+    obtener_api_v1_reglas__regla_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                regla_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReglaSchema"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    actualizar_api_v1_reglas__regla_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                regla_id: number;
+            };
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["ResultadoCompilacion"];
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReglaActualizar"];
+            };
         };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReglaSchema"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
     };
-  };
-  listar_api_v1_reglas_get: {
-    parameters: {
-      query?: {
-        estado?: components["schemas"]["EstadoRegla"] | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
+    desactivar_api_v1_reglas__regla_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                regla_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReglaSchema"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    activar_api_v1_reglas__regla_id__activar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                regla_id: number;
+            };
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["ReglaSchema"][];
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReglaSchema"];
+                };
+            };
+            /** @description La última compilación de la regla tiene errores */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
     };
-  };
-  crear_api_v1_reglas_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    listar_api_v1_automatas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomataResumen"][];
+                };
+            };
+        };
     };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ReglaCrear"];
-      };
+    obtener_api_v1_automatas__automata_id__get: {
+        parameters: {
+            query?: {
+                formato?: "json" | "svg";
+                parte?: "ambos" | "afnd" | "afd";
+            };
+            header?: never;
+            path: {
+                automata_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "image/svg+xml": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
+    simular_api_v1_automatas__automata_id__simular_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                automata_id: string;
+            };
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["ReglaSchema"];
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimularPeticion"];
+            };
         };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulacionCadena"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
     };
-  };
-  obtener_api_v1_reglas__regla_id__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        regla_id: number;
-      };
-      cookie?: never;
+    obtener_api_v1_gramatica_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    arbol_api_v1_arboles__compilacion_id___tipo__svg_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                compilacion_id: number;
+                tipo: "sintactico" | "semantico";
+            };
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["ReglaSchema"];
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/svg+xml": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
     };
-  };
-  actualizar_api_v1_reglas__regla_id__put: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        regla_id: number;
-      };
-      cookie?: never;
+    simular_api_v1_simulaciones_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimulacionPeticion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumenSimulacionSchema"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ReglaActualizar"];
-      };
+    metricas_api_v1_dashboard_metricas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetricasSchema"];
+                };
+            };
+        };
     };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    pdf_compilacion_api_v1_reportes_compilacion__compilacion_id__pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                compilacion_id: number;
+            };
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["ReglaSchema"];
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
     };
-  };
-  desactivar_api_v1_reglas__regla_id__delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        regla_id: number;
-      };
-      cookie?: never;
+    salud_api_v1_salud_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ReglaSchema"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  activar_api_v1_reglas__regla_id__activar_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        regla_id: number;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ReglaSchema"];
-        };
-      };
-      /** @description La última compilación de la regla tiene errores */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  listar_api_v1_automatas_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AutomataResumen"][];
-        };
-      };
-    };
-  };
-  obtener_api_v1_automatas__automata_id__get: {
-    parameters: {
-      query?: {
-        formato?: "json" | "svg";
-        parte?: "ambos" | "afnd" | "afd";
-      };
-      header?: never;
-      path: {
-        automata_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": unknown;
-          "image/svg+xml": unknown;
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  simular_api_v1_automatas__automata_id__simular_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        automata_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["SimularPeticion"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["SimulacionCadena"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  obtener_api_v1_gramatica_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            [key: string]: unknown;
-          };
-        };
-      };
-    };
-  };
-  arbol_api_v1_arboles__compilacion_id___tipo__svg_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        compilacion_id: number;
-        tipo: "sintactico" | "semantico";
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "image/svg+xml": unknown;
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  simular_api_v1_simulaciones_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["SimulacionPeticion"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ResumenSimulacionSchema"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  metricas_api_v1_dashboard_metricas_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["MetricasSchema"];
-        };
-      };
-    };
-  };
-  pdf_compilacion_api_v1_reportes_compilacion__compilacion_id__pdf_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        compilacion_id: number;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/pdf": unknown;
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  salud_api_v1_salud_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            [key: string]: string;
-          };
-        };
-      };
-    };
-  };
 }

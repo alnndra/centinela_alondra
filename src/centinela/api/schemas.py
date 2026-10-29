@@ -29,7 +29,10 @@ class RespuestaError(BaseModel):
 # ---------------------------------------------------------------- compilación
 class CompilarPeticion(BaseModel):
     codigo: str = Field(max_length=1_048_576, examples=[REFERENCIA])
-    objetivos: list[Objetivo] = Field(default=["sql", "python", "json"], min_length=1)
+    objetivos: list[Objetivo] = Field(
+        default=["sql", "python", "json"],
+        description="Lista vacía: solo análisis (validación en vivo), sin traducir ni registrar.",
+    )
 
 
 class TokenSchema(BaseModel):
@@ -66,9 +69,10 @@ class DiagnosticoSchema(BaseModel):
 
 
 class ResultadoCompilacion(BaseModel):
-    """CompilationResult + el id con el que quedó registrada la compilación."""
+    """CompilationResult + el id con el que quedó registrada la compilación
+    (None en una validación sin objetivos, que no se registra)."""
 
-    compilacion_id: int
+    compilacion_id: int | None
     codigo_fuente: str
     exitosa: bool
     tokens: list[TokenSchema]

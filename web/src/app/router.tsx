@@ -6,6 +6,7 @@ import { PaginaPendiente } from "@/features/PaginaPendiente";
 import { AppShell } from "./layout/AppShell";
 import { Cargando, NoEncontrada } from "./layout/Auxiliares";
 
+const CompilarPage = lazy(() => import("@/features/compilar/CompilarPage"));
 const EstilosPage = lazy(() => import("@/features/estilos/EstilosPage"));
 
 export const rutas: RouteObject[] = [
@@ -16,7 +17,9 @@ export const rutas: RouteObject[] = [
       {
         index: true,
         element: (
-          <PaginaPendiente grupo="Compilador" titulo="Compilar regla antifraude" paso={19} />
+          <Cargando>
+            <CompilarPage />
+          </Cargando>
         ),
       },
       {

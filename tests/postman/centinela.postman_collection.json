@@ -135,6 +135,52 @@
           }
         },
         {
+          "name": "Validación en vivo (sin objetivos)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test('Rechazada', () => pm.expect(d.exitosa).to.be.false);",
+                  "pm.test('Diagnóstico SEM002', () => pm.expect(d.diagnosticos.map(x => x.codigo)).to.eql(['SEM002']));",
+                  "pm.test('No se registra', () => pm.expect(d.compilacion_id).to.be.null);",
+                  "pm.test('Sin traducción', () => pm.expect(d.traducciones).to.eql({}));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/compilar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "compilar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"SI PAIS_ORIGEN == 5000 ENTONCES BLOQUEAR\", \"objetivos\": []}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "L01 → LEX001",
           "event": [
             {
