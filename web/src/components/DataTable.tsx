@@ -29,6 +29,8 @@ interface DataTableProps<T> {
   claveFila: (fila: T) => string | number;
   acciones?: (fila: T) => ReactNode;
   onFila?: (fila: T) => void;
+  /** Fila marcada (p. ej. la que se ve en el panel de detalle). */
+  seleccionada?: string | number | null;
   busqueda?: string; // placeholder del buscador; sin él no hay buscador
   tamPagina?: number;
   cargando?: boolean;
@@ -55,6 +57,7 @@ export function DataTable<T>({
   claveFila,
   acciones,
   onFila,
+  seleccionada,
   busqueda,
   tamPagina = 10,
   cargando = false,
@@ -197,9 +200,15 @@ export function DataTable<T>({
                 <tr
                   key={claveFila(fila)}
                   onClick={onFila ? () => onFila(fila) : undefined}
+                  aria-selected={
+                    seleccionada != null ? claveFila(fila) === seleccionada : undefined
+                  }
                   className={cn(
                     "border-t border-line",
                     onFila && "cursor-pointer hover:bg-chip/60",
+                    seleccionada != null &&
+                      claveFila(fila) === seleccionada &&
+                      "bg-chip shadow-[inset_3px_0_0_rgb(var(--primary))]",
                   )}
                 >
                   {columnas.map((c) => (

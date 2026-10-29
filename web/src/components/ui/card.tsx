@@ -1,15 +1,19 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-export function Card({ className, ...props }: HTMLAttributes<HTMLElement>) {
+export const Card = forwardRef<HTMLElement, HTMLAttributes<HTMLElement>>(function Card(
+  { className, ...props },
+  ref,
+) {
   return (
     <section
+      ref={ref}
       className={cn("overflow-hidden rounded-card border border-line bg-card", className)}
       {...props}
     />
   );
-}
+});
 
 interface CardHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
   title: ReactNode;

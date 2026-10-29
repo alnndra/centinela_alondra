@@ -68,22 +68,26 @@ export default function CompilarPage() {
       : fasesIniciales();
   const diagnosticos = vigente?.diagnosticos ?? [];
 
+  // candado síncrono: isPending tarda un render y dos Ctrl+Enter seguidos compilarían dos veces
+  const enVuelo = useRef(false);
   const ejecutar = useCallback(() => {
+    if (enVuelo.current) return;
     if (!codigo.trim()) {
       toast.info("Escribe tu primera regla o carga un archivo .cnl.");
       return;
     }
-    compilar.mutate(codigo);
+    enVuelo.current = true;
+    compilar.mutate(codigo, { onSettled: () => (enVuelo.current = false) });
   }, [codigo, compilar]);
 
   useEffect(() => {
-    // Ctrl+Enter también fuera del editor
+    // Ctrl+Enter también fuera del editor, pero no dentro de un diálogo ni con la tecla mantenida
     const alPulsar = (e: KeyboardEvent) => {
-      // Monaco marca como atendido su propio Ctrl+Enter: así no se compila dos veces
-      if (!e.defaultPrevented && (e.ctrlKey || e.metaKey) && e.key === "Enter") {
-        e.preventDefault();
-        ejecutar();
-      }
+      if (e.defaultPrevented || e.repeat || !(e.ctrlKey || e.metaKey) || e.key !== "Enter") return;
+      if (e.target instanceof Element && e.target.closest("[role=alertdialog], [role=dialog]"))
+        return;
+      e.preventDefault();
+      ejecutar();
     };
     window.addEventListener("keydown", alPulsar);
     return () => window.removeEventListener("keydown", alPulsar);

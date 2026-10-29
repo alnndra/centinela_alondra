@@ -160,4 +160,20 @@ describe("Compilar regla", () => {
     );
     expect(completas).toHaveLength(1);
   });
+
+  it("varios Ctrl+Enter a la vez compilan una sola vez", async () => {
+    const fetch = simularApi();
+    renderizar(<CompilarPage />);
+    await act(async () => {
+      for (let i = 0; i < 3; i++) {
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", ctrlKey: true }));
+      }
+    });
+    await screen.findByTestId("codigo-sql");
+    const completas = fetch.mock.calls.filter(
+      ([url, init]) =>
+        String(url).endsWith("/compilar") && !String(init?.body).includes('"objetivos":[]'),
+    );
+    expect(completas).toHaveLength(1);
+  });
 });

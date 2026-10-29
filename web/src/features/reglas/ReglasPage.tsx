@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileDown, ListChecks, PenLine, Plus, Power, PowerOff, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -101,12 +101,17 @@ function Detalle({
   onCerrar: () => void;
   onEditar: () => void;
 }) {
+  const tarjeta = useRef<HTMLElement>(null);
+  // bajo 1280 px el detalle queda debajo de la tabla: se lleva a la vista al elegir otra regla
+  useEffect(() => {
+    tarjeta.current?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+  }, [regla.id]);
   const historial = useQuery({
     queryKey: ["compilaciones", regla.id],
     queryFn: () => api.compilaciones(regla.id, 20),
   });
   return (
-    <Card aria-labelledby="titulo-detalle" className="flex flex-col">
+    <Card ref={tarjeta} aria-labelledby="titulo-detalle" className="flex scroll-mt-4 flex-col">
       <CardHeader
         title={<span id="titulo-detalle">{regla.nombre}</span>}
         meta={
@@ -269,6 +274,7 @@ export default function ReglasPage() {
             error={reglas.isError ? mensajeError(reglas.error) : null}
             onReintentar={() => reglas.refetch()}
             onFila={(r) => setSeleccionada(r.id)}
+            seleccionada={seleccionada}
             vacio={
               <EmptyState
                 icono={ListChecks}

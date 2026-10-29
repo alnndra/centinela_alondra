@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Eye, FileDown, FileText, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { api, urls } from "@/api/client";
 import type { CompilacionResumen } from "@/api/modelos";
@@ -27,6 +27,12 @@ function VistaPrevia({
     staleTime: Infinity,
   });
   const [url, setUrl] = useState<string | null>(null);
+  const tarjeta = useRef<HTMLElement>(null);
+
+  // bajo 1536 px el panel queda debajo de la tabla: se lleva a la vista al abrirlo
+  useEffect(() => {
+    tarjeta.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  }, []);
 
   useEffect(() => {
     if (!pdf.data) return;
@@ -36,7 +42,7 @@ function VistaPrevia({
   }, [pdf.data]);
 
   return (
-    <Card aria-labelledby="titulo-vista" className="flex flex-col">
+    <Card ref={tarjeta} aria-labelledby="titulo-vista" className="flex scroll-mt-4 flex-col">
       <CardHeader
         title={<span id="titulo-vista">Compilación {compilacion.id}</span>}
         meta={
@@ -150,6 +156,7 @@ export default function ReportesPage() {
             error={compilaciones.isError ? mensajeError(compilaciones.error) : null}
             onReintentar={() => compilaciones.refetch()}
             onFila={setSeleccion}
+            seleccionada={seleccion?.id}
             vacio={
               <EmptyState
                 icono={FileText}
@@ -164,8 +171,9 @@ export default function ReportesPage() {
                   variant="ghost"
                   onClick={() => setSeleccion(c)}
                   aria-label={`Vista previa de la compilación ${c.id}`}
+                  title="Ver el PDF aquí, sin descargarlo"
                 >
-                  <Eye />
+                  <Eye /> Ver
                 </Button>
                 <Button asChild size="sm" variant="ghost">
                   <a
