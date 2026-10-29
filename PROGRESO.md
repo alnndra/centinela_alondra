@@ -10,7 +10,7 @@ Claude Code marca cada paso al terminarlo: `[x]`, fecha y una línea de resumen.
 
 ## Fase 2 — Núcleo del compilador
 - [x] Paso 04 — Gramática ANTLR y generación — 2026-10-29: scripts generar_parser (.ps1/.sh) con -Werror, parser ANTLR 4.13.2 sin advertencias, humo: §9 y V01–V04 parsean, S01–S03 fallan
-- [ ] Paso 05 — Dominio
+- [x] Paso 05 — Dominio — 2026-10-29: tipos, AST + Visitor, diagnósticos (15 códigos), catálogo de 10 campos, 8 autómatas con subconjuntos/tabla δ/simulación, CompilationResult; mypy strict ✔, cobertura domain 99 %
 - [ ] Paso 06 — Lexer, parser y errores
 - [ ] Paso 07 — Constructor del AST
 - [ ] Paso 08 — Análisis semántico

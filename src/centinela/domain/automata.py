@@ -1,0 +1,439 @@
+"""Autómatas finitos como datos (§3.3): AFND con ε, subconjuntos, tabla δ y simulación.
+
+El alfabeto de cada autómata se particiona en *clases de símbolos* disjuntas (p. ej. letra,
+dígito, otro). Las transiciones se etiquetan con el nombre de la clase, así la construcción de
+subconjuntos es correcta aunque dos expresiones se solapen ([A-Z_] y [A-Z0-9_]).
+
+Convención de los AFD del TF: un estado que no es de aceptación envía a ``qe`` todo símbolo sin
+transición; un estado de aceptación deja esas celdas indefinidas (el lexer emite el token y no
+consume el símbolo: lookahead).
+"""
+
+from collections import deque
+from dataclasses import dataclass
+from typing import Literal
+
+EPSILON = "ε"
+ERROR = "qe"
+
+
+@dataclass(frozen=True)
+class ClaseSimbolo:
+    nombre: str
+    etiqueta: str
+    rangos: tuple[tuple[str, str], ...] = ()
+    resto: bool = False  # clase comodín: todo símbolo que no esté en otra clase
+
+    def contiene(self, caracter: str) -> bool:
+        return any(inf <= caracter <= sup for inf, sup in self.rangos)
+
+
+@dataclass(frozen=True)
+class Transicion:
+    origen: str
+    simbolo: str  # nombre de ClaseSimbolo o EPSILON
+    destino: str
+
+
+@dataclass(frozen=True)
+class PasoSimulacion:
+    desde: str
+    caracter: str
+    clase: str
+    hacia: str | None  # None: la transición no está definida
+
+
+@dataclass(frozen=True)
+class ResultadoSimulacion:
+    cadena: str
+    aceptada: bool
+    estados: tuple[str, ...]  # estados visitados, empezando por el inicial
+    pasos: tuple[PasoSimulacion, ...]
+    motivo: str
+
+
+@dataclass(frozen=True)
+class TablaTransicion:
+    """δ(q, σ): una fila por estado y una columna por clase; None = no definida (—)."""
+
+    columnas: tuple[str, ...]
+    filas: dict[str, tuple[str | None, ...]]
+
+
+@dataclass(frozen=True)
+class Automata:
+    nombre: str
+    er: str
+    estados: tuple[str, ...]
+    inicial: str
+    aceptacion: frozenset[str]
+    transiciones: tuple[Transicion, ...]
+    tipo: Literal["AFND", "AFD"]
+    clases: tuple[ClaseSimbolo, ...] = ()
+
+    # ------------------------------------------------------------ alfabeto
+    def clase_de(self, caracter: str) -> str:
+        resto: str | None = None
+        for clase in self.clases:
+            if clase.resto:
+                resto = clase.nombre
+            elif clase.contiene(caracter):
+                return clase.nombre
+        if resto is None:
+            raise ValueError(
+                f"El símbolo {caracter!r} no pertenece a ninguna clase de {self.nombre}"
+            )
+        return resto
+
+    # ------------------------------------------------------------ movimientos
+    def destinos(self, estado: str, simbolo: str) -> frozenset[str]:
+        return frozenset(
+            t.destino for t in self.transiciones if t.origen == estado and t.simbolo == simbolo
+        )
+
+    def cierre_epsilon(self, estados: frozenset[str]) -> frozenset[str]:
+        cierre = set(estados)
+        pendientes = list(estados)
+        while pendientes:
+            for destino in self.destinos(pendientes.pop(), EPSILON):
+                if destino not in cierre:
+                    cierre.add(destino)
+                    pendientes.append(destino)
+        return frozenset(cierre)
+
+    def mover(self, estados: frozenset[str], clase: str) -> frozenset[str]:
+        return frozenset(d for estado in estados for d in self.destinos(estado, clase))
+
+    # ------------------------------------------------------------ tabla δ y simulación
+    def _delta(self) -> dict[tuple[str, str], str]:
+        if self.tipo != "AFD":
+            raise ValueError("Solo un AFD tiene función de transición δ determinista")
+        return {(t.origen, t.simbolo): t.destino for t in self.transiciones}
+
+    def tabla_transicion(self) -> TablaTransicion:
+        delta = self._delta()
+        columnas = tuple(c.nombre for c in self.clases)
+        filas = {e: tuple(delta.get((e, c)) for c in columnas) for e in self.estados}
+        return TablaTransicion(columnas, filas)
+
+    def simular(self, cadena: str) -> ResultadoSimulacion:
+        """Recorre la cadena completa; acepta si termina en un estado de aceptación."""
+        delta = self._delta()
+        estado = self.inicial
+        visitados = [estado]
+        pasos: list[PasoSimulacion] = []
+        for caracter in cadena:
+            clase = self.clase_de(caracter)
+            destino = delta.get((estado, clase))
+            pasos.append(PasoSimulacion(estado, caracter, clase, destino))
+            if destino is None:
+                motivo = f"desde {estado} no hay transición con {caracter!r} ({clase})"
+                return ResultadoSimulacion(cadena, False, tuple(visitados), tuple(pasos), motivo)
+            estado = destino
+            visitados.append(estado)
+            if estado == ERROR:
+                motivo = f"el símbolo {caracter!r} lleva al estado de error"
+                return ResultadoSimulacion(cadena, False, tuple(visitados), tuple(pasos), motivo)
+        aceptada = estado in self.aceptacion
+        motivo = (
+            f"la cadena termina en {estado}, estado de aceptación"
+            if aceptada
+            else f"la cadena termina en {estado}, que no es de aceptación"
+        )
+        return ResultadoSimulacion(cadena, aceptada, tuple(visitados), tuple(pasos), motivo)
+
+
+# ---------------------------------------------------------------- construcciones
+@dataclass(frozen=True)
+class ConstruccionSubconjuntos:
+    afd: Automata
+    subconjuntos: dict[str, frozenset[str]]  # estado del AFD -> conjunto de estados del AFND
+
+
+def _con_estado_error(afd: Automata) -> Automata:
+    """Aplica la convención del TF: los estados no aceptantes envían a qe lo no definido."""
+    definidas = {(t.origen, t.simbolo) for t in afd.transiciones}
+    extra = [
+        Transicion(estado, clase.nombre, ERROR)
+        for estado in afd.estados
+        if estado not in afd.aceptacion and estado != ERROR
+        for clase in afd.clases
+        if (estado, clase.nombre) not in definidas
+    ]
+    if not extra:
+        return afd
+    estados = afd.estados if ERROR in afd.estados else (*afd.estados, ERROR)
+    return Automata(
+        afd.nombre,
+        afd.er,
+        estados,
+        afd.inicial,
+        afd.aceptacion,
+        (*afd.transiciones, *extra),
+        "AFD",
+        afd.clases,
+    )
+
+
+def construir_subconjuntos(afnd: Automata) -> ConstruccionSubconjuntos:
+    """Subconjuntos: AFND con ε -> AFD (estados q0, q1, … en orden de descubrimiento)."""
+    if afnd.tipo != "AFND":
+        raise ValueError("La construcción de subconjuntos parte de un AFND")
+    inicial = afnd.cierre_epsilon(frozenset({afnd.inicial}))
+    nombres = {inicial: "q0"}
+    pendientes = deque([inicial])
+    transiciones: list[Transicion] = []
+    while pendientes:
+        actual = pendientes.popleft()
+        for clase in afnd.clases:
+            destino = afnd.cierre_epsilon(afnd.mover(actual, clase.nombre))
+            if not destino:
+                continue
+            if destino not in nombres:
+                nombres[destino] = f"q{len(nombres)}"
+                pendientes.append(destino)
+            transiciones.append(Transicion(nombres[actual], clase.nombre, nombres[destino]))
+    aceptacion = frozenset(n for conjunto, n in nombres.items() if conjunto & afnd.aceptacion)
+    afd = Automata(
+        afnd.nombre,
+        afnd.er,
+        tuple(nombres.values()),
+        "q0",
+        aceptacion,
+        tuple(transiciones),
+        "AFD",
+        afnd.clases,
+    )
+    return ConstruccionSubconjuntos(
+        _con_estado_error(afd), {nombre: conjunto for conjunto, nombre in nombres.items()}
+    )
+
+
+def minimizar(afd: Automata) -> Automata:
+    """Fusiona estados equivalentes (partición de Moore) y renumera q0, q1, … con qe al final."""
+    delta = afd._delta()
+    bloque = {e: int(e in afd.aceptacion) for e in afd.estados}
+    total = len(set(bloque.values()))
+    while True:
+        firmas: dict[tuple[int, tuple[int, ...]], int] = {}
+        nuevo: dict[str, int] = {}
+        for estado in afd.estados:
+            destinos = tuple(
+                -1 if (d := delta.get((estado, c.nombre))) is None else bloque[d]
+                for c in afd.clases
+            )
+            nuevo[estado] = firmas.setdefault((bloque[estado], destinos), len(firmas))
+        bloque = nuevo
+        if len(firmas) == total:
+            break
+        total = len(firmas)
+
+    nombre_bloque: dict[int, str] = {}
+    for estado in afd.estados:
+        if bloque[estado] not in nombre_bloque and estado != ERROR:
+            nombre_bloque[bloque[estado]] = f"q{len(nombre_bloque)}"
+    if ERROR in bloque:
+        nombre_bloque[bloque[ERROR]] = ERROR
+    nombre = {e: nombre_bloque[b] for e, b in bloque.items()}
+
+    transiciones = tuple(
+        dict.fromkeys(
+            Transicion(nombre[t.origen], t.simbolo, nombre[t.destino]) for t in afd.transiciones
+        )
+    )
+    estados = tuple(dict.fromkeys(nombre[e] for e in afd.estados))
+    aceptacion = frozenset(nombre[e] for e in afd.aceptacion)
+    return Automata(
+        afd.nombre,
+        afd.er,
+        estados,
+        nombre[afd.inicial],
+        aceptacion,
+        transiciones,
+        "AFD",
+        afd.clases,
+    )
+
+
+def a_afd(afnd: Automata) -> Automata:
+    """AFND -> AFD mínimo (los AFD que muestra el TF)."""
+    return minimizar(construir_subconjuntos(afnd).afd)
+
+
+# ---------------------------------------------------------------- definiciones del TF (§3.3)
+@dataclass(frozen=True)
+class DefinicionAutomata:
+    id: str
+    nombre: str
+    er: str
+    afd: Automata
+    afnd: Automata | None = None
+
+
+_DIGITO = ClaseSimbolo("digito", "dígito [0-9]", (("0", "9"),))
+_OTRO = ClaseSimbolo("otro", "otro", resto=True)
+
+_Arista = tuple[str, str, str]
+
+
+def _afnd(
+    nombre: str,
+    er: str,
+    clases: tuple[ClaseSimbolo, ...],
+    estados: tuple[str, ...],
+    aceptacion: frozenset[str],
+    aristas: list[_Arista],
+) -> Automata:
+    transiciones = tuple(Transicion(o, s, d) for o, s, d in aristas)
+    return Automata(nombre, er, estados, "q0", aceptacion, transiciones, "AFND", clases)
+
+
+def _afd(
+    nombre: str,
+    er: str,
+    clases: tuple[ClaseSimbolo, ...],
+    aceptacion: frozenset[str],
+    aristas: list[_Arista],
+) -> Automata:
+    nombres = {"q0", *(o for o, _, _ in aristas), *(d for _, _, d in aristas)} - {ERROR}
+    estados = tuple(sorted(nombres, key=lambda e: int(e[1:])))
+    transiciones = tuple(Transicion(o, s, d) for o, s, d in aristas)
+    return _con_estado_error(
+        Automata(nombre, er, estados, "q0", aceptacion, transiciones, "AFD", clases)
+    )
+
+
+def _solo_clase(id_: str, nombre: str, er: str, clase: ClaseSimbolo) -> DefinicionAutomata:
+    """[X]+ : q0 -x-> q0 y q0 -x-> q1* (AFND); su AFD sale por subconjuntos."""
+    afnd = _afnd(
+        nombre,
+        er,
+        (clase, _OTRO),
+        ("q0", "q1"),
+        frozenset({"q1"}),
+        [("q0", clase.nombre, "q0"), ("q0", clase.nombre, "q1")],
+    )
+    return DefinicionAutomata(id_, nombre, er, a_afd(afnd), afnd)
+
+
+def _identificador() -> DefinicionAutomata:
+    letra = ClaseSimbolo("letra", "letra (A–Z) | '_'", (("A", "Z"), ("_", "_")))
+    er = "[A-Z_][A-Z0-9_]*"
+    afnd = _afnd(
+        "IDENTIFICADOR",
+        er,
+        (letra, _DIGITO, _OTRO),
+        ("q0", "q1", "q2", "q3"),
+        frozenset({"q3"}),
+        [
+            ("q0", "letra", "q1"),
+            ("q1", EPSILON, "q2"),
+            ("q2", "letra", "q2"),
+            ("q2", "digito", "q2"),
+            ("q2", EPSILON, "q3"),
+        ],
+    )
+    return DefinicionAutomata("identificador", "IDENTIFICADOR", er, a_afd(afnd), afnd)
+
+
+def _numero() -> DefinicionAutomata:
+    punto = ClaseSimbolo("punto", "'.'", ((".", "."),))
+    er = "[0-9]+(\\.[0-9]+)?"
+    afd = _afd(
+        "NUMERO",
+        er,
+        (_DIGITO, punto, _OTRO),
+        frozenset({"q1", "q3"}),
+        [
+            ("q0", "digito", "q1"),
+            ("q1", "digito", "q1"),
+            ("q1", "punto", "q2"),
+            ("q2", "digito", "q3"),
+            ("q3", "digito", "q3"),
+        ],
+    )
+    return DefinicionAutomata("numero", "NUMERO", er, afd)
+
+
+def _cadena() -> DefinicionAutomata:
+    comilla = ClaseSimbolo("comilla", "comilla (')", (("'", "'"),))
+    salto = ClaseSimbolo("salto", "salto de línea", (("\n", "\n"), ("\r", "\r")))
+    otro = ClaseSimbolo("otro", "cualquier símbolo excepto ' y salto de línea", resto=True)
+    er = "'[^'\\r\\n]*'"
+    afd = _afd(
+        "CADENA",
+        er,
+        (comilla, salto, otro),
+        frozenset({"q2"}),
+        [
+            ("q0", "comilla", "q1"),
+            ("q1", "otro", "q1"),
+            ("q1", "comilla", "q2"),
+            ("q1", "salto", ERROR),
+        ],
+    )
+    return DefinicionAutomata("cadena", "CADENA", er, afd)
+
+
+def _op_relacional() -> DefinicionAutomata:
+    clases = tuple(
+        ClaseSimbolo(nombre, f"'{c}'", ((c, c),))
+        for nombre, c in (("mayor", ">"), ("menor", "<"), ("igual", "="), ("admiracion", "!"))
+    )
+    er = ">=|<=|==|!=|>|<"
+    afd = _afd(
+        "OP_RELACIONAL",
+        er,
+        (*clases, _OTRO),
+        frozenset({"q1", "q2", "q3", "q4", "q6", "q8"}),
+        [
+            ("q0", "mayor", "q1"),
+            ("q1", "igual", "q2"),
+            ("q0", "menor", "q3"),
+            ("q3", "igual", "q4"),
+            ("q0", "igual", "q5"),
+            ("q5", "igual", "q6"),
+            ("q0", "admiracion", "q7"),
+            ("q7", "igual", "q8"),
+        ],
+    )
+    return DefinicionAutomata("op_relacional", "OP_RELACIONAL", er, afd)
+
+
+AUTOMATAS: dict[str, DefinicionAutomata] = {
+    d.id: d
+    for d in (
+        _identificador(),
+        _solo_clase("solo_numeros", "SOLO_NUMEROS", "[0-9]+", _DIGITO),
+        _solo_clase(
+            "solo_minusculas",
+            "SOLO_MINUSCULAS",
+            "[a-z]+",
+            ClaseSimbolo("minuscula", "minúscula [a-z]", (("a", "z"),)),
+        ),
+        _solo_clase(
+            "solo_mayusculas",
+            "SOLO_MAYUSCULAS",
+            "[A-Z]+",
+            ClaseSimbolo("mayuscula", "mayúscula [A-Z]", (("A", "Z"),)),
+        ),
+        _solo_clase(
+            "letras",
+            "LETRAS",
+            "[a-zA-Z]+",
+            ClaseSimbolo("letra", "letra [a-zA-Z]", (("a", "z"), ("A", "Z"))),
+        ),
+        _numero(),
+        _cadena(),
+        _op_relacional(),
+    )
+}
+
+
+def obtener(id_: str) -> DefinicionAutomata:
+    try:
+        return AUTOMATAS[id_]
+    except KeyError:
+        raise KeyError(
+            f"No existe el autómata '{id_}'. Disponibles: {', '.join(AUTOMATAS)}"
+        ) from None
