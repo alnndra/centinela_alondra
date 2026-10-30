@@ -2,6 +2,7 @@
 
   centinela compilar <archivo.cnl> [--objetivo sql|python|json] [--tokens] [--json]
   centinela automata <id> [--simular CADENA]
+  centinela migrar
 
 Códigos de salida: 0 correcto · 1 la regla tiene errores / la cadena se rechaza · 2 uso inválido.
 """
@@ -16,8 +17,10 @@ from typing import Annotated
 import typer
 
 from centinela.cli import formato
+from centinela.config import obtener_configuracion
 from centinela.domain.automata import AUTOMATAS, obtener
 from centinela.infrastructure.composicion import crear_compilador
+from centinela.infrastructure.db.migraciones import aplicar_migraciones
 from centinela.pipeline.serializacion import a_dict
 
 app = typer.Typer(
@@ -105,6 +108,13 @@ def automata(
         typer.echo(formato.describir_simulacion(definicion.afd, resultado))
         if not resultado.aceptada:
             raise typer.Exit(1)
+
+
+@app.command()
+def migrar() -> None:
+    """Crea la base si falta y aplica las migraciones (tablas, esquema dsl y catálogo de campos)."""
+    aplicar_migraciones(obtener_configuracion().url_bd)
+    typer.echo("La base de datos está al día.")
 
 
 if __name__ == "__main__":

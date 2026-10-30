@@ -178,3 +178,20 @@ def test_sin_argumentos_muestra_la_ayuda() -> None:
     r = runner.invoke(app, [])
     assert "compilar" in r.output
     assert "automata" in r.output
+
+
+# ---------------------------------------------------------------- migrar
+def test_migrar_crea_las_tablas(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from sqlalchemy import create_engine, inspect
+
+    from centinela.config import obtener_configuracion
+
+    url = f"sqlite:///{(tmp_path / 'centinela.db').as_posix()}"
+    monkeypatch.setenv("DATABASE_URL", url)
+    obtener_configuracion.cache_clear()
+    try:
+        r = runner.invoke(app, ["migrar"])
+    finally:
+        obtener_configuracion.cache_clear()
+    assert (r.exit_code, r.stdout.strip()) == (0, "La base de datos está al día.")
+    assert "campo_catalogo" in inspect(create_engine(url)).get_table_names()

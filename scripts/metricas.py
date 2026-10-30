@@ -152,7 +152,7 @@ def evaluacion(programa: CompilationResult) -> dict[str, Any]:
         "reglas": len(programa.ast.reglas),
         "transacciones": len(lote),
         "decisiones": decisiones,
-        "evaluacion_por_tx_ms": {k: round(v * 1000, 2) for k, v in _ms(latencias).items()}
+        "evaluacion_por_tx_us": {k: round(v * 1000, 2) for k, v in _ms(latencias).items()}
         | {"unidad": "µs"},
         "evaluador_vs_python": _fraccion(coincide_python, len(lote)),
     }
@@ -291,7 +291,7 @@ def resumen(m: dict[str, Any]) -> list[str]:
         (
             f"Simulación ({s['reglas']} reglas)",
             f"BLOQUEAR {d['BLOQUEAR']}, REVISAR {d['REVISAR']}, PERMITIR {d['PERMITIR']}; "
-            f"evaluar p95 {s['evaluacion_por_tx_ms']['p95']} µs",
+            f"evaluar p95 {s['evaluacion_por_tx_us']['p95']} µs",
         )
     )
     return [f"{etiqueta:<37}{valor}" for etiqueta, valor in filas]
