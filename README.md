@@ -90,14 +90,13 @@ npm install
 npm run dev
 ```
 
-Para levantar todo con contenedores, usa `docker compose up -d --build`, luego `centinela migrar`
-para crear la base, y abre http://localhost:5173.
+Para levantar todo con contenedores, usa `docker compose up -d --build` (la API crea la base y las
+tablas al arrancar) y abre http://localhost:5173.
 
 - Las tareas de VS Code (`Terminal → Run Task`) reúnen estos comandos.
 - Sin SQL Server, la API funciona con SQLite: pon `DATABASE_URL=sqlite:///./centinela.db` en `.env`.
-- El front también se puede desplegar en **Vercel**:
-  - el *root directory* es `web/`;
-  - la variable de entorno `VITE_API_URL` debe apuntar a la API publicada.
+- El front se despliega en **Vercel** (root directory `web/`, variable `VITE_API_URL`) y la API va
+  aparte; la guía paso a paso y el ensayo que se hizo están en [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
 
 ## Pruebas y calidad
 
@@ -138,4 +137,5 @@ Se agregan en el paso 28 (`docs/capturas/`).
 - [docs/CONTEXTO_PROYECTO.md](docs/CONTEXTO_PROYECTO.md): especificación (tokens, gramática, AST, errores, traducción, API y BD).
 - [docs/DISENO_UI.md](docs/DISENO_UI.md): diseño de la interfaz.
 - [docs/evidencias.md](docs/evidencias.md): cómo se reproduce cada métrica y el checklist del TF.
+- [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md): front en Vercel y API en otro servicio.
 - [docs/PLAN_EJECUCION.md](docs/PLAN_EJECUCION.md) y [PROGRESO.md](PROGRESO.md): plan de construcción y avance.

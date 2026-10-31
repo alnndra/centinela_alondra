@@ -23,6 +23,8 @@ class Configuracion(BaseSettings):
     database_url: str | None = None
 
     api_cors_origins: list[str] = ["http://localhost:5173"]
+    # Regex opcional de orígenes permitidos (p. ej. las vistas previas de Vercel).
+    api_cors_origin_regex: str | None = None
     max_tamano_archivo_bytes: int = 1_048_576
 
     @property
