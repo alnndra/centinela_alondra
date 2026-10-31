@@ -45,5 +45,5 @@ Claude Code marca cada paso al terminarlo: `[x]`, fecha y una línea de resumen.
 
 ## Fase 6 — Cierre
 - [x] Paso 27 — Documentación y versión v1.0.0 — 2026-10-30: README final (arquitectura, funciones, puesta en marcha, pruebas, resultados), docs/evidencias.md (comando y campo de metricas.json por indicador, línea base, checklist del TF), comando `centinela migrar` para crear la base y aplicar migraciones; tag v1.0.0
-- [ ] Paso 28 — Capturas de pantalla ⏸
-- [ ] Paso 29 — Entrega al documento del TF
+- [ ] Paso 28 — Capturas de pantalla ⏸ — 2026-10-31: datos preparados (referencia = compilación 174, 5 reglas activas, simulación de 10 000 tx, reports/reporte_referencia.pdf); capturas pospuestas por el usuario
+- [x] Paso 29 — Entrega al documento del TF — 2026-10-31: mensaje de entrega mostrado; falta adjuntar las capturas del paso 28
