@@ -123,7 +123,7 @@ El detalle de cada métrica y el comando que la reproduce están en
 |---|---|---|
 | OE1: categorías léxicas reconocidas | 100 % (24) | 24/24 · LEX 10/10 |
 | OE2: reglas válidas derivadas por la GLC | 100 % | 30/30 · 0 conflictos de ANTLR · SIN 10/10 |
-| OE3: análisis léxico + sintáctico (p95) | < 10 ms | 1,19 ms |
+| OE3: análisis léxico + sintáctico (p95) | < 10 ms | 1,04 ms |
 | OE4: errores semánticos detectados | 100 % | 10/10 · 0 falsos positivos / negativos |
 | OE5: inválidas rechazadas · T-SQL ≡ Python | 100 % | 30/30 · 100 % en 10 000 transacciones |
 | Línea base: las 30 inválidas escritas a mano en T-SQL | — | 28 fallan o deciden mal, 8 llegan a ejecutarse (con CENTINELA: 0) |

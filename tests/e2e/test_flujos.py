@@ -146,3 +146,30 @@ def test_cada_pantalla_carga_sin_errores(navegador: WebDriver, ruta: str, titulo
     assert encabezado.text.startswith(titulo)
     time.sleep(1)  # que terminen las consultas a la API
     assert _errores_de_consola(navegador) == []
+
+
+def test_archivo_cnl_y_constructor_visual_generan_el_codigo(
+    navegador: WebDriver, tmp_path: Path
+) -> None:
+    """RF8: el código llega al editor desde un archivo .cnl o desde los botones del constructor."""
+    navegador.get(WEB + "/")
+    _esperar(navegador).until(
+        lambda d: d.find_elements(By.CSS_SELECTOR, ".monaco-editor .view-lines")
+    )
+
+    archivo = tmp_path / "regla.cnl"
+    archivo.write_text(VALIDA, encoding="utf-8")
+    navegador.find_element(By.CSS_SELECTOR, "[data-testid=input-archivo]").send_keys(str(archivo))
+    _esperar(navegador, 10).until(lambda d: _texto_editor(d) == VALIDA)
+
+    # constructor: vaciar el editor y armar «MONTO_TX ENTONCES BLOQUEAR» solo con botones
+    _escribir_regla(navegador, "")
+    barra = navegador.find_element(By.CSS_SELECTOR, "[role=toolbar]")
+    barra.find_element(By.XPATH, ".//button[contains(., 'Campo')]").click()
+    _esperar(navegador, 10).until(
+        lambda d: d.find_element(By.XPATH, "//button[.//span[text()='MONTO_TX']]")
+    ).click()
+    barra.find_element(By.XPATH, ".//button[normalize-space()='BLOQUEAR']").click()
+    _esperar(navegador, 10).until(lambda d: "MONTO_TX" in _texto_editor(d))
+    assert "ENTONCES BLOQUEAR" in _texto_editor(navegador)
+    assert _errores_de_consola(navegador) == []

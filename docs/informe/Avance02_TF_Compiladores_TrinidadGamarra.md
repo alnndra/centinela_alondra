@@ -121,7 +121,7 @@ En los últimos años, el sector financiero mundial experimentó una transformac
 
 # **d) Resumen** 
 
-Las pasarelas de pago peruanas configuraban sus reglas antifraude en código de propósito general o las delegaban a modelos poco explicables, lo que permitía que reglas mal formadas llegaran a producción. El estudio tuvo como objetivo desarrollar un DSL con verificación sintáctica y semántica para reducir los errores en dichas reglas. La investigación fue de tipo aplicada, con enfoque cuantitativo y diseño preexperimental, y siguió el ciclo de vida en cascada. La muestra estuvo conformada por un corpus de 60 reglas (30 válidas y 30 inválidas) y 10 000 transacciones simuladas. Como instrumentos se emplearon pruebas automatizadas con pytest, Postman y Selenium, el análisis estático de SonarQube y una lista de verificación de requerimientos. Los resultados mostraron que el compilador rechazó el <mark>[X] %</mark> de las reglas inválidas, aceptó el <mark>[X] %</mark> de las válidas y analizó cada regla en <mark>[X] ms</mark> (percentil 95). Se concluyó que la verificación formal previa al despliegue permitió a los analistas definir reglas antifraude seguras y auditables sin comprometer la latencia transaccional. 
+Las pasarelas de pago peruanas configuraban sus reglas antifraude en código de propósito general o las delegaban a modelos poco explicables, lo que permitía que reglas mal formadas llegaran a producción. El estudio tuvo como objetivo desarrollar un DSL con verificación sintáctica y semántica para reducir los errores en dichas reglas. La investigación fue de tipo aplicada, con enfoque cuantitativo y diseño preexperimental, y siguió el ciclo de vida en cascada. La muestra estuvo conformada por un corpus de 60 reglas (30 válidas y 30 inválidas) y 10 000 transacciones simuladas. Como instrumentos se emplearon pruebas automatizadas con pytest, Postman y Selenium, el análisis estático de SonarQube y una lista de verificación de requerimientos. Los resultados mostraron que el compilador rechazó el 100 % de las reglas inválidas, aceptó el 100 % de las válidas y analizó cada regla en 1,04 ms (percentil 95). Se concluyó que la verificación formal previa al despliegue permitió a los analistas definir reglas antifraude seguras y auditables sin comprometer la latencia transaccional. 
 
 _Palabras clave: lenguaje de dominio específico, compilador, análisis semántico, ANTLR, detección de fraude._ 
 
@@ -1172,16 +1172,16 @@ Se construyó un corpus de 60 reglas: 30 válidas y 30 inválidas, de las cuales
 
 |**RF**|**Caso de prueba**|**Herramienta**|**Resultado esperado**|**Estado**|
 |---|---|---|---|---|
-|RF1|Escribir la regla de referencia en<br>el editor|Selenium|La regla se registra en el editor|Por ejecutar|
-|RF2|Compilar y revisar la tabla de<br>tokens|pytest / Postman|Tokens con lexema, línea y<br>columna|Por ejecutar|
-|RF3|10 reglas con errores sintácticos|Postman|10/10 rechazadas con SIN00x|Por ejecutar|
-|RF4|Regla válida|pytest|AST con los nodos esperados|Por ejecutar|
-|RF5|10 reglas con errores semánticos|pytest / Postman|10/10 con el SEM00x esperado|Por ejecutar|
-|RF6|Reglas inválidas|Postman|Mensaje descriptivo con línea y<br>columna|Por ejecutar|
-|RF7|Ejecución del corpus completo|pytest + Newman|60 casos ejecutados<br>automáticamente|Por ejecutar|
-|RF8|Cargar archivo .cnl y usar el<br>constructor visual|Selenium|Código cargado o generado en<br>el editor|Por ejecutar|
-|RF9|Traducir la regla de referencia|pytest|SQL y Python equivalentes en 1<br>000 transacciones|Por ejecutar|
-|RF10|Abrir las pestañas del proceso<br>interno|Selenium|Tokens, ER, AFND/AFD, G y<br>árboles visibles|Por ejecutar|
+|RF1|Escribir la regla de referencia en<br>el editor|Selenium|La regla se registra en el editor|Aprobada|
+|RF2|Compilar y revisar la tabla de<br>tokens|pytest / Postman|Tokens con lexema, línea y<br>columna|Aprobada|
+|RF3|10 reglas con errores sintácticos|Postman|10/10 rechazadas con SIN00x|Aprobada|
+|RF4|Regla válida|pytest|AST con los nodos esperados|Aprobada|
+|RF5|10 reglas con errores semánticos|pytest / Postman|10/10 con el SEM00x esperado|Aprobada|
+|RF6|Reglas inválidas|Postman|Mensaje descriptivo con línea y<br>columna|Aprobada|
+|RF7|Ejecución del corpus completo|pytest + Newman|60 casos ejecutados<br>automáticamente|Aprobada|
+|RF8|Cargar archivo .cnl y usar el<br>constructor visual|Selenium|Código cargado o generado en<br>el editor|Aprobada|
+|RF9|Traducir la regla de referencia|pytest|SQL y Python equivalentes en 10<br>000 transacciones|Aprobada|
+|RF10|Abrir las pestañas del proceso<br>interno|Selenium|Tokens, ER, AFND/AFD, G y<br>árboles visibles|Aprobada|
 
 
 
@@ -1189,9 +1189,9 @@ Se construyó un corpus de 60 reglas: 30 válidas y 30 inválidas, de las cuales
 
 |**RF**|**Caso de prueba**|**Herramienta**|**Resultado esperado**|**Estado**|
 |---|---|---|---|---|
-|RF11|Descargar el reporte|Postman|Respuesta application/pdf no<br>vacía|Por ejecutar|
-|RF12|Crear, editar, desactivar y activar<br>una regla|Postman|Solo se activa si compila sin<br>errores|Por ejecutar|
-|RF13|Simular 10 000 transacciones|Postman|Dashboard con decisiones y<br>latencia|Por ejecutar|
+|RF11|Descargar el reporte|Postman|Respuesta application/pdf no<br>vacía|Aprobada|
+|RF12|Crear, editar, desactivar y activar<br>una regla|Postman|Solo se activa si compila sin<br>errores|Aprobada|
+|RF13|Simular 10 000 transacciones|Postman|Dashboard con decisiones y<br>latencia|Aprobada|
 
 
 
@@ -1236,9 +1236,9 @@ Se construyó un corpus de 60 reglas: 30 válidas y 30 inválidas, de las cuales
 
 #### <mark>[Los valores entre corchetes se completarán con los resultados obtenidos en la fase de Pruebas.]</mark> 
 
-En la solución desarrollada, el analizador semántico rechazó el <mark>[X] %</mark> de las reglas inválidas del corpus antes de su despliegue, y ninguna regla con errores de tipo llegó al motor de autorización. Este resultado coincidió con Lamela Seijas et al. (2020), quienes demostraron que restringir la expresividad de un DSL financiero mediante una gramática cerrada garantiza propiedades de seguridad antes de la ejecución; sin embargo, difirió en el entorno, pues Marlowe se ejecutó sobre una cadena de bloques asíncrona, mientras que CENTINELA tradujo las reglas a T-SQL y Python para su evaluación síncrona. La coincidencia confirmó que la restricción gramatical y la tipificación estricta son mecanismos eficaces para prevenir fallas en dominios financieros, con independencia de la plataforma de ejecución. Como ventaja, la solución evaluó cada transacción en <mark>[X] ms;</mark> como limitación, no ofreció las garantías matemáticas de terminación y de conservación del valor que Marlowe obtuvo mediante verificación formal, ya que la verificación de CENTINELA se limitó a tipos y dominios. Se concluye que un DSL con gramática cerrada y verificación de tipos puede trasladarse desde los contratos inteligentes hacia la evaluación transaccional de baja latencia. 
+En la solución desarrollada, el analizador semántico rechazó el 100 % de las reglas inválidas del corpus antes de su despliegue, y ninguna regla con errores de tipo llegó al motor de autorización. Este resultado coincidió con Lamela Seijas et al. (2020), quienes demostraron que restringir la expresividad de un DSL financiero mediante una gramática cerrada garantiza propiedades de seguridad antes de la ejecución; sin embargo, difirió en el entorno, pues Marlowe se ejecutó sobre una cadena de bloques asíncrona, mientras que CENTINELA tradujo las reglas a T-SQL y Python para su evaluación síncrona. La coincidencia confirmó que la restricción gramatical y la tipificación estricta son mecanismos eficaces para prevenir fallas en dominios financieros, con independencia de la plataforma de ejecución. Como ventaja, la solución evaluó cada transacción en 0,008 ms; como limitación, no ofreció las garantías matemáticas de terminación y de conservación del valor que Marlowe obtuvo mediante verificación formal, ya que la verificación de CENTINELA se limitó a tipos y dominios. Se concluye que un DSL con gramática cerrada y verificación de tipos puede trasladarse desde los contratos inteligentes hacia la evaluación transaccional de baja latencia. 
 
-CENTINELA permitió que reglas redactadas en un lenguaje cercano al analista se compilaran automáticamente a tres representaciones ejecutables, sin intervención de programadores, en <mark>[X] ms</mark> por regla. Li et al. (2024) obtuvieron un resultado afín, al generar automáticamente cerca del 88 % del modelo formal Event-B a partir de contratos escritos en AS-SC, aunque con ajustes manuales y verificación fuera de línea. La comparación indicó que la traducción totalmente automática es viable cuando el lenguaje fuente se diseña con un vocabulario cerrado y una semántica de tipos simple, como ocurrió con el DSL antifraude. La ventaja de CENTINELA fue la inmediatez de la validación, integrada en el flujo de trabajo del analista; su limitación fue la menor profundidad de la verificación, puesto que no se demostraron obligaciones de prueba como el saldo no negativo que detectó el método AS2EB. Se concluye que, para reglas transaccionales, la verificación sintáctica y semántica inmediata ofrece un equilibrio adecuado entre rigor y velocidad de despliegue. 
+CENTINELA permitió que reglas redactadas en un lenguaje cercano al analista se compilaran automáticamente a tres representaciones ejecutables, sin intervención de programadores, en 1,55 ms por regla. Li et al. (2024) obtuvieron un resultado afín, al generar automáticamente cerca del 88 % del modelo formal Event-B a partir de contratos escritos en AS-SC, aunque con ajustes manuales y verificación fuera de línea. La comparación indicó que la traducción totalmente automática es viable cuando el lenguaje fuente se diseña con un vocabulario cerrado y una semántica de tipos simple, como ocurrió con el DSL antifraude. La ventaja de CENTINELA fue la inmediatez de la validación, integrada en el flujo de trabajo del analista; su limitación fue la menor profundidad de la verificación, puesto que no se demostraron obligaciones de prueba como el saldo no negativo que detectó el método AS2EB. Se concluye que, para reglas transaccionales, la verificación sintáctica y semántica inmediata ofrece un equilibrio adecuado entre rigor y velocidad de despliegue. 
 
 51 
 
@@ -1246,13 +1246,13 @@ La evaluación de las reglas se realizó sin estado persistente: cada transacci�
 
 A diferencia de una propuesta conceptual, CENTINELA se implementó y se validó con 60 casos de prueba automatizados, y sus diagnósticos obtuvieron un promedio de <mark>[X]</mark> sobre 5 en comprensibilidad entre usuarios no programadores. Dos Santos y Muniz Silva (2025) propusieron estructurar regulaciones financieras en un lenguaje controlado, pero su método no fue implementado ni probado y dependió de modelos de lenguaje con escasa explicabilidad. El contraste mostró que un compilador determinista aporta la trazabilidad que un enfoque basado en LLM no garantiza: cada aceptación o rechazo se explica por una regla léxica, sintáctica o semántica identificable. Como limitación, el DSL exigió que el analista aprendiera una sintaxis, aunque acotada, mientras que el enfoque en lenguaje natural pretende evitarlo; el constructor visual con botones mitigó parcialmente esa barrera. Se concluye que la formalización mediante un lenguaje controlado gana valor práctico cuando se acompaña de un analizador que valida cada regla antes de ponerla en marcha. 
 
-Las reglas compiladas permitieron que el analista expresara, revisara y auditara cada criterio de bloqueo; la simulación registró <mark>[X]</mark> transacciones bloqueadas y <mark>[X]</mark> enviadas a revisión, cada una asociada con la regla que la originó. Dávila-Morán et al. (2023) reportaron una puntuación F1 de 0,956 con Random Forest, pero la decisión quedó en manos de modelos probabilísticos, sin un mecanismo para que los analistas definieran sus propias reglas. Los resultados no compitieron en precisión con el aprendizaje automático, sino que lo complementaron: el DSL aportó explicabilidad y control directo del analista sobre las políticas de bloqueo. La principal limitación fue que la efectividad de la 
+Las reglas compiladas permitieron que el analista expresara, revisara y auditara cada criterio de bloqueo; la simulación de 10 000 transacciones con las reglas válidas del corpus registró 4 523 transacciones bloqueadas y 4 070 enviadas a revisión, cada una asociada con la regla que la originó. Dávila-Morán et al. (2023) reportaron una puntuación F1 de 0,956 con Random Forest, pero la decisión quedó en manos de modelos probabilísticos, sin un mecanismo para que los analistas definieran sus propias reglas. Los resultados no compitieron en precisión con el aprendizaje automático, sino que lo complementaron: el DSL aportó explicabilidad y control directo del analista sobre las políticas de bloqueo. La principal limitación fue que la efectividad de la 
 
 52 
 
 detección dependió de la calidad de las reglas redactadas y que no se evaluó con datos reales de fraude, sino con transacciones simuladas. Se concluye que un DSL verificado puede coexistir con los modelos de aprendizaje automático, al aportar reglas auditables que sustentan o corrigen sus decisiones. 
 
-La solución se construyó con herramientas de código abierto, se ejecutó en contenedores y superó la puerta de calidad de SonarQube con una cobertura de <mark>[X] %.</mark> Fernández-Alburuqueque et al. (2025) identificaron que la adopción de modelos de aprendizaje automático implica costos operativos elevados, inversión en infraestructura y dificultades normativas, y que la investigación se concentró en la exactitud de los modelos. Frente a ello, la validación formal de reglas se presentó como un componente de bajo costo que atiende un aspecto que la literatura revisada no abordó: la corrección de las reglas de negocio que operan junto a los modelos. No obstante, el estudio no midió el costo total de implantación en una entidad real ni la integración con sistemas de autorización existentes, aspectos necesarios para generalizar los resultados. Se concluye que el compilador validador cubre un vacío práctico de la literatura peruana sobre fraude, con una barrera de adopción menor que la de las soluciones basadas solo en modelos. 
+La solución se construyó con herramientas de código abierto, se ejecutó en contenedores y superó la puerta de calidad de SonarQube con una cobertura de 93 %. Fernández-Alburuqueque et al. (2025) identificaron que la adopción de modelos de aprendizaje automático implica costos operativos elevados, inversión en infraestructura y dificultades normativas, y que la investigación se concentró en la exactitud de los modelos. Frente a ello, la validación formal de reglas se presentó como un componente de bajo costo que atiende un aspecto que la literatura revisada no abordó: la corrección de las reglas de negocio que operan junto a los modelos. No obstante, el estudio no midió el costo total de implantación en una entidad real ni la integración con sistemas de autorización existentes, aspectos necesarios para generalizar los resultados. Se concluye que el compilador validador cubre un vacío práctico de la literatura peruana sobre fraude, con una barrera de adopción menor que la de las soluciones basadas solo en modelos. 
 
 _Nota: cada párrafo sigue la estructura resultado (azul), comparación (rojo), interpretación (verde), análisis crítico (morado) y conclusión (rosado)._ 
 
@@ -1260,45 +1260,43 @@ _Nota: cada párrafo sigue la estructura resultado (azul), comparación (rojo), 
 
 # **Resultados** 
 
-Los resultados se presentan según el orden de los objetivos específicos. <mark>[Los valores entre</mark> 
-
-<mark>corchetes se completarán tras ejecutar la batería de pruebas; redactar la interpretación en tiempo pasado.]</mark> 
+Los resultados se presentan según el orden de los objetivos específicos. 
 
 _OE1 — Modelamiento léxico_ 
 
 |**Indicador**|**Meta**|**Resultado**|
 |---|---|---|
-|Categorías léxicas con expresión regular y autómata|24 / 24 (100 %)|[ ]|
-|Tokens reconocidos correctamente en las reglas válidas|100 %|[ ]|
-|Errores léxicos detectados (LEX)|10 / 10|[ ]|
+|Categorías léxicas con expresión regular y autómata|24 / 24 (100 %)|24 / 24|
+|Tokens reconocidos correctamente en las reglas válidas|100 %|100 %|
+|Errores léxicos detectados (LEX)|10 / 10|10 / 10|
 
 
 
-Interpretación: El lexer reconoció <mark>[X]</mark> de las 24 categorías léxicas y detectó <mark>[X]</mark> de los 10 errores léxicos del corpus, con lo cual el OE1 <mark>[se cumplió].</mark> 
+Interpretación: El lexer reconoció 24 de las 24 categorías léxicas y detectó 10 de los 10 errores léxicos del corpus, con lo cual el OE1 se cumplió. 
 
 _OE2 — Gramática y análisis sintáctico_ 
 
 |**Indicador**|**Meta**|**Resultado**|
 |---|---|---|
-|Reglas válidas derivadas sin error|30 / 30|[ ]|
+|Reglas válidas derivadas sin error|30 / 30|30 / 30|
 |Conflictos o ambigüedades reportados por ANTLR|0|0 (verificado con<br>ANTLR 4.13.2)|
-|Errores sintácticos detectados (SIN)|10 / 10|[ ]|
+|Errores sintácticos detectados (SIN)|10 / 10|10 / 10|
 
 
 
-Interpretación: La gramática no presentó ambigüedades y el parser derivó <mark>[X]</mark> de las 30 reglas válidas, por lo que el OE2 <mark>[se cumplió].</mark> 
+Interpretación: La gramática no presentó ambigüedades y el parser derivó 30 de las 30 reglas válidas, por lo que el OE2 se cumplió. 
 
 _OE3 — Automatización con ANTLR_ 
 
 |**Indicador**|**Meta**|**Resultado**|
 |---|---|---|
-|Tiempo de análisis léxico y sintáctico por regla (p50)|< 10 ms|[ ]|
-|Tiempo de análisis léxico y sintáctico por regla (p95)|< 10 ms|[ ]|
-|Código del lexer y parser generado desde .g4|100 %|[ ]|
+|Tiempo de análisis léxico y sintáctico por regla (p50)|< 10 ms|0,61 ms|
+|Tiempo de análisis léxico y sintáctico por regla (p95)|< 10 ms|1,04 ms|
+|Código del lexer y parser generado desde .g4|100 %|100 %|
 
 
 
-Interpretación: El análisis de cada regla demoró <mark>[X] ms</mark> en el percentil 95. Como referencia, en la validación preliminar de la gramática con un programa de dos reglas se midieron 1,1 ms (p50) y 1,9 ms (p95). 
+Interpretación: El análisis de cada regla demoró 1,04 ms en el percentil 95. Como referencia, en la validación preliminar de la gramática con un programa de dos reglas se midieron 1,1 ms (p50) y 1,9 ms (p95). 
 
 54 
 
@@ -1306,27 +1304,27 @@ _OE4 — Análisis semántico_
 
 |**Indicador**|**Meta**|**Resultado**|
 |---|---|---|
-|Errores semánticos detectados (SEM)|10 / 10|[ ]|
-|Falsos positivos en reglas válidas|0|[ ]|
-|Falsos negativos ante errores de tipo (RNF5)|0|[ ]|
+|Errores semánticos detectados (SEM)|10 / 10|10 / 10|
+|Falsos positivos en reglas válidas|0|0|
+|Falsos negativos ante errores de tipo (RNF5)|0|0|
 
 
 
-Interpretación: El analizador semántico detectó <mark>[X]</mark> de los 10 errores semánticos sin rechazar reglas válidas, con lo cual el OE4 <mark>[se cumplió].</mark> 
+Interpretación: El analizador semántico detectó 10 de los 10 errores semánticos sin rechazar reglas válidas, con lo cual el OE4 se cumplió. 
 
 _OE5 — Validación de la solución_ 
 
 |**Indicador**|**Meta**|**Resultado**|
 |---|---|---|
-|Reglas inválidas rechazadas|30 / 30|[ ]|
-|Reglas válidas aceptadas|30 / 30|[ ]|
-|Coincidencia de decisiones T-SQL vs. Python (10 000<br>transacciones)|100 %|[ ]|
-|Reglas defectuosas que llegan a ejecución: línea base (SQL<br>escrito a mano) vs. CENTINELA|Reducción a 0|[ ] → [ ]|
-|Puerta de calidad SonarQube|Aprobada|[ ]|
+|Reglas inválidas rechazadas|30 / 30|30 / 30|
+|Reglas válidas aceptadas|30 / 30|30 / 30|
+|Coincidencia de decisiones T-SQL vs. Python (10 000<br>transacciones)|100 %|100 %|
+|Reglas defectuosas que llegan a ejecución: línea base (SQL<br>escrito a mano) vs. CENTINELA|Reducción a 0|8 → 0|
+|Puerta de calidad SonarQube|Aprobada|Aprobada (cobertura de 93 %)|
 
 
 
-Interpretación: El compilador rechazó <mark>[X]</mark> de las 30 reglas inválidas. En la línea base, las mismas reglas escritas directamente en T-SQL produjeron <mark>[X]</mark> fallas o decisiones incorrectas en ejecución, frente a 0 con CENTINELA. 
+Interpretación: El compilador rechazó 30 de las 30 reglas inválidas. En la línea base, las mismas reglas escritas directamente en T-SQL produjeron 28 fallas o decisiones incorrectas (20 al desplegar la vista, 4 al consultarla y 4 con decisiones erróneas; solo 8 llegaron a ejecutarse), frente a 0 con CENTINELA. 
 
 55 
 
@@ -1334,15 +1332,15 @@ Interpretación: El compilador rechazó <mark>[X]</mark> de las 30 reglas invál
 
 ### **Conclusiones** 
 
-Se concluyó que el modelamiento formal del vocabulario transaccional mediante alfabeto, expresiones regulares, AFND y AFD permitió reconocer <mark>[el 100 %]</mark> de las 24 categorías léxicas del DSL, con lo que se cumplió el primer objetivo específico. 
+Se concluyó que el modelamiento formal del vocabulario transaccional mediante alfabeto, expresiones regulares, AFND y AFD permitió reconocer el 100 % de las 24 categorías léxicas del DSL, con lo que se cumplió el primer objetivo específico. 
 
-La gramática libre de contexto, formalizada como G = (V, T, P, S) y estratificada por niveles de precedencia, resultó no ambigua —ANTLR no reportó conflictos— y derivó [el <mark>100 %]</mark> de las reglas válidas del corpus, lo que dio cumplimiento al segundo objetivo. 
+La gramática libre de contexto, formalizada como G = (V, T, P, S) y estratificada por niveles de precedencia, resultó no ambigua —ANTLR no reportó conflictos— y derivó el 100 % de las reglas válidas del corpus, lo que dio cumplimiento al segundo objetivo. 
 
-La automatización con ANTLR 4 generó el lexer y el parser directamente desde la especificación formal, con un tiempo de análisis de <mark>[X] ms</mark> por regla en el percentil 95, inferior al umbral de 10 ms del tercer objetivo. 
+La automatización con ANTLR 4 generó el lexer y el parser directamente desde la especificación formal, con un tiempo de análisis de 1,04 ms por regla en el percentil 95, inferior al umbral de 10 ms del tercer objetivo. 
 
-El analizador semántico, apoyado en la tabla de símbolos y en atributos sintetizados y heredados, detectó <mark>[el 100 %]</mark> de los errores semánticos del corpus sin falsos positivos, en cumplimiento del cuarto objetivo. 
+El analizador semántico, apoyado en la tabla de símbolos y en atributos sintetizados y heredados, detectó el 100 % de los errores semánticos del corpus sin falsos positivos, en cumplimiento del cuarto objetivo. 
 
-Las pruebas automatizadas con Postman, pytest, Selenium y SonarQube evidenciaron que el compilador rechazó <mark>[el 100 %]</mark> de las reglas inválidas y que sus traducciones a T-SQL y Python produjeron decisiones equivalentes; en consecuencia, se alcanzó el objetivo general al reducir de <mark>[X]</mark> a 0 las reglas defectuosas que llegaban a la ejecución. 
+Las pruebas automatizadas con Postman, pytest, Selenium y SonarQube evidenciaron que el compilador rechazó el 100 % de las reglas inválidas y que sus traducciones a T-SQL y Python produjeron decisiones equivalentes; en consecuencia, se alcanzó el objetivo general al reducir de 8 a 0 las reglas defectuosas que llegaban a la ejecución. 
 
 ### **Recomendaciones** 
 

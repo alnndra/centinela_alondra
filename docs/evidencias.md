@@ -32,8 +32,8 @@ Con `--sin-sqlserver` se omiten la equivalencia T-SQL y la línea base.
 | OE2 | Reglas válidas derivadas sin error | 100 % | 30/30 | `oe2.validas_derivadas_sin_error` | `tests/unit/test_parser.py` |
 | OE2 | Conflictos o avisos de ANTLR (`-Werror`) | 0 | 0 | `oe2.antlr.conflictos_o_avisos` | `scripts/generar_parser.ps1` |
 | OE2 | Errores sintácticos detectados con su código | 100 % | 10/10 | `oe2.errores_sin_detectados` | corpus `invalidas/sintacticas` |
-| OE3 | Análisis léxico + sintáctico, p95 | < 10 ms | 1,19 ms (p50 0,62) | `oe3.lexico_sintactico_ms` | `tests/perf/test_rendimiento.py` |
-| OE3 | Compilación completa, p95 (RNF1) | ≤ 10 ms | 1,78 ms (p50 0,97) | `oe3.compilacion_ms` | `tests/perf/test_rendimiento.py` |
+| OE3 | Análisis léxico + sintáctico, p95 | < 10 ms | 1,04 ms (p50 0,61) | `oe3.lexico_sintactico_ms` | `tests/perf/test_rendimiento.py` |
+| OE3 | Compilación completa, p95 (RNF1) | ≤ 10 ms | 1,55 ms (p50 0,94) | `oe3.compilacion_ms` | `tests/perf/test_rendimiento.py` |
 | OE3 | Parser versionado idéntico al generado desde `.g4` (RNF3) | 100 % | 3/3 archivos | `oe3.codigo_generado_desde_g4` | `scripts/generar_parser.ps1` |
 | OE4 | Errores semánticos detectados con su código | 100 % | 10/10 | `oe4.errores_sem_detectados` | `tests/unit/test_semantic.py` |
 | OE4 | Falsos positivos en las reglas válidas | 0 | 0 | `oe4.falsos_positivos_en_validas` | `tests/unit/test_corpus.py` |
@@ -81,7 +81,7 @@ S07 además devuelve una acción que no existe (`ALERTAR`).
 | Vitest (web) | `cd web; npm run test:cobertura` | todas en verde |
 | Newman: API | tarea *Postman: correr colección* | 30 solicitudes / 77 aserciones → `reports/newman_api.html` |
 | Newman: corpus | tarea *Postman: correr colección* | 60 iteraciones / 180 aserciones → `reports/newman_corpus.html` |
-| Selenium (API y web levantadas) | `.\.venv\Scripts\python.exe -m pytest -m e2e tests/e2e --junitxml=reports/e2e.xml` | 9/9 |
+| Selenium (API y web levantadas) | `.\.venv\Scripts\python.exe -m pytest -m e2e tests/e2e --junitxml=reports/e2e.xml` | 10/10 |
 | SonarQube | `docker compose --profile calidad up -d sonarqube`, luego `python scripts/calidad.py` | Quality Gate OK → `reports/sonar.json` |
 | Capas | `.\.venv\Scripts\lint-imports.exe` | 2 contratos respetados |
 
