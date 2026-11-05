@@ -45,6 +45,6 @@ Claude Code marca cada paso al terminarlo: `[x]`, fecha y una línea de resumen.
 
 ## Fase 6 — Cierre
 - [x] Paso 27 — Documentación y versión v1.0.0 — 2026-10-30: README final (arquitectura, funciones, puesta en marcha, pruebas, resultados), docs/evidencias.md (comando y campo de metricas.json por indicador, línea base, checklist del TF), comando `centinela migrar` para crear la base y aplicar migraciones; tag v1.0.0
-- [ ] Paso 28 — Capturas de pantalla ⏸ — 2026-10-31: datos preparados (referencia = compilación 174, 5 reglas activas, simulación de 10 000 tx, reports/reporte_referencia.pdf); capturas pospuestas por el usuario
+- [ ] Paso 28 — Capturas de pantalla ⏸ — 2026-10-31: datos preparados (referencia = compilación 174, 5 reglas activas, simulación de 10 000 tx, reports/reporte_referencia.pdf); capturas pospuestas por el usuario; CAP-18 (Quality Gate de SonarQube) pendiente: el análisis dio OK (reports/sonar.json, 5-nov) pero falta recuperar el acceso a la interfaz de Sonar
 - [x] Paso 29 — Entrega al documento del TF — 2026-10-31: mensaje de entrega mostrado; falta adjuntar las capturas del paso 28
 - [x] Extra — Despliegue en Vercel — 2026-10-31: docs/DESPLIEGUE.md (front en Vercel, API aparte: túnel, contenedor con SQLite o SQL Server); la imagen de la API migra al arrancar y usa `$PORT`; CORS por regex (`API_CORS_ORIGIN_REGEX`); ensayo con front estático + API en otro origen + SQLite vacía: E2E 10/10; imagen Docker construida y probada. Falta publicar en Vercel y en un proveedor de la API (requiere cuentas)
