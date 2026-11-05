@@ -117,3 +117,12 @@ Si la pantalla carga pero las acciones fallan, casi siempre es una de estas:
 - `VITE_API_URL` mal escrita o sin `/api/v1` (hay que volver a desplegar el front);
 - API en `http://` desde una página `https://`;
 - el dominio de Vercel no está en `API_CORS_ORIGINS` ni coincide con `API_CORS_ORIGIN_REGEX`.
+
+## 6. Despliegue realizado
+
+- Front (Vercel, Root Directory `web`): https://centinela-dsl-antifraude.vercel.app
+- API (Render, Docker, SQLite): https://centinela-dsl-antifraude.onrender.com/api/v1
+- Las **10 pruebas E2E de Selenium pasaron** contra estas dos direcciones
+  (`CENTINELA_WEB_URL` y `CENTINELA_API_URL`).
+- El plan gratuito de Render duerme la API tras 15 minutos sin uso (el primer acceso tarda cerca de
+  un minuto) y la base SQLite se pierde si recrea el contenedor.
