@@ -130,7 +130,75 @@ El detalle de cada métrica y el comando que la reproduce están en
 
 ## Capturas
 
-Se agregan en el paso 28 (`docs/capturas/`).
+**CAP-01 · Compilar la regla de referencia (A: caso, B: resultado, C: proceso interno)**
+
+![Compilar la regla de referencia (A: caso, B: resultado, C: proceso interno)](docs/capturas/CAP-01_compilar_regla_referencia.png)
+
+**CAP-02 · Resultado en T-SQL**
+
+![Resultado en T-SQL](docs/capturas/CAP-02_resultado_tsql.png)
+
+**CAP-03 · Resultado en Python**
+
+![Resultado en Python](docs/capturas/CAP-03_resultado_python_json.png)
+
+**CAP-04 · Regla armada solo con el constructor visual**
+
+![Regla armada solo con el constructor visual](docs/capturas/CAP-04_constructor_visual.png)
+
+**CAP-05 · Fase léxica: tabla de tokens**
+
+![Fase léxica: tabla de tokens](docs/capturas/CAP-05_lexico_tokens.png)
+
+**CAP-06 · Fase léxica: AFND/AFD y tabla δ**
+
+![Fase léxica: AFND/AFD y tabla δ](docs/capturas/CAP-06_lexico_afnd_afd.png)
+
+**CAP-07 · Fase sintáctica: gramática G = (V, T, P, S) y derivación**
+
+![Fase sintáctica: gramática G = (V, T, P, S) y derivación](docs/capturas/CAP-07_sintactico_gramatica_derivacion.png)
+
+**CAP-08 · Fase sintáctica: árbol sintáctico**
+
+![Fase sintáctica: árbol sintáctico](docs/capturas/CAP-08_sintactico_arbol.png)
+
+**CAP-09 · Fase semántica: árbol y tabla de símbolos**
+
+![Fase semántica: árbol y tabla de símbolos](docs/capturas/CAP-09_semantico_arbol_tabla_simbolos.png)
+
+**CAP-10 · Error semántico SEM002 marcado en el editor**
+
+![Error semántico SEM002 marcado en el editor](docs/capturas/CAP-10_error_semantico.png)
+
+**CAP-11 · Lista de reglas con sus estados**
+
+![Lista de reglas con sus estados](docs/capturas/CAP-11_reglas_crud.png)
+
+**CAP-12 · Simulación de 10 000 transacciones**
+
+![Simulación de 10 000 transacciones](docs/capturas/CAP-12_simulacion.png)
+
+**CAP-13 · Dashboard con indicadores y gráficos**
+
+![Dashboard con indicadores y gráficos](docs/capturas/CAP-13_dashboard.png)
+
+**CAP-14 · Primera página del reporte PDF**
+
+![Primera página del reporte PDF](docs/capturas/CAP-14_reporte_pdf.png)
+
+**CAP-15 · Pruebas unitarias e integración con cobertura (pytest)**
+
+![Pruebas unitarias e integración con cobertura (pytest)](docs/capturas/CAP-15_pytest_cobertura.png)
+
+**CAP-16 · Pruebas de la API con Newman**
+
+![Pruebas de la API con Newman](docs/capturas/CAP-16_newman_postman.png)
+
+**CAP-17 · Pruebas de extremo a extremo con Selenium**
+
+![Pruebas de extremo a extremo con Selenium](docs/capturas/CAP-17_selenium_e2e.png)
+
+_Falta CAP-18 (Quality Gate de SonarQube); su resultado está en `reports/sonar.json`._
 
 ## Documentación
 

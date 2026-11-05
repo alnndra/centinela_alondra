@@ -127,4 +127,4 @@ S07 además devuelve una acción que no existe (`ALERTAR`).
 - [x] Repositorio con README, código, gramática, corpus, pruebas y métricas.
 - [x] `reports/metricas.json`, reportes de Newman y Selenium y `reports/sonar.json` (se regeneran con
   los comandos de arriba; `reports/` no se versiona).
-- [ ] Capturas CAP-01 a CAP-18 en `docs/capturas/` (paso 28).
+- [ ] Capturas en `docs/capturas/`: CAP-01 a CAP-17 listas; falta CAP-18 (Quality Gate de SonarQube).
