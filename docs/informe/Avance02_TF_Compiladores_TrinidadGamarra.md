@@ -1139,7 +1139,59 @@ La API REST (FastAPI, prefijo /api/v1) expone el compilador a la interfaz y a la
 
 #### **_Evidencias de ejecución_** 
 
-<mark>[Insertar aquí las capturas de pantalla de: (1) la vista Caso con la regla de referencia; (2) la vista Resultado con la traducción T-SQL; (3) las pestañas del proceso interno; (4) una regla con error semántico y su mensaje; (5) el reporte PDF generado; y (6) el dashboard después de la simulación.]</mark> 
+Las figuras 20 a 36 reúnen las evidencias de ejecución de CENTINELA: la compilación de la regla de referencia y sus traducciones, el proceso interno de cada fase, un error semántico con su mensaje, la gestión de reglas, la simulación, el dashboard, el reporte PDF y las pruebas automatizadas.
+
+![Figura 20](../capturas/CAP-01_compilar_regla_referencia.png)
+*Figura 20. Vista Compilar regla con la regla de referencia: A) Caso, B) Resultado y C) Proceso interno.*
+
+![Figura 21](../capturas/CAP-02_resultado_tsql.png)
+*Figura 21. Resultado de la compilación: traducción a T-SQL (vista v_decision_antifraude).*
+
+![Figura 22](../capturas/CAP-03_resultado_python_json.png)
+*Figura 22. Resultado de la compilación: traducción a Python.*
+
+![Figura 23](../capturas/CAP-04_constructor_visual.png)
+*Figura 23. Regla armada solo con los botones del constructor visual, sin escribir código.*
+
+![Figura 24](../capturas/CAP-05_lexico_tokens.png)
+*Figura 24. Proceso interno, fase léxica: tabla de tokens de la regla de referencia.*
+
+![Figura 25](../capturas/CAP-06_lexico_afnd_afd.png)
+*Figura 25. Proceso interno, fase léxica: AFND, AFD y tabla de transiciones δ de un token.*
+
+![Figura 26](../capturas/CAP-07_sintactico_gramatica_derivacion.png)
+*Figura 26. Proceso interno, fase sintáctica: gramática G = (V, T, P, S) y derivación más a la izquierda.*
+
+![Figura 27](../capturas/CAP-08_sintactico_arbol.png)
+*Figura 27. Proceso interno, fase sintáctica: árbol sintáctico.*
+
+![Figura 28](../capturas/CAP-09_semantico_arbol_tabla_simbolos.png)
+*Figura 28. Proceso interno, fase semántica: árbol con atributos y tabla de símbolos.*
+
+![Figura 29](../capturas/CAP-10_error_semantico.png)
+*Figura 29. Regla con error semántico: el diagnóstico SEM002 se marca en el editor y se explica en lenguaje de negocio.*
+
+![Figura 30](../capturas/CAP-11_reglas_crud.png)
+*Figura 30. Lista de reglas con su estado (alta, consulta, activación y baja).*
+
+![Figura 31](../capturas/CAP-12_simulacion.png)
+*Figura 31. Resultado de la simulación de 10 000 transacciones con las reglas activas.*
+
+![Figura 32](../capturas/CAP-13_dashboard.png)
+*Figura 32. Dashboard con los indicadores y gráficos de la última simulación.*
+
+![Figura 33](../capturas/CAP-14_reporte_pdf.png)
+*Figura 33. Primera página del reporte PDF generado para una compilación.*
+
+![Figura 34](../capturas/CAP-15_pytest_cobertura.png)
+*Figura 34. Ejecución de las pruebas unitarias y de integración con pytest y su cobertura.*
+
+![Figura 35](../capturas/CAP-16_newman_postman.png)
+*Figura 35. Reporte de Newman: pruebas de la API REST en verde.*
+
+![Figura 36](../capturas/CAP-17_selenium_e2e.png)
+*Figura 36. Pruebas de extremo a extremo con Selenium: 10 aprobadas.*
+ 
 
 ### **4. Pruebas** 
 
