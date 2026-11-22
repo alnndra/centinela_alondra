@@ -2,6 +2,30 @@
 
 Claude Code marca cada paso al terminarlo: `[x]`, fecha y una línea de resumen.
 
+## ▶ Estado actual y próximo paso (leer primero)
+
+_Actualizado: 2026-11-22. Al cerrar cada tarea, Claude Code actualiza esta sección._
+
+**Próximo trabajo: Fase 7 — Ajustes visuales del front** (ver el final de este archivo).
+**En espera:** el usuario enviará las recomendaciones visuales. No empezar ni proponer
+cambios hasta que el usuario indique que se avanza.
+
+**Entorno**
+- Front público: https://centinela-dsl-antifraude.vercel.app (Vercel, Root Directory `web`).
+- API pública: https://centinela-dsl-antifraude.onrender.com/api/v1 (Render, Docker, SQLite).
+  Si Render recrea el contenedor, la demo se recarga sola al arrancar (`centinela sembrar`).
+- Local: SQL Server en Docker, API en el puerto 8000 y web en el 5173. Se levantan a mano y,
+  si no se piden, no están arriba. Guía y comprobaciones en `docs/DESPLIEGUE.md`.
+- Git: el push requiere un token con permiso de escritura (nunca en el chat ni en el repo).
+
+**Pendientes del TF (no bloquean lo visual)**
+- CAP-18: captura del Quality Gate de SonarQube (análisis OK; falta recuperar el acceso a su pantalla).
+- Encuesta de comprensibilidad: el `[X] sobre 5` del informe sigue resaltado.
+- Informe Word: actualizar el índice (clic derecho → Actualizar campo). Si el front cambia
+  mucho, hay que volver a tomar las capturas CAP-01 a CAP-14 y reemplazarlas en el informe y el README.
+- Opcional: etiqueta `v1.0.1` con capturas y despliegue.
+- Parte C del entorno de demo: monitor externo (UptimeRobot) a `/api/v1/salud` cada 5 minutos.
+
 ## Fase 1 — Base
 - [x] Paso 01 — Verificar entorno — 2026-10-29: Python 3.12.10, Java 20, Node 24, Docker 29.8, Git 2.42, Graphviz 16.1, gh 2.103, ODBC 18 ✔
 - [x] Paso 02 — Git y repositorio ⏸ — 2026-10-29: repo privado https://github.com/straytg/centinela-dsl-antifraude, rama main publicada
@@ -49,3 +73,12 @@ Claude Code marca cada paso al terminarlo: `[x]`, fecha y una línea de resumen.
 - [x] Paso 29 — Entrega al documento del TF — 2026-10-31: mensaje de entrega mostrado; falta adjuntar las capturas del paso 28
 - [x] Extra — Despliegue en Vercel — 2026-10-31: docs/DESPLIEGUE.md (front en Vercel, API aparte: túnel, contenedor con SQLite o SQL Server); la imagen de la API migra al arrancar y usa `$PORT`; CORS por regex (`API_CORS_ORIGIN_REGEX`); ensayo con front estático + API en otro origen + SQLite vacía: E2E 10/10; imagen Docker construida y probada. Falta publicar en Vercel y en un proveedor de la API (requiere cuentas)
 - [x] Extra — Datos de demostración automáticos — 2026-11-22: `centinela sembrar` (reglas de demo + simulación si la base está vacía) en el arranque del contenedor; 622 pruebas; validado con la imagen y una base vacía
+
+## Fase 7 — Ajustes visuales del front (EN ESPERA)
+Sin empezar. El usuario aportará las recomendaciones; cada cambio se anotará aquí como paso.
+Reglas de esta fase:
+- Seguir `docs/DISENO_UI.md` y no tocar la lógica ni los nombres de la API.
+- Cada paso: pruebas de Vitest y Selenium (10/10) en verde, commit `paso NN: ...`, push y esta bitácora.
+- Al terminar, repetir las capturas afectadas (README e informe) y revisar `docs/evidencias.md`.
+- [ ] Paso 30 — (por definir con las recomendaciones del usuario)
+

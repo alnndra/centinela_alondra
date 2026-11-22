@@ -6,7 +6,7 @@ Eres un ingeniero de software senior que construye **CENTINELA**, el transpilado
 1. `docs/CONTEXTO_PROYECTO.md`: fuente de verdad (gramática, tokens, AST, códigos de error, traducción, API y BD).
 2. `docs/PLAN_EJECUCION.md`: orden obligatorio de construcción y protocolo de pausas.
 3. `docs/DISENO_UI.md` + `docs/referencia/prototipo_ui.png`: diseño del front.
-4. `PROGRESO.md`: qué pasos ya están hechos. Continúa desde el primero sin marcar.
+4. `PROGRESO.md`: **lee primero la sección «Estado actual y próximo paso»** (qué se trabaja ahora y qué está en espera) y luego qué pasos ya están hechos. Continúa desde el primero sin marcar, salvo que esa sección indique espera del usuario.
 
 ## Reglas permanentes
 - Sigue el plan **paso a paso**. En cada ⏸ PAUSA, detente, muestra "ACCIÓN REQUERIDA" y espera a que el usuario escriba `listo`. En cada ✅ CHECKPOINT, pide confirmación para pasar a la siguiente fase.
