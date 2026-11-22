@@ -18,6 +18,7 @@ from centinela.infrastructure.db.session import (
     crear_motor,
     fabrica_sesiones,
 )
+from centinela.pipeline.servicios.demo import REGLAS_DEMO, sembrar_demo
 from centinela.pipeline.servicios.estadistica import percentil
 from centinela.pipeline.servicios.metricas import ServicioMetricas
 from centinela.pipeline.servicios.puertos import EstadoRegla
@@ -308,3 +309,29 @@ def test_las_advertencias_no_cuentan_como_errores(
 )  # fmt: skip
 def test_percentil(valores: list[float], p: float, esperado: float) -> None:
     assert percentil(valores, p) == pytest.approx(esperado)
+
+
+# ---------------------------------------------------------------- demostración
+def test_sembrar_carga_las_reglas_de_demo_y_simula(
+    reglas: ServicioReglas, uow: UnidadDeTrabajoSql
+) -> None:
+    resumen = sembrar_demo(reglas, ServicioSimulacion(uow, reglas), n_transacciones=500)
+    assert resumen is not None
+    assert (resumen.reglas_activas, resumen.n_transacciones) == (len(REGLAS_DEMO), 500)
+    assert {r.estado for r in reglas.listar()} == {EstadoRegla.ACTIVA}
+    assert {r.nombre for r in reglas.listar()} == {nombre for nombre, _ in REGLAS_DEMO}
+
+
+def test_sembrar_dos_veces_no_duplica(reglas: ServicioReglas, uow: UnidadDeTrabajoSql) -> None:
+    simulacion = ServicioSimulacion(uow, reglas)
+    assert sembrar_demo(reglas, simulacion, n_transacciones=100) is not None
+    assert sembrar_demo(reglas, simulacion, n_transacciones=100) is None
+    assert len(reglas.listar()) == len(REGLAS_DEMO)
+
+
+def test_sembrar_no_toca_una_base_con_datos(
+    reglas: ServicioReglas, uow: UnidadDeTrabajoSql
+) -> None:
+    reglas.crear("Propia", "SI MONTO_TX > 1 ENTONCES BLOQUEAR")
+    assert sembrar_demo(reglas, ServicioSimulacion(uow, reglas), n_transacciones=100) is None
+    assert [r.nombre for r in reglas.listar()] == ["Propia"]

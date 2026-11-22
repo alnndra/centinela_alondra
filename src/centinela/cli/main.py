@@ -3,6 +3,7 @@
   centinela compilar <archivo.cnl> [--objetivo sql|python|json] [--tokens] [--json]
   centinela automata <id> [--simular CADENA]
   centinela migrar
+  centinela sembrar
 
 Códigos de salida: 0 correcto · 1 la regla tiene errores / la cadena se rechaza · 2 uso inválido.
 """
@@ -21,7 +22,13 @@ from centinela.config import obtener_configuracion
 from centinela.domain.automata import AUTOMATAS, obtener
 from centinela.infrastructure.composicion import crear_compilador
 from centinela.infrastructure.db.migraciones import aplicar_migraciones
+from centinela.infrastructure.db.repositories import UnidadDeTrabajoSql
+from centinela.infrastructure.db.session import crear_motor, fabrica_sesiones
 from centinela.pipeline.serializacion import a_dict
+from centinela.pipeline.servicios.demo import sembrar_demo
+from centinela.pipeline.servicios.reglas import ServicioReglas
+from centinela.pipeline.servicios.simulacion import ServicioSimulacion
+from centinela.semantic.symbol_table import TablaSimbolos
 
 app = typer.Typer(
     help="CENTINELA: compilador de reglas antifraude (DSL .cnl → T-SQL, Python y JSON).",
@@ -115,6 +122,23 @@ def migrar() -> None:
     """Crea la base si falta y aplica las migraciones (tablas, esquema dsl y catálogo de campos)."""
     aplicar_migraciones(obtener_configuracion().url_bd)
     typer.echo("La base de datos está al día.")
+
+
+@app.command()
+def sembrar() -> None:
+    """Carga las reglas de demostración y una simulación si la base está vacía."""
+    motor = crear_motor(obtener_configuracion().url_bd)
+    with fabrica_sesiones(motor)() as sesion:
+        uow = UnidadDeTrabajoSql(sesion)
+        reglas = ServicioReglas(uow, crear_compilador(TablaSimbolos(uow.catalogo.campos())))
+        resumen = sembrar_demo(reglas, ServicioSimulacion(uow, reglas))
+    if resumen is None:
+        typer.echo("La base ya tiene datos: no se cargó la demostración.")
+    else:
+        typer.echo(
+            f"Demostración cargada: {resumen.reglas_activas} reglas activas y "
+            f"{resumen.n_transacciones} transacciones simuladas."
+        )
 
 
 if __name__ == "__main__":

@@ -195,3 +195,21 @@ def test_migrar_crea_las_tablas(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
         obtener_configuracion.cache_clear()
     assert (r.exit_code, r.stdout.strip()) == (0, "La base de datos está al día.")
     assert "campo_catalogo" in inspect(create_engine(url)).get_table_names()
+
+
+def test_sembrar_carga_la_demo_una_sola_vez(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from centinela.config import obtener_configuracion
+
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{(tmp_path / 'centinela.db').as_posix()}")
+    obtener_configuracion.cache_clear()
+    try:
+        assert runner.invoke(app, ["migrar"]).exit_code == 0
+        primera = runner.invoke(app, ["sembrar"])
+        segunda = runner.invoke(app, ["sembrar"])
+    finally:
+        obtener_configuracion.cache_clear()
+    assert primera.exit_code == 0
+    assert "5 reglas activas y 10000 transacciones simuladas" in primera.stdout
+    assert (segunda.exit_code, "ya tiene datos" in segunda.stdout) == (0, True)

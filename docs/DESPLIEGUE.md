@@ -126,3 +126,23 @@ Si la pantalla carga pero las acciones fallan, casi siempre es una de estas:
   (`CENTINELA_WEB_URL` y `CENTINELA_API_URL`).
 - El plan gratuito de Render duerme la API tras 15 minutos sin uso (el primer acceso tarda cerca de
   un minuto) y la base SQLite se pierde si recrea el contenedor.
+
+## 7. Que el entorno se mantenga listo (demo)
+
+El plan gratuito de Render tiene dos limitaciones: duerme la API tras 15 minutos sin uso y recrea
+el contenedor de vez en cuando (con SQLite, la base se pierde). Se cubren así:
+
+**Datos de demostración automáticos.** Al arrancar, el contenedor ejecuta `centinela sembrar`
+después de `centinela migrar`. Si la base no tiene reglas ni compilaciones, carga las 5 reglas de
+`pipeline/servicios/demo.py`, las activa y simula 10 000 transacciones (semilla 42: 624 bloqueadas,
+3 753 a revisión, 5 623 permitidas). Si ya hay datos, no hace nada, así que no duplica ni pisa lo
+que se haya creado. Lo que alguien cree a mano sigue perdiéndose si Render recrea el contenedor.
+Para desactivarlo, cambia el `CMD` del `Dockerfile`.
+
+```powershell
+.\.venv\Scripts\centinela.exe sembrar      # a mano, en cualquier entorno
+```
+
+**Que la API no se duerma.** Crea un monitor gratuito (por ejemplo, UptimeRobot) de tipo HTTP(s)
+con la dirección `https://<tu-api>.onrender.com/api/v1/salud` y un intervalo de 5 minutos.
+

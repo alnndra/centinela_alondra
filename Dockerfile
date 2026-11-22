@@ -19,6 +19,7 @@ COPY src ./src
 RUN pip install --no-cache-dir .
 
 EXPOSE 8000
-# Crea la base y aplica las migraciones al arrancar (idempotente). Las plataformas en la nube
-# definen PORT; en local se usa 8000.
-CMD ["sh", "-c", "centinela migrar && exec uvicorn centinela.api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# Al arrancar: crea la base y aplica las migraciones (idempotente) y, si está vacía, carga las
+# reglas de demostración (un fallo al sembrar no impide levantar la API). Las plataformas en la
+# nube definen PORT; en local se usa 8000.
+CMD ["sh", "-c", "centinela migrar && { centinela sembrar || true; } && exec uvicorn centinela.api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
