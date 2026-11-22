@@ -4,10 +4,10 @@ Claude Code marca cada paso al terminarlo: `[x]`, fecha y una línea de resumen.
 
 ## ▶ Estado actual y próximo paso (leer primero)
 
-_Actualizado: 2026-11-22 (paso 30). Al cerrar cada tarea, Claude Code actualiza esta sección._
+_Actualizado: 2026-11-22 (paso 31). Al cerrar cada tarea, Claude Code actualiza esta sección._
 
-**Próximo trabajo: Fase 7 — Ajustes visuales del front.** El paso 30 (rediseño visual y acceso de
-demostración) está hecho y verificado; falta repetir las capturas (README e informe) y revisarlas con el usuario.
+**Próximo trabajo: Fase 7 — Ajustes visuales del front.** Los pasos 30 (rediseño visual y acceso de
+demostración) y 31 (capturas CAP-01 a CAP-14 en el README) están hechos; falta reemplazar las figuras en el informe Word.
 
 **Entorno**
 - Front público: https://centinela-dsl-antifraude.vercel.app (Vercel, Root Directory `web`).
@@ -79,4 +79,5 @@ Reglas de esta fase:
 - Cada paso: pruebas de Vitest y Selenium (10/10) en verde, commit `paso NN: ...`, push y esta bitácora.
 - Al terminar, repetir las capturas afectadas (README e informe) y revisar `docs/evidencias.md`.
 - [x] Paso 30 — Rediseño visual y acceso de demostración — 2026-11-22: solo `web/` (más el `conftest.py` de Selenium). Fuente de display Space Grotesk; gradient mesh de fondo; glassmorphism en tarjetas, KPI, stepper, popovers y sidebar (tablas, editor y código quedan sólidos); blueprint en Proceso interno y visor de diagramas; liquid morph en el indicador de la sidebar y en la fase en curso; pantalla de acceso con partículas, ASCII art, kinetic type e ilustración isométrica; EmptyState isométrico; `prefers-reduced-motion` respetado. Login de un solo usuario (solo visual, `sessionStorage`; no protege la API) con cierre de sesión. Vitest 75/75, ESLint y `tsc` limpios, build OK, Selenium 10/10 (el `conftest.py` deja la sesión iniciada). Sin cambios en API, back ni lógica del front.
-- [ ] Capturas CAP-01 a CAP-14: repetirlas con el nuevo diseño y reemplazarlas en el README y el informe.
+- [x] Paso 31 — Capturas CAP-01 a CAP-14 con el nuevo diseño — 2026-11-22: tomadas con Selenium a 1920 px (mismos nombres y tamaños que las anteriores; API en SQLite con la demo sembrada) y reemplazadas en `docs/capturas/`, por lo que el README ya las muestra.
+- [ ] Informe Word (`Avance02_TF_Compiladores_TrinidadGamarra.docx`): reemplazar las figuras 20 a 33 por las nuevas capturas (pendiente de confirmación del usuario; el archivo puede estar abierto o con cambios propios). CAP-15 a CAP-17 no cambian.
