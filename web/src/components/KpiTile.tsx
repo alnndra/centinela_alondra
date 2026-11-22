@@ -32,15 +32,17 @@ export function KpiTile({
   className,
 }: KpiTileProps) {
   return (
-    <div
-      className={cn("min-w-0 rounded-[10px] border border-line bg-card px-3 py-2", className)}
-      data-testid={testId}
-    >
+    <div className={cn("vidrio min-w-0 rounded-[10px] px-3 py-2", className)} data-testid={testId}>
       <p className="truncate text-[11px] text-muted">{etiqueta}</p>
       {cargando ? (
         <Skeleton className="mt-1 h-7 w-16" />
       ) : (
-        <p className={cn("mt-0.5 truncate text-kpi font-bold tabular-nums", TONOS[tono])}>
+        <p
+          className={cn(
+            "mt-0.5 truncate font-display text-kpi font-bold tabular-nums",
+            TONOS[tono],
+          )}
+        >
           {valor}
         </p>
       )}

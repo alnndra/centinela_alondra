@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Providers } from "@/app/providers";
 import { rutas } from "@/app/router";
+import { useSesion } from "@/app/sesion";
 import { useTema } from "@/app/tema";
 import { DiagramViewer } from "@/components/DiagramViewer";
 import { TablaSimbolos } from "@/components/TablaSimbolos";
@@ -84,6 +85,7 @@ describe("TablaSimbolos", () => {
 
 describe("router y providers", () => {
   it("una ruta inexistente muestra 'Página no encontrada' dentro del shell", async () => {
+    useSesion.setState({ usuario: "hectorOding" });
     const router = createMemoryRouter(rutas, { initialEntries: ["/no-existe"] });
     render(
       <Providers>

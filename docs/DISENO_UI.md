@@ -158,3 +158,14 @@ web/src/
 - [ ] Modo oscuro sin problemas de contraste.
 - [ ] A 1280 px, 1024 px y 768 px no hay scroll horizontal ni cortes.
 - [ ] Lighthouse Accesibilidad ≥ 90.
+
+## 11. Ajustes visuales de la Fase 7
+
+Capa visual sobre los tokens de la sección 3 (no cambia la paleta ni los componentes de la sección 5):
+
+- **Tipografía:** Space Grotesk (500/700) para el logo, títulos de página, de tarjeta y cifras de KPI; Inter y JetBrains Mono siguen para el cuerpo y el código.
+- **Gradient mesh:** tres manchas difusas fijas detrás de la app (`--malla-a/b/c`, con variante oscura).
+- **Glassmorphism:** clase `.vidrio` en tarjetas, KPI, stepper, popovers y sidebar. Las tablas, el editor y los bloques de código no la usan, para conservar el contraste AA.
+- **Blueprint:** clase `.plano` en Proceso interno y en el visor de diagramas.
+- **Liquid morph:** el indicador de la pantalla activa de la sidebar y la fase en curso del stepper.
+- **Acceso de demostración (`/login`):** un solo usuario, solo visual (`sessionStorage`; no protege la API). Incluye partículas, ASCII art, kinetic type y una ilustración isométrica de las cuatro fases. Todo respeta `prefers-reduced-motion`.

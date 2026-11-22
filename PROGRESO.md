@@ -4,11 +4,10 @@ Claude Code marca cada paso al terminarlo: `[x]`, fecha y una línea de resumen.
 
 ## ▶ Estado actual y próximo paso (leer primero)
 
-_Actualizado: 2026-11-22. Al cerrar cada tarea, Claude Code actualiza esta sección._
+_Actualizado: 2026-11-22 (paso 30). Al cerrar cada tarea, Claude Code actualiza esta sección._
 
-**Próximo trabajo: Fase 7 — Ajustes visuales del front** (ver el final de este archivo).
-**En espera:** el usuario enviará las recomendaciones visuales. No empezar ni proponer
-cambios hasta que el usuario indique que se avanza.
+**Próximo trabajo: Fase 7 — Ajustes visuales del front.** El paso 30 (rediseño visual y acceso de
+demostración) está hecho y verificado; falta repetir las capturas (README e informe) y revisarlas con el usuario.
 
 **Entorno**
 - Front público: https://centinela-dsl-antifraude.vercel.app (Vercel, Root Directory `web`).
@@ -74,11 +73,10 @@ cambios hasta que el usuario indique que se avanza.
 - [x] Extra — Despliegue en Vercel — 2026-10-31: docs/DESPLIEGUE.md (front en Vercel, API aparte: túnel, contenedor con SQLite o SQL Server); la imagen de la API migra al arrancar y usa `$PORT`; CORS por regex (`API_CORS_ORIGIN_REGEX`); ensayo con front estático + API en otro origen + SQLite vacía: E2E 10/10; imagen Docker construida y probada. Falta publicar en Vercel y en un proveedor de la API (requiere cuentas)
 - [x] Extra — Datos de demostración automáticos — 2026-11-22: `centinela sembrar` (reglas de demo + simulación si la base está vacía) en el arranque del contenedor; 622 pruebas; validado con la imagen y una base vacía
 
-## Fase 7 — Ajustes visuales del front (EN ESPERA)
-Sin empezar. El usuario aportará las recomendaciones; cada cambio se anotará aquí como paso.
+## Fase 7 — Ajustes visuales del front (EN CURSO)
 Reglas de esta fase:
 - Seguir `docs/DISENO_UI.md` y no tocar la lógica ni los nombres de la API.
 - Cada paso: pruebas de Vitest y Selenium (10/10) en verde, commit `paso NN: ...`, push y esta bitácora.
 - Al terminar, repetir las capturas afectadas (README e informe) y revisar `docs/evidencias.md`.
-- [ ] Paso 30 — (por definir con las recomendaciones del usuario)
-
+- [x] Paso 30 — Rediseño visual y acceso de demostración — 2026-11-22: solo `web/` (más el `conftest.py` de Selenium). Fuente de display Space Grotesk; gradient mesh de fondo; glassmorphism en tarjetas, KPI, stepper, popovers y sidebar (tablas, editor y código quedan sólidos); blueprint en Proceso interno y visor de diagramas; liquid morph en el indicador de la sidebar y en la fase en curso; pantalla de acceso con partículas, ASCII art, kinetic type e ilustración isométrica; EmptyState isométrico; `prefers-reduced-motion` respetado. Login de un solo usuario (solo visual, `sessionStorage`; no protege la API) con cierre de sesión. Vitest 75/75, ESLint y `tsc` limpios, build OK, Selenium 10/10 (el `conftest.py` deja la sesión iniciada). Sin cambios en API, back ni lógica del front.
+- [ ] Capturas CAP-01 a CAP-14: repetirlas con el nuevo diseño y reemplazarlas en el README y el informe.

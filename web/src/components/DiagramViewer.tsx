@@ -95,7 +95,7 @@ export function DiagramViewer({
     <div
       data-testid={testId}
       className={cn(
-        "relative overflow-hidden rounded-control border border-line bg-white",
+        "plano relative overflow-hidden rounded-control border border-line bg-white",
         className,
       )}
       style={{ height: alto }}

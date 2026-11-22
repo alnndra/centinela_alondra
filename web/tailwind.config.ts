@@ -50,6 +50,7 @@ export default {
       },
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
+        display: ["Space Grotesk", "Inter", "system-ui", "sans-serif"],
         mono: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
       fontSize: {
@@ -64,11 +65,32 @@ export default {
       borderRadius: { chip: "6px", control: "8px", card: "12px" },
       boxShadow: { flotante: "0 8px 24px rgba(16,24,40,.12)" },
       gap: { grid: "14px" },
+      animation: {
+        morph: "morph 7s ease-in-out infinite",
+        flotar: "flotar 5s ease-in-out infinite",
+        encender: "encender 0.7s ease-out both",
+        parpadeo: "parpadeo 1s steps(1) infinite",
+      },
       keyframes: {
         deslizar: {
           "0%": { transform: "translateX(-100%)" },
           "100%": { transform: "translateX(300%)" },
         },
+        // liquid morph: la gota cambia de forma sin cambiar de tamaño
+        morph: {
+          "0%, 100%": { borderRadius: "60% 40% 55% 45% / 55% 45% 60% 40%" },
+          "33%": { borderRadius: "40% 60% 45% 55% / 60% 40% 55% 45%" },
+          "66%": { borderRadius: "55% 45% 60% 40% / 40% 60% 45% 55%" },
+        },
+        flotar: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-6px)" },
+        },
+        encender: {
+          "0%": { opacity: "0" },
+          "100%": { opacity: "1" },
+        },
+        parpadeo: { "0%, 49%": { opacity: "1" }, "50%, 100%": { opacity: "0" } },
       },
     },
   },

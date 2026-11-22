@@ -227,7 +227,8 @@ export default function ProcesoPage() {
   const disponible = resultado !== null && id !== null && resultado.compilacion_id === id;
 
   return (
-    <>
+    // blueprint: la pantalla del compilador se ve como un plano técnico
+    <div className="plano -mx-4 -my-4.5 min-h-screen px-4 py-4.5 sm:-mx-5.5 sm:px-5.5">
       <PageHeader
         migas={["Compilador", "Proceso interno"]}
         titulo={id ? `Proceso interno · compilación ${id}` : "Proceso interno"}
@@ -292,6 +293,6 @@ export default function ProcesoPage() {
           </Tabs>
         </>
       )}
-    </>
+    </div>
   );
 }

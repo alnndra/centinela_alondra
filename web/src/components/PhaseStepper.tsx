@@ -37,10 +37,7 @@ export function PhaseStepper({ fases, totalMs, onFaseError, className }: PhaseSt
       aria-label="Fases del compilador"
       aria-live="polite"
       data-testid="stepper"
-      className={cn(
-        "flex flex-wrap items-center gap-2 rounded-card border border-line bg-card px-3 py-2.5",
-        className,
-      )}
+      className={cn("vidrio flex flex-wrap items-center gap-2 rounded-card px-3 py-2.5", className)}
     >
       <ol className="flex flex-wrap items-center gap-2">
         {fases.map((fase, i) => {
@@ -49,7 +46,9 @@ export function PhaseStepper({ fases, totalMs, onFaseError, className }: PhaseSt
             <>
               <span
                 className={cn(
-                  "grid size-[18px] shrink-0 place-items-center rounded-full",
+                  "grid size-[18px] shrink-0 place-items-center transition-colors duration-500",
+                  // la fase en curso es una gota que cambia de forma
+                  fase.estado === "en-curso" ? "animate-morph" : "rounded-full",
                   estilo.punto,
                 )}
               >
@@ -63,7 +62,7 @@ export function PhaseStepper({ fases, totalMs, onFaseError, className }: PhaseSt
             </>
           );
           const clase = cn(
-            "flex items-center gap-2 rounded-control px-2.5 py-1.5 text-meta font-semibold",
+            "flex items-center gap-2 rounded-control px-2.5 py-1.5 text-meta font-semibold transition-colors duration-500",
             estilo.caja,
           );
           return (

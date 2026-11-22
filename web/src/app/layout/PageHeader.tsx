@@ -25,7 +25,7 @@ export function PageHeader({ migas, titulo, acciones }: PageHeaderProps) {
             ))}
           </ol>
         </nav>
-        <h1 className="mt-0.5 text-titulo font-bold">{titulo}</h1>
+        <h1 className="mt-0.5 font-display text-titulo font-bold tracking-[.005em]">{titulo}</h1>
       </div>
       {acciones && <div className="flex flex-wrap items-center gap-2">{acciones}</div>}
     </header>

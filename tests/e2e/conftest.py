@@ -57,7 +57,11 @@ def navegador(descargas: Path) -> Iterator[WebDriver]:
             "sessionStorage.clear();"
             "localStorage.setItem('centinela-tema',"
             " JSON.stringify({state: {tema: 'claro'}, version: 0}));"
+            # el acceso de demostración (login) ya está superado
+            "sessionStorage.setItem('centinela-sesion',"
+            " JSON.stringify({state: {usuario: 'hectorOding'}, version: 0}));"
         )
+        driver.get(WEB + "/")  # recarga para que el front lea la sesión
         yield driver
     finally:
         driver.quit()

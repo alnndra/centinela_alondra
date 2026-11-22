@@ -9,7 +9,7 @@ export const Card = forwardRef<HTMLElement, HTMLAttributes<HTMLElement>>(functio
   return (
     <section
       ref={ref}
-      className={cn("overflow-hidden rounded-card border border-line bg-card", className)}
+      className={cn("vidrio overflow-hidden rounded-card", className)}
       {...props}
     />
   );
@@ -30,7 +30,7 @@ export function CardHeader({ title, meta, className, ...props }: CardHeaderProps
       )}
       {...props}
     >
-      <h3 className="text-[13.5px] font-semibold">{title}</h3>
+      <h3 className="font-display text-[14px] font-bold tracking-[.01em]">{title}</h3>
       {meta && <div className="flex items-center gap-2 text-[11px] text-muted">{meta}</div>}
     </div>
   );

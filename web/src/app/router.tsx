@@ -1,8 +1,11 @@
 import { lazy } from "react";
 import { createBrowserRouter, type RouteObject } from "react-router-dom";
 
+import LoginPage from "@/features/login/LoginPage";
+
 import { AppShell } from "./layout/AppShell";
 import { Cargando, NoEncontrada } from "./layout/Auxiliares";
+import { RequiereSesion } from "./layout/RequiereSesion";
 
 const CompilarPage = lazy(() => import("@/features/compilar/CompilarPage"));
 const DashboardPage = lazy(() => import("@/features/dashboard/DashboardPage"));
@@ -14,9 +17,14 @@ const LenguajePage = lazy(() => import("@/features/lenguaje/LenguajePage"));
 const ProcesoPage = lazy(() => import("@/features/proceso/ProcesoPage"));
 
 export const rutas: RouteObject[] = [
+  { path: "/login", element: <LoginPage /> },
   {
     path: "/",
-    element: <AppShell />,
+    element: (
+      <RequiereSesion>
+        <AppShell />
+      </RequiereSesion>
+    ),
     children: [
       {
         index: true,
