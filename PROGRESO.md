@@ -4,10 +4,27 @@ Claude Code marca cada paso al terminarlo: `[x]`, fecha y una línea de resumen.
 
 ## ▶ Estado actual y próximo paso (leer primero)
 
-_Actualizado: 2026-11-22 (paso 31). Al cerrar cada tarea, Claude Code actualiza esta sección._
+_Actualizado: 2026-11-23 (tras el paso 31). Al cerrar cada tarea, Claude Code actualiza esta sección._
 
-**Próximo trabajo: Fase 7 — Ajustes visuales del front.** Los pasos 30 (rediseño visual y acceso de
-demostración) y 31 (capturas CAP-01 a CAP-14 en el README) están hechos; falta reemplazar las figuras en el informe Word.
+**Hecho en la Fase 7:** paso 30 (rediseño visual + acceso de demostración de un solo usuario, solo visual;
+credenciales en `web/src/app/sesion.ts`) y paso 31 (capturas CAP-01 a CAP-14 con el nuevo diseño, ya en el README).
+
+**En espera (decisión del usuario): Paso 32 — dar más presencia visual dentro del sistema** (después del login,
+el efecto actual es muy sutil: el vidrio casi no se nota sobre tarjetas blancas y la malla es débil).
+Propuesta ya presentada, sin implementar; solo `web/`, sin tocar API, back ni lógica:
+- Fondo con malla más saturada y gotas lentas (liquid morph) + retícula blueprint tenue global.
+- Vidrio visible: tarjetas más translúcidas, desenfoque fuerte, borde con brillo y sombra; celdas de tablas, editor y código siguen sólidos (contraste AA).
+- Kinetic type corto (menos de 0,5 s) en los títulos de página; KPI con cuenta animada y borde según estado.
+- Marcas de cota (blueprint) en las tarjetas A, B, C y en el visor de diagramas; sidebar con acento luminoso.
+- Gráficos con degradado; pipeline isométrico como cabecera de «Lenguaje y gramática»; fundido breve entre pantallas.
+- Sin partículas dentro del sistema (compiten con Monaco y gastan CPU).
+- Verificación: Vitest, lint, build, Selenium 10/10, contraste medido en claro y oscuro, capturas de revisión.
+Decisiones que faltan del usuario: (1) intensidad: «intensa pero controlada» (recomendada) o moderada;
+(2) tema por defecto: primer ingreso en modo oscuro (recomendado) o mantener el actual;
+(3) informe Word: no reemplazar sus figuras hasta cerrar este diseño y hacerlo una sola vez (recomendado).
+
+**Pendiente de entrega:** reemplazar en el informe Word las figuras 20 a 33 con las capturas nuevas (confirmar con el
+usuario y que cierre el documento antes). Si el paso 32 se hace, repetir antes las capturas afectadas.
 
 **Entorno**
 - Front público: https://centinela-dsl-antifraude.vercel.app (Vercel, Root Directory `web`).
@@ -80,4 +97,5 @@ Reglas de esta fase:
 - Al terminar, repetir las capturas afectadas (README e informe) y revisar `docs/evidencias.md`.
 - [x] Paso 30 — Rediseño visual y acceso de demostración — 2026-11-22: solo `web/` (más el `conftest.py` de Selenium). Fuente de display Space Grotesk; gradient mesh de fondo; glassmorphism en tarjetas, KPI, stepper, popovers y sidebar (tablas, editor y código quedan sólidos); blueprint en Proceso interno y visor de diagramas; liquid morph en el indicador de la sidebar y en la fase en curso; pantalla de acceso con partículas, ASCII art, kinetic type e ilustración isométrica; EmptyState isométrico; `prefers-reduced-motion` respetado. Login de un solo usuario (solo visual, `sessionStorage`; no protege la API) con cierre de sesión. Vitest 75/75, ESLint y `tsc` limpios, build OK, Selenium 10/10 (el `conftest.py` deja la sesión iniciada). Sin cambios en API, back ni lógica del front.
 - [x] Paso 31 — Capturas CAP-01 a CAP-14 con el nuevo diseño — 2026-11-22: tomadas con Selenium a 1920 px (mismos nombres y tamaños que las anteriores; API en SQLite con la demo sembrada) y reemplazadas en `docs/capturas/`, por lo que el README ya las muestra.
+- [ ] Paso 32 — Más presencia visual dentro del sistema (propuesta aprobada solo en parte: faltan las 3 decisiones de «Estado actual»).
 - [ ] Informe Word (`Avance02_TF_Compiladores_TrinidadGamarra.docx`): reemplazar las figuras 20 a 33 por las nuevas capturas (pendiente de confirmación del usuario; el archivo puede estar abierto o con cambios propios). CAP-15 a CAP-17 no cambian.
