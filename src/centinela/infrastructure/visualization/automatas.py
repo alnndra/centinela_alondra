@@ -58,13 +58,15 @@ def dot_automata(definicion: DefinicionAutomata, parte: str = "ambos") -> str:
     g = ConstructorDot(
         rankdir="LR", labelloc="t", label=f"{definicion.nombre}   ER: {definicion.er}"
     )
-    if definicion.afnd is not None and parte in ("ambos", "afnd"):
-        g.abrir_cluster("afnd", "AFND")
-        _dibujar(g, definicion.afnd, "afnd")
-        g.cerrar_cluster()
+    # Con rankdir=LR Graphviz apila los recuadros en orden inverso: se declara primero el AFD
+    # para que el AFND quede arriba y se lea AFND → AFD.
     if parte in ("ambos", "afd") or definicion.afnd is None:
         g.abrir_cluster("afd", "AFD")
         _dibujar(g, definicion.afd, "afd")
+        g.cerrar_cluster()
+    if definicion.afnd is not None and parte in ("ambos", "afnd"):
+        g.abrir_cluster("afnd", "AFND")
+        _dibujar(g, definicion.afnd, "afnd")
         g.cerrar_cluster()
     return g.texto()
 
