@@ -28,6 +28,8 @@ export type Accion = "BLOQUEAR" | "REVISAR" | "PERMITIR";
 export interface ClaseSimbolo {
   nombre: string;
   etiqueta: string;
+  /** Símbolos tal como se rotulan en el diagrama: «0-9», «A-Z, _», «.» u «otro». */
+  simbolos?: string;
 }
 
 export interface Transicion {
@@ -43,6 +45,11 @@ export interface DatosAutomataParte {
   aceptacion: string[];
   clases: ClaseSimbolo[];
   transiciones: Transicion[];
+  /** Ficha del autómata: Q sin el estado de error, Σ y δ escrita como función. */
+  Q?: string[];
+  sigma?: string[];
+  delta?: string[];
+  con_estado_error?: boolean;
 }
 
 export interface FilaDelta {
@@ -64,6 +71,8 @@ export interface DatosAutomata {
   er: string;
   /** Token (agrupador) que reconoce; null en los autómatas de ejercicio. */
   token: string | null;
+  /** Qué cadenas acepta, en palabras. */
+  acepta?: string;
   afnd: DatosAutomataParte | null;
   /** Tabla del AFND: celdas con conjuntos de estados («{q1, q2}») y columna ε. */
   tabla_afnd: TablaTransiciones | null;

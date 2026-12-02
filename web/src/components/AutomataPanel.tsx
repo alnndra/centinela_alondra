@@ -3,16 +3,17 @@ import { CheckCircle2, Play, XCircle } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { api, ApiError, urls } from "@/api/client";
-import type { SimulacionCadena, TablaTransiciones } from "@/api/modelos";
+import type { DatosAutomataParte, SimulacionCadena, TablaTransiciones } from "@/api/modelos";
 import { DiagramViewer } from "@/components/DiagramViewer";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
-type Vista = "er" | "afnd" | "afd" | "tabla_afnd" | "delta" | "simular";
+type Vista = "er" | "afnd_afd" | "afnd" | "afd" | "tabla_afnd" | "delta" | "simular";
 
 const VISTAS: { id: Vista; texto: string }[] = [
   { id: "er", texto: "ER" },
+  { id: "afnd_afd", texto: "AFND → AFD" },
   { id: "afnd", texto: "AFND" },
   { id: "afd", texto: "AFD" },
   { id: "tabla_afnd", texto: "Tabla AFND" },
@@ -54,7 +55,7 @@ function TablaDelta({ tabla }: { tabla: TablaTransiciones }) {
             </th>
             {columnas.map((c) => (
               <th key={c.nombre} scope="col" className="px-2.5 py-2 normal-case">
-                δ(·, {c.etiqueta})
+                <span title={c.etiqueta}>δ(·, {c.simbolos ?? c.etiqueta})</span>
               </th>
             ))}
           </tr>
@@ -82,6 +83,69 @@ function TablaDelta({ tabla }: { tabla: TablaTransiciones }) {
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+const conjunto = (elementos: string[]) => `{${elementos.join(", ")}}`;
+
+/** Ficha del autómata como en los ejemplos del curso: estados, alfabeto, δ y qué acepta. */
+function FichaAutomata({ parte, acepta }: { parte: DatosAutomataParte; acepta?: string }) {
+  const Q = parte.Q ?? parte.estados.filter((e) => e !== "qe");
+  return (
+    <div
+      className="grid gap-2 text-meta sm:grid-cols-2"
+      data-testid={`ficha-${parte.tipo.toLowerCase()}`}
+    >
+      <section className="rounded-control border border-line p-3">
+        <h4 className="mb-1 font-semibold">Estados</h4>
+        <p className="font-mono">Q = {conjunto(Q)}</p>
+        <p>
+          Estado inicial: <span className="font-mono">{parte.inicial}</span>
+        </p>
+        <p>
+          Estados de aceptación: <span className="font-mono">{conjunto(parte.aceptacion)}</span>
+        </p>
+        <ul className="mt-1.5 flex flex-col gap-1 text-muted">
+          <li className="flex items-center gap-1.5">
+            <span className="inline-block size-3.5 rounded-full border border-primary bg-[#A9D18E]" />
+            inicial
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span className="inline-block size-3.5 rounded-full border border-primary bg-[#D9E2F3]" />
+            intermedio
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span className="inline-block size-3.5 rounded-full border-[3px] border-double border-primary bg-[#D9E2F3]" />
+            aceptación
+          </li>
+        </ul>
+      </section>
+      <section className="rounded-control border border-line p-3">
+        <h4 className="mb-1 font-semibold">Alfabeto</h4>
+        <p className="font-mono">Σ = {conjunto(parte.sigma ?? [])}</p>
+        <h4 className="mb-1 mt-2 font-semibold">Transiciones</h4>
+        <ul
+          className="max-h-40 overflow-y-auto font-mono"
+          aria-label={`Transiciones del ${parte.tipo}`}
+        >
+          {(parte.delta ?? []).map((d) => (
+            <li key={d}>{d}</li>
+          ))}
+        </ul>
+      </section>
+      {(acepta || parte.con_estado_error) && (
+        <p className="rounded-control bg-chip px-3 py-2 sm:col-span-2">
+          {acepta}
+          {parte.con_estado_error && (
+            <span className="text-muted">
+              {" "}
+              El estado de error <span className="font-mono">qe</span> no se dibuja: aparece en la
+              Tabla AFD.
+            </span>
+          )}
+        </p>
+      )}
     </div>
   );
 }
@@ -213,7 +277,7 @@ export function AutomataPanel({
   automataId,
   conSelector = false,
   onCambiar,
-  vistaInicial = "afd",
+  vistaInicial = "afnd_afd",
   className,
 }: AutomataPanelProps) {
   const [vista, setVista] = useState<Vista>(vistaInicial);
@@ -229,7 +293,8 @@ export function AutomataPanel({
     staleTime: Infinity,
   });
   const sinAfnd = datos.data !== undefined && datos.data.afnd === null;
-  const vistaEfectiva = (vista === "afnd" || vista === "tabla_afnd") && sinAfnd ? "afd" : vista;
+  const requiereAfnd = vista === "afnd_afd" || vista === "afnd" || vista === "tabla_afnd";
+  const vistaEfectiva = requiereAfnd && sinAfnd ? "afd" : vista;
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-2.5", className)}>
@@ -250,7 +315,8 @@ export function AutomataPanel({
         )}
         <div role="tablist" aria-label="Vista del autómata" className="flex flex-wrap gap-1.5">
           {VISTAS.map((v) => {
-            const deshabilitada = (v.id === "afnd" || v.id === "tabla_afnd") && sinAfnd;
+            const deshabilitada =
+              (v.id === "afnd_afd" || v.id === "afnd" || v.id === "tabla_afnd") && sinAfnd;
             return (
               <button
                 key={v.id}
@@ -295,12 +361,41 @@ export function AutomataPanel({
           </p>
         </div>
       )}
+      {datos.data && vistaEfectiva === "afnd_afd" && datos.data.afnd && (
+        <>
+          <DiagramViewer
+            url={urls.automataSvg(automataId, "ambos")}
+            nombre={`${automataId}_afnd_afd`}
+            alto={300}
+          />
+          <div className="grid gap-3 xl:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <p className="text-meta font-semibold">AFND (Autómata Finito No Determinista)</p>
+              <FichaAutomata parte={datos.data.afnd} />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <p className="text-meta font-semibold">AFD (Autómata Finito Determinista)</p>
+              <FichaAutomata parte={datos.data.afd} />
+            </div>
+          </div>
+          {datos.data.acepta && (
+            <p className="rounded-control bg-chip px-3 py-2 text-meta">{datos.data.acepta}</p>
+          )}
+        </>
+      )}
       {datos.data && (vistaEfectiva === "afnd" || vistaEfectiva === "afd") && (
-        <DiagramViewer
-          url={urls.automataSvg(automataId, vistaEfectiva)}
-          nombre={`${automataId}_${vistaEfectiva}`}
-          alto={260}
-        />
+        <>
+          <DiagramViewer
+            url={urls.automataSvg(automataId, vistaEfectiva)}
+            nombre={`${automataId}_${vistaEfectiva}`}
+            alto={260}
+          />
+          {vistaEfectiva === "afnd" && datos.data.afnd ? (
+            <FichaAutomata parte={datos.data.afnd} acepta={datos.data.acepta} />
+          ) : (
+            <FichaAutomata parte={datos.data.afd} acepta={datos.data.acepta} />
+          )}
+        </>
       )}
       {datos.data && vistaEfectiva === "tabla_afnd" && datos.data.tabla_afnd && (
         <TablaDelta tabla={datos.data.tabla_afnd} />

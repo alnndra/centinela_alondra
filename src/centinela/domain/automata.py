@@ -29,6 +29,20 @@ class ClaseSimbolo:
     def contiene(self, caracter: str) -> bool:
         return any(inf <= caracter <= sup for inf, sup in self.rangos)
 
+    @property
+    def simbolos(self) -> str:
+        """Los símbolos tal como se rotulan en el diagrama: «0-9», «A-Z, _», «.» u «otro»."""
+        if self.resto:
+            return "otro"
+        return ", ".join(
+            _visible(inf) if inf == sup else f"{_visible(inf)}-{_visible(sup)}"
+            for inf, sup in self.rangos
+        )
+
+
+def _visible(caracter: str) -> str:
+    return {"\n": "\\n", "\r": "\\r", "\t": "\\t"}.get(caracter, caracter)
+
 
 @dataclass(frozen=True)
 class Transicion:
@@ -281,6 +295,7 @@ class DefinicionAutomata:
     afd: Automata
     afnd: Automata | None = None
     token: str | None = None  # token (agrupador) que reconoce; None en los de ejercicio
+    acepta: str = ""  # qué cadenas acepta, en palabras («Acepta uno o más dígitos.»)
 
 
 _DIGITO = ClaseSimbolo("digito", "dígito [0-9]", (("0", "9"),))
@@ -316,7 +331,9 @@ def _afd(
     )
 
 
-def _solo_clase(id_: str, nombre: str, er: str, clase: ClaseSimbolo) -> DefinicionAutomata:
+def _solo_clase(
+    id_: str, nombre: str, er: str, clase: ClaseSimbolo, plural: str
+) -> DefinicionAutomata:
     """[X]+ : q0 -x-> q0 y q0 -x-> q1* (AFND); su AFD sale por subconjuntos."""
     afnd = _afnd(
         nombre,
@@ -326,7 +343,8 @@ def _solo_clase(id_: str, nombre: str, er: str, clase: ClaseSimbolo) -> Definici
         frozenset({"q1"}),
         [("q0", clase.nombre, "q0"), ("q0", clase.nombre, "q1")],
     )
-    return DefinicionAutomata(id_, nombre, er, a_afd(afnd), afnd)
+    acepta = f"Acepta una cadena de uno o más {plural} ({clase.simbolos})."
+    return DefinicionAutomata(id_, nombre, er, a_afd(afnd), afnd, acepta=acepta)
 
 
 def _identificador() -> DefinicionAutomata:
@@ -347,7 +365,13 @@ def _identificador() -> DefinicionAutomata:
         ],
     )
     return DefinicionAutomata(
-        "identificador", "IDENTIFICADOR", er, a_afd(afnd), afnd, "IDENTIFICADOR"
+        "identificador",
+        "IDENTIFICADOR",
+        er,
+        a_afd(afnd),
+        afnd,
+        "IDENTIFICADOR",
+        "Acepta una letra mayúscula o _ seguida de cero o más letras, dígitos o _.",
     )
 
 
@@ -371,7 +395,8 @@ def _numero() -> DefinicionAutomata:
             ("q3", EPSILON, "q4"),
         ],
     )
-    return DefinicionAutomata("numero", "NUMERO", er, a_afd(afnd), afnd, "NUMERO")
+    acepta = "Acepta uno o más dígitos, con parte decimal opcional (punto y uno o más dígitos)."
+    return DefinicionAutomata("numero", "NUMERO", er, a_afd(afnd), afnd, "NUMERO", acepta)
 
 
 def _cadena() -> DefinicionAutomata:
@@ -393,7 +418,8 @@ def _cadena() -> DefinicionAutomata:
             ("q2", "comilla", "q3"),
         ],
     )
-    return DefinicionAutomata("cadena", "CADENA", er, a_afd(afnd), afnd, "CADENA")
+    acepta = "Acepta texto entre comillas simples, sin comillas ni saltos de línea dentro."
+    return DefinicionAutomata("cadena", "CADENA", er, a_afd(afnd), afnd, "CADENA", acepta)
 
 
 def _clase_caracter(caracter: str) -> ClaseSimbolo:
@@ -424,7 +450,8 @@ def _conjunto_de_lexemas(
             actual = siguiente
         aceptacion.add(actual)
     afnd = _afnd(token, er, clases, tuple(estados), frozenset(aceptacion), aristas)
-    return DefinicionAutomata(id_, token, er, a_afd(afnd), afnd, token)
+    acepta = f"Acepta exactamente los lexemas de {token}: {'  '.join(lexemas)}."
+    return DefinicionAutomata(id_, token, er, a_afd(afnd), afnd, token, acepta)
 
 
 def _por_categoria(categoria: CategoriaLexica) -> DefinicionAutomata:
@@ -445,24 +472,27 @@ AUTOMATAS_DE_TOKENS: tuple[DefinicionAutomata, ...] = tuple(_por_categoria(c) fo
 
 # Autómatas de ejercicio (§3.3) que no corresponden a un token del lenguaje.
 AUTOMATAS_COMPLEMENTARIOS: tuple[DefinicionAutomata, ...] = (
-    _solo_clase("solo_numeros", "SOLO_NUMEROS", "[0-9]+", _DIGITO),
+    _solo_clase("solo_numeros", "SOLO_NUMEROS", "[0-9]+", _DIGITO, "dígitos"),
     _solo_clase(
         "solo_minusculas",
         "SOLO_MINUSCULAS",
         "[a-z]+",
         ClaseSimbolo("minuscula", "minúscula [a-z]", (("a", "z"),)),
+        "letras minúsculas",
     ),
     _solo_clase(
         "solo_mayusculas",
         "SOLO_MAYUSCULAS",
         "[A-Z]+",
         ClaseSimbolo("mayuscula", "mayúscula [A-Z]", (("A", "Z"),)),
+        "letras mayúsculas",
     ),
     _solo_clase(
         "letras",
         "LETRAS",
         "[a-zA-Z]+",
         ClaseSimbolo("letra", "letra [a-zA-Z]", (("a", "z"), ("A", "Z"))),
+        "letras (minúsculas o mayúsculas)",
     ),
 )
 

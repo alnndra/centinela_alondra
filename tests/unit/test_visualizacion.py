@@ -209,7 +209,9 @@ def test_dot_del_automata_tiene_afnd_y_afd_lado_a_lado() -> None:
     assert 'subgraph "cluster_afd"' in dot
     assert "ε" in dot  # transiciones vacías del AFND
     assert "doublecircle" in dot
-    assert "(error)" in dot  # qe del AFD
+    assert "qe" not in dot  # el estado de error queda implícito: solo en la tabla
+    assert 'label="Inicio"' in dot
+    assert "#A9D18E" in dot  # estado inicial en verde
     assert 'rankdir="LR"' in dot
 
 
@@ -237,11 +239,30 @@ def test_parte_desconocida() -> None:
         dot_automata(AUTOMATAS["numero"], "xyz")
 
 
-def test_las_etiquetas_de_una_misma_arista_se_apilan() -> None:
+def test_las_aristas_llevan_los_simbolos_como_en_el_curso() -> None:
     dot = dot_automata(AUTOMATAS["identificador"], "afnd")
-    # q2 --letra--> q2 y q2 --dígito--> q2 son una sola arista con dos etiquetas
+    # q2 --A-Z, _--> q2 y q2 --0-9--> q2 son una sola arista con todos sus símbolos
     assert dot.count('"afnd_q2" -> "afnd_q2"') == 1
-    assert "letra (A–Z) | '_'\\ndígito [0-9]" in dot
+    assert 'label="A-Z, _, 0-9"' in dot
+
+
+def test_ficha_del_automata_con_q_sigma_y_delta() -> None:
+    datos = datos_automata(AUTOMATAS["numero"])
+    afd = datos["afd"]
+    assert afd["Q"] == ["q0", "q1", "q2", "q3"]
+    assert afd["sigma"] == ["0-9", "."]
+    assert afd["delta"][0] == "δ(q0, 0-9) = q1"
+    assert afd["con_estado_error"] is True
+    afnd = datos["afnd"]
+    assert "δ(q1, ε) = {q4}" in afnd["delta"]
+    assert afnd["con_estado_error"] is False
+    assert datos["acepta"].startswith("Acepta uno o más dígitos")
+    assert datos["tabla_delta"]["columnas"][0]["simbolos"] == "0-9"
+
+
+def test_cada_automata_dice_que_acepta() -> None:
+    for d in AUTOMATAS.values():
+        assert d.acepta.startswith("Acepta"), d.id
 
 
 def test_el_arbol_sintactico_tiene_un_nodo_por_nodo_y_una_arista_por_enlace() -> None:

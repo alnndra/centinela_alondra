@@ -223,4 +223,42 @@ describe("AutomataPanel", () => {
     await userEvent.click(screen.getByRole("button", { name: /Simular/ }));
     await waitFor(() => expect(screen.getByText("Acepta")).toBeInTheDocument(), { timeout: 3000 });
   });
+
+  it("muestra la ficha del AFD como en el curso: Q, Σ, δ y qué acepta", async () => {
+    const datos = {
+      id: "solo_numeros",
+      nombre: "SOLO_NUMEROS",
+      er: "[0-9]+",
+      token: null,
+      acepta: "Acepta una cadena de uno o más dígitos (0-9).",
+      afnd: null,
+      tabla_afnd: null,
+      afd: {
+        tipo: "AFD",
+        estados: ["q0", "q1", "qe"],
+        inicial: "q0",
+        aceptacion: ["q1"],
+        clases: [],
+        transiciones: [],
+        Q: ["q0", "q1"],
+        sigma: ["0-9"],
+        delta: ["δ(q0, 0-9) = q1", "δ(q1, 0-9) = q1"],
+        con_estado_error: true,
+      },
+      tabla_delta: { columnas: [], filas: [] },
+    };
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (url) =>
+      String(url).includes("formato=svg")
+        ? new Response("<svg></svg>", { headers: { "Content-Type": "image/svg+xml" } })
+        : respuestaJson(datos),
+    );
+    renderizar(<AutomataPanel automataId="solo_numeros" />);
+    const ficha = await screen.findByTestId("ficha-afd");
+    expect(ficha).toHaveTextContent("Q = {q0, q1}");
+    expect(ficha).toHaveTextContent("Σ = {0-9}");
+    expect(ficha).toHaveTextContent("δ(q0, 0-9) = q1");
+    expect(ficha).toHaveTextContent("Acepta una cadena de uno o más dígitos");
+    expect(ficha).toHaveTextContent("qe");
+    expect(screen.getByRole("tab", { name: "AFND → AFD" })).toBeDisabled();
+  });
 });
