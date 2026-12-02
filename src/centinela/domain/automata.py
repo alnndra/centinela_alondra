@@ -13,6 +13,8 @@ from collections import deque
 from dataclasses import dataclass
 from typing import Literal
 
+from centinela.domain.categorias import CATEGORIAS, CategoriaLexica
+
 EPSILON = "ε"
 ERROR = "qe"
 
@@ -270,7 +272,7 @@ def a_afd(afnd: Automata) -> Automata:
     return minimizar(construir_subconjuntos(afnd).afd)
 
 
-# ---------------------------------------------------------------- definiciones del TF (§3.3)
+# ---------------------------------------------------------------- autómatas de los tokens (§3.3)
 @dataclass(frozen=True)
 class DefinicionAutomata:
     id: str
@@ -278,6 +280,7 @@ class DefinicionAutomata:
     er: str
     afd: Automata
     afnd: Automata | None = None
+    token: str | None = None  # token (agrupador) que reconoce; None en los de ejercicio
 
 
 _DIGITO = ClaseSimbolo("digito", "dígito [0-9]", (("0", "9"),))
@@ -343,100 +346,128 @@ def _identificador() -> DefinicionAutomata:
             ("q2", EPSILON, "q3"),
         ],
     )
-    return DefinicionAutomata("identificador", "IDENTIFICADOR", er, a_afd(afnd), afnd)
+    return DefinicionAutomata(
+        "identificador", "IDENTIFICADOR", er, a_afd(afnd), afnd, "IDENTIFICADOR"
+    )
 
 
 def _numero() -> DefinicionAutomata:
+    """D⁺ (P D⁺)?: la parte decimal es opcional (ε hacia la aceptación)."""
     punto = ClaseSimbolo("punto", "'.'", ((".", "."),))
     er = "[0-9]+(\\.[0-9]+)?"
-    afd = _afd(
+    afnd = _afnd(
         "NUMERO",
         er,
         (_DIGITO, punto, _OTRO),
-        frozenset({"q1", "q3"}),
+        ("q0", "q1", "q2", "q3", "q4"),
+        frozenset({"q4"}),
         [
             ("q0", "digito", "q1"),
             ("q1", "digito", "q1"),
+            ("q1", EPSILON, "q4"),
             ("q1", "punto", "q2"),
             ("q2", "digito", "q3"),
             ("q3", "digito", "q3"),
+            ("q3", EPSILON, "q4"),
         ],
     )
-    return DefinicionAutomata("numero", "NUMERO", er, afd)
+    return DefinicionAutomata("numero", "NUMERO", er, a_afd(afnd), afnd, "NUMERO")
 
 
 def _cadena() -> DefinicionAutomata:
+    """C T* C: comilla, texto sin comillas ni saltos de línea, comilla."""
     comilla = ClaseSimbolo("comilla", "comilla (')", (("'", "'"),))
     salto = ClaseSimbolo("salto", "salto de línea", (("\n", "\n"), ("\r", "\r")))
     otro = ClaseSimbolo("otro", "cualquier símbolo excepto ' y salto de línea", resto=True)
     er = "'[^'\\r\\n]*'"
-    afd = _afd(
+    afnd = _afnd(
         "CADENA",
         er,
         (comilla, salto, otro),
-        frozenset({"q2"}),
+        ("q0", "q1", "q2", "q3"),
+        frozenset({"q3"}),
         [
             ("q0", "comilla", "q1"),
-            ("q1", "otro", "q1"),
-            ("q1", "comilla", "q2"),
-            ("q1", "salto", ERROR),
+            ("q1", EPSILON, "q2"),
+            ("q2", "otro", "q2"),
+            ("q2", "comilla", "q3"),
         ],
     )
-    return DefinicionAutomata("cadena", "CADENA", er, afd)
+    return DefinicionAutomata("cadena", "CADENA", er, a_afd(afnd), afnd, "CADENA")
 
 
-def _op_relacional() -> DefinicionAutomata:
-    clases = tuple(
-        ClaseSimbolo(nombre, f"'{c}'", ((c, c),))
-        for nombre, c in (("mayor", ">"), ("menor", "<"), ("igual", "="), ("admiracion", "!"))
+def _clase_caracter(caracter: str) -> ClaseSimbolo:
+    return ClaseSimbolo(caracter, f"'{caracter}'", ((caracter, caracter),))
+
+
+def _conjunto_de_lexemas(
+    id_: str, token: str, er: str, lexemas: tuple[str, ...]
+) -> DefinicionAutomata:
+    """ER que es una unión de palabras (w1|w2|…): AFND de Thompson y su AFD.
+
+    q0 tiene una transición ε hacia el inicio de cada palabra; cada palabra es una cadena de
+    estados (uno por carácter) que termina en un estado de aceptación.
+    """
+    caracteres = list(dict.fromkeys(c for lexema in lexemas for c in lexema))
+    clases = (*(_clase_caracter(c) for c in caracteres), _OTRO)
+    estados = ["q0"]
+    aceptacion: set[str] = set()
+    aristas: list[_Arista] = []
+    for lexema in lexemas:
+        actual = f"q{len(estados)}"
+        estados.append(actual)
+        aristas.append(("q0", EPSILON, actual))
+        for caracter in lexema:
+            siguiente = f"q{len(estados)}"
+            estados.append(siguiente)
+            aristas.append((actual, caracter, siguiente))
+            actual = siguiente
+        aceptacion.add(actual)
+    afnd = _afnd(token, er, clases, tuple(estados), frozenset(aceptacion), aristas)
+    return DefinicionAutomata(id_, token, er, a_afd(afnd), afnd, token)
+
+
+def _por_categoria(categoria: CategoriaLexica) -> DefinicionAutomata:
+    especiales = {
+        "identificador": _identificador,
+        "numero": _numero,
+        "cadena": _cadena,
+    }
+    if categoria.automata in especiales:
+        return especiales[categoria.automata]()
+    return _conjunto_de_lexemas(
+        categoria.automata, categoria.token, categoria.regex, categoria.lexemas
     )
-    er = ">=|<=|==|!=|>|<"
-    afd = _afd(
-        "OP_RELACIONAL",
-        er,
-        (*clases, _OTRO),
-        frozenset({"q1", "q2", "q3", "q4", "q6", "q8"}),
-        [
-            ("q0", "mayor", "q1"),
-            ("q1", "igual", "q2"),
-            ("q0", "menor", "q3"),
-            ("q3", "igual", "q4"),
-            ("q0", "igual", "q5"),
-            ("q5", "igual", "q6"),
-            ("q0", "admiracion", "q7"),
-            ("q7", "igual", "q8"),
-        ],
-    )
-    return DefinicionAutomata("op_relacional", "OP_RELACIONAL", er, afd)
 
+
+# Un autómata por cada token (agrupador), en el orden de la tabla de tokens.
+AUTOMATAS_DE_TOKENS: tuple[DefinicionAutomata, ...] = tuple(_por_categoria(c) for c in CATEGORIAS)
+
+# Autómatas de ejercicio (§3.3) que no corresponden a un token del lenguaje.
+AUTOMATAS_COMPLEMENTARIOS: tuple[DefinicionAutomata, ...] = (
+    _solo_clase("solo_numeros", "SOLO_NUMEROS", "[0-9]+", _DIGITO),
+    _solo_clase(
+        "solo_minusculas",
+        "SOLO_MINUSCULAS",
+        "[a-z]+",
+        ClaseSimbolo("minuscula", "minúscula [a-z]", (("a", "z"),)),
+    ),
+    _solo_clase(
+        "solo_mayusculas",
+        "SOLO_MAYUSCULAS",
+        "[A-Z]+",
+        ClaseSimbolo("mayuscula", "mayúscula [A-Z]", (("A", "Z"),)),
+    ),
+    _solo_clase(
+        "letras",
+        "LETRAS",
+        "[a-zA-Z]+",
+        ClaseSimbolo("letra", "letra [a-zA-Z]", (("a", "z"), ("A", "Z"))),
+    ),
+)
 
 AUTOMATAS: dict[str, DefinicionAutomata] = {
-    d.id: d
-    for d in (
-        _identificador(),
-        _solo_clase("solo_numeros", "SOLO_NUMEROS", "[0-9]+", _DIGITO),
-        _solo_clase(
-            "solo_minusculas",
-            "SOLO_MINUSCULAS",
-            "[a-z]+",
-            ClaseSimbolo("minuscula", "minúscula [a-z]", (("a", "z"),)),
-        ),
-        _solo_clase(
-            "solo_mayusculas",
-            "SOLO_MAYUSCULAS",
-            "[A-Z]+",
-            ClaseSimbolo("mayuscula", "mayúscula [A-Z]", (("A", "Z"),)),
-        ),
-        _solo_clase(
-            "letras",
-            "LETRAS",
-            "[a-zA-Z]+",
-            ClaseSimbolo("letra", "letra [a-zA-Z]", (("a", "z"), ("A", "Z"))),
-        ),
-        _numero(),
-        _cadena(),
-        _op_relacional(),
-    )
+    d.id: d for d in (*AUTOMATAS_DE_TOKENS, *AUTOMATAS_COMPLEMENTARIOS)
 }
 
 

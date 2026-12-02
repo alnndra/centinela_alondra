@@ -6,8 +6,6 @@ from centinela.domain.automata import Automata, DefinicionAutomata, ResultadoSim
 from centinela.domain.diagnosticos import Diagnostico
 from centinela.domain.resultado import TokenInfo
 
-# En el TF v1 las palabras reservadas eran una sola categoría (PALABRA_CLAVE).
-_CATEGORIA_V1 = {"SI", "ENTONCES", "BLOQUEAR", "PERMITIR", "REVISAR"}
 _SIN_TRANSICION = "—"
 
 
@@ -28,11 +26,10 @@ def tabla_tokens(tokens: Sequence[TokenInfo]) -> str:
             t.token,
             str(t.linea),
             str(t.columna),
-            "PALABRA_CLAVE" if t.token in _CATEGORIA_V1 else "",
         ]
         for t in tokens
     ]
-    return _tabla(["#", "Lexema", "Token", "Línea", "Col", "Categoría v1"], filas)
+    return _tabla(["#", "Lexema", "Token (agrupador)", "Línea", "Col"], filas)
 
 
 def linea_diagnostico(d: Diagnostico) -> str:

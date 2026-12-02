@@ -43,10 +43,10 @@ def test_compilar_con_tokens_muestra_la_tabla_y_luego_el_codigo() -> None:
     assert r.exit_code == 0
     tabla, codigo = r.stdout.split("\n\n", 1)
     lineas = tabla.splitlines()
-    assert lineas[0].split() == ["#", "Lexema", "Token", "Línea", "Col", "Categoría", "v1"]
+    assert lineas[0].split() == ["#", "Lexema", "Token", "(agrupador)", "Línea", "Col"]
     assert len(lineas) == 2 + 21
-    assert "PR_REGLA" in lineas[2]
-    assert any(linea.split()[1:3] == ["SI", "SI"] and "PALABRA_CLAVE" in linea for linea in lineas)
+    assert lineas[2].split()[1:3] == ["REGLA", "PALABRA_RESERVADA"]
+    assert any(linea.split()[1:3] == ["SI", "PALABRA_RESERVADA"] for linea in lineas)
     assert codigo.startswith("-- Generado por CENTINELA")
 
 
@@ -54,9 +54,10 @@ def test_la_tabla_de_tokens_de_v1_coincide_con_el_tf() -> None:
     r = runner.invoke(app, ["compilar", str(EJEMPLOS / "v1.cnl"), "--tokens"])
     filas = [linea.split()[1:3] for linea in r.stdout.split("\n\n")[0].splitlines()[2:]]
     assert filas == [
-        ["SI", "SI"], ["MONTO_TX", "IDENTIFICADOR"], [">", "OP_RELACIONAL"], ["5000", "NUMERO"],
-        ["Y", "OP_AND"], ["PAIS_ORIGEN", "IDENTIFICADOR"], ["==", "OP_RELACIONAL"],
-        ["'ALTO_RIESGO'", "CADENA"], ["ENTONCES", "ENTONCES"], ["BLOQUEAR", "BLOQUEAR"],
+        ["SI", "PALABRA_RESERVADA"], ["MONTO_TX", "IDENTIFICADOR"], [">", "OP_RELACIONAL"],
+        ["5000", "NUMERO"], ["Y", "OP_LOGICO"], ["PAIS_ORIGEN", "IDENTIFICADOR"],
+        ["==", "OP_RELACIONAL"], ["'ALTO_RIESGO'", "CADENA"], ["ENTONCES", "PALABRA_RESERVADA"],
+        ["BLOQUEAR", "ACCION"],
     ]  # fmt: skip
 
 
@@ -146,23 +147,27 @@ def test_automata_sin_simular_solo_describe() -> None:
     assert r.exit_code == 0
     assert "Simulación" not in r.stdout
     assert "q3*" in r.stdout
-    assert "AFND" not in r.stdout  # NUMERO solo se define como AFD en el TF
+    assert "AFND" in r.stdout  # cada token parte de su AFND
 
 
 @pytest.mark.parametrize(
     "id_",
     [
+        "palabra_reservada",
+        "accion",
+        "op_logico",
+        "op_relacional",
+        "op_aritmetico",
+        "delimitador",
         "identificador",
-        "solo_numeros",
-        "solo_minusculas",
-        "solo_mayusculas",
-        "letras",
         "numero",
         "cadena",
-        "op_relacional",
+        "booleano",
+        "solo_numeros",
+        "letras",
     ],
 )
-def test_los_ocho_automatas_se_pueden_mostrar(id_: str) -> None:
+def test_los_automatas_se_pueden_mostrar(id_: str) -> None:
     r = runner.invoke(app, ["automata", id_])
     assert r.exit_code == 0
     assert "Tabla de transición" in r.stdout

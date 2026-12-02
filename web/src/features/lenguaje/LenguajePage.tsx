@@ -6,13 +6,14 @@ import { toast } from "sonner";
 import { api } from "@/api/client";
 import { PageHeader } from "@/app/layout/PageHeader";
 import { GrammarView } from "@/components/GrammarView";
+import { TablaTokensLenguaje } from "@/components/TablaTokensLenguaje";
 import { TokenChip } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEditor } from "@/features/compilar/store";
 import { CATALOGO } from "@/lib/catalogo";
-import { ALFABETO, EJEMPLOS, PRECEDENCIA, TOKENS, type Ejemplo } from "@/lib/lenguaje";
+import { ALFABETO, EJEMPLOS, PRECEDENCIA, type Ejemplo } from "@/lib/lenguaje";
 import { cn } from "@/lib/utils";
 
 const TH = "px-2.5 py-2 text-left text-[11px] font-semibold uppercase tracking-wide text-muted";
@@ -145,52 +146,9 @@ export default function LenguajePage() {
           <Card>
             <CardHeader
               title="Tokens y expresiones regulares"
-              meta="conjunto T · 24 tipos (§3.2)"
+              meta="10 tokens agrupadores · lexemas · regex y conjuntos"
             />
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-meta">
-                <thead className="bg-bg">
-                  <tr>
-                    <th scope="col" className={TH}>
-                      Token
-                    </th>
-                    <th scope="col" className={TH}>
-                      Expresión regular
-                    </th>
-                    <th scope="col" className={TH}>
-                      Ejemplo
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {TOKENS.map((t) => (
-                    <tr key={t.token}>
-                      <td className={TD}>
-                        <TokenChip
-                          className={cn(
-                            t.tipo === "error" && "bg-danger-bg text-danger",
-                            t.tipo === "skip" && "text-muted",
-                          )}
-                        >
-                          {t.token}
-                        </TokenChip>
-                        {t.tipo && (
-                          <span className="ml-1.5 text-[11px] text-muted">
-                            ({t.tipo === "skip" ? "se descarta" : "error"})
-                          </span>
-                        )}
-                      </td>
-                      <td className={cn(TD, "font-mono")}>{t.er}</td>
-                      <td className={cn(TD, "font-mono text-muted")}>{t.ejemplo}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="border-t border-line px-3.5 py-2 text-meta text-muted">
-              Desempate: gana la coincidencia más larga; ante un empate gana la palabra reservada,
-              que se declara antes que IDENTIFICADOR.
-            </p>
+            <TablaTokensLenguaje />
           </Card>
         </div>
 

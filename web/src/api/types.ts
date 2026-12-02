@@ -284,6 +284,11 @@ export interface components {
             er: string;
             /** Tiene Afnd */
             tiene_afnd: boolean;
+            /**
+             * Token
+             * @description Token (agrupador) que reconoce; null en los de ejercicio.
+             */
+            token?: string | null;
         };
         /** Body_compilar_archivo_api_v1_compilar_archivo_post */
         Body_compilar_archivo_api_v1_compilar_archivo_post: {

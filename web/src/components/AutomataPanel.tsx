@@ -3,23 +3,30 @@ import { CheckCircle2, Play, XCircle } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { api, ApiError, urls } from "@/api/client";
-import type { DatosAutomata, SimulacionCadena } from "@/api/modelos";
+import type { SimulacionCadena, TablaTransiciones } from "@/api/modelos";
 import { DiagramViewer } from "@/components/DiagramViewer";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
-type Vista = "er" | "afnd" | "afd" | "delta" | "simular";
+type Vista = "er" | "afnd" | "afd" | "tabla_afnd" | "delta" | "simular";
 
 const VISTAS: { id: Vista; texto: string }[] = [
   { id: "er", texto: "ER" },
   { id: "afnd", texto: "AFND" },
   { id: "afd", texto: "AFD" },
-  { id: "delta", texto: "Tabla δ" },
+  { id: "tabla_afnd", texto: "Tabla AFND" },
+  { id: "delta", texto: "Tabla AFD" },
   { id: "simular", texto: "Simular cadena" },
 ];
 
 const EJEMPLOS: Record<string, string> = {
+  palabra_reservada: "ENTONCES",
+  accion: "BLOQUEAR",
+  op_logico: "NO",
+  op_aritmetico: "*",
+  delimitador: "[",
+  booleano: "VERDADERO",
   identificador: "MONTO_TX",
   solo_numeros: "5000",
   solo_minusculas: "hola",
@@ -32,8 +39,8 @@ const EJEMPLOS: Record<string, string> = {
 
 const PASO_MS = 450;
 
-function TablaDelta({ datos }: { datos: DatosAutomata }) {
-  const { columnas, filas } = datos.tabla_delta;
+function TablaDelta({ tabla }: { tabla: TablaTransiciones }) {
+  const { columnas, filas } = tabla;
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-meta">
@@ -195,7 +202,7 @@ function Simulador({ automataId }: { automataId: string }) {
 
 interface AutomataPanelProps {
   automataId: string;
-  /** Muestra el selector de los 8 autómatas del contexto §3.3. */
+  /** Muestra el selector de autómatas (uno por token y los de ejercicio). */
   conSelector?: boolean;
   onCambiar?: (id: string) => void;
   vistaInicial?: Vista;
@@ -222,7 +229,7 @@ export function AutomataPanel({
     staleTime: Infinity,
   });
   const sinAfnd = datos.data !== undefined && datos.data.afnd === null;
-  const vistaEfectiva = vista === "afnd" && sinAfnd ? "afd" : vista;
+  const vistaEfectiva = (vista === "afnd" || vista === "tabla_afnd") && sinAfnd ? "afd" : vista;
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-2.5", className)}>
@@ -243,7 +250,7 @@ export function AutomataPanel({
         )}
         <div role="tablist" aria-label="Vista del autómata" className="flex flex-wrap gap-1.5">
           {VISTAS.map((v) => {
-            const deshabilitada = v.id === "afnd" && sinAfnd;
+            const deshabilitada = (v.id === "afnd" || v.id === "tabla_afnd") && sinAfnd;
             return (
               <button
                 key={v.id}
@@ -295,7 +302,10 @@ export function AutomataPanel({
           alto={260}
         />
       )}
-      {datos.data && vistaEfectiva === "delta" && <TablaDelta datos={datos.data} />}
+      {datos.data && vistaEfectiva === "tabla_afnd" && datos.data.tabla_afnd && (
+        <TablaDelta tabla={datos.data.tabla_afnd} />
+      )}
+      {datos.data && vistaEfectiva === "delta" && <TablaDelta tabla={datos.data.tabla_delta} />}
       {vistaEfectiva === "simular" && <Simulador automataId={automataId} />}
     </div>
   );

@@ -17,7 +17,7 @@ export const MUESTRAS: {
       {
         indice: 1,
         lexema: "REGLA",
-        token: "PR_REGLA",
+        token: "PALABRA_RESERVADA",
         linea: 1,
         columna: 0,
       },
@@ -31,7 +31,7 @@ export const MUESTRAS: {
       {
         indice: 3,
         lexema: "PRIORIDAD",
-        token: "PRIORIDAD",
+        token: "PALABRA_RESERVADA",
         linea: 1,
         columna: 33,
       },
@@ -45,14 +45,14 @@ export const MUESTRAS: {
       {
         indice: 5,
         lexema: ":",
-        token: "DOS_PUNTOS",
+        token: "DELIMITADOR",
         linea: 1,
         columna: 44,
       },
       {
         indice: 6,
         lexema: "SI",
-        token: "SI",
+        token: "PALABRA_RESERVADA",
         linea: 2,
         columna: 0,
       },
@@ -80,7 +80,7 @@ export const MUESTRAS: {
       {
         indice: 10,
         lexema: "*",
-        token: "OP_MULT",
+        token: "OP_ARITMETICO",
         linea: 2,
         columna: 27,
       },
@@ -94,7 +94,7 @@ export const MUESTRAS: {
       {
         indice: 12,
         lexema: "Y",
-        token: "OP_AND",
+        token: "OP_LOGICO",
         linea: 2,
         columna: 31,
       },
@@ -108,14 +108,14 @@ export const MUESTRAS: {
       {
         indice: 14,
         lexema: "EN",
-        token: "EN",
+        token: "PALABRA_RESERVADA",
         linea: 2,
         columna: 45,
       },
       {
         indice: 15,
         lexema: "[",
-        token: "COR_IZQ",
+        token: "DELIMITADOR",
         linea: 2,
         columna: 48,
       },
@@ -129,7 +129,7 @@ export const MUESTRAS: {
       {
         indice: 17,
         lexema: ",",
-        token: "COMA",
+        token: "DELIMITADOR",
         linea: 2,
         columna: 53,
       },
@@ -143,21 +143,21 @@ export const MUESTRAS: {
       {
         indice: 19,
         lexema: "]",
-        token: "COR_DER",
+        token: "DELIMITADOR",
         linea: 2,
         columna: 59,
       },
       {
         indice: 20,
         lexema: "ENTONCES",
-        token: "ENTONCES",
+        token: "PALABRA_RESERVADA",
         linea: 2,
         columna: 61,
       },
       {
         indice: 21,
         lexema: "BLOQUEAR",
-        token: "BLOQUEAR",
+        token: "ACCION",
         linea: 2,
         columna: 70,
       },

@@ -79,15 +79,42 @@ def _datos_automata(automata: Automata) -> dict[str, Any]:
     }
 
 
+def _tabla_afnd(afnd: Automata) -> dict[str, Any]:
+    """Tabla de transiciones del AFND: cada celda es un conjunto de estados (vacío = —)."""
+    usa_epsilon = any(t.simbolo == EPSILON for t in afnd.transiciones)
+    columnas = [{"nombre": c.nombre, "etiqueta": c.etiqueta} for c in afnd.clases]
+    if usa_epsilon:
+        columnas.append({"nombre": EPSILON, "etiqueta": EPSILON})
+    filas = []
+    for estado in afnd.estados:
+        destinos = []
+        for columna in columnas:
+            conjunto = afnd.destinos(estado, columna["nombre"])
+            orden = sorted(conjunto, key=lambda e: int(e[1:]) if e[1:].isdigit() else -1)
+            destinos.append("{" + ", ".join(orden) + "}" if conjunto else None)
+        filas.append(
+            {
+                "estado": estado,
+                "tipo": afnd.tipo_estado(estado),
+                "inicial": estado == afnd.inicial,
+                "aceptacion": estado in afnd.aceptacion,
+                "destinos": destinos,
+            }
+        )
+    return {"columnas": columnas, "filas": filas}
+
+
 def datos_automata(definicion: DefinicionAutomata) -> dict[str, Any]:
-    """Todo lo que necesita el AutomataPanel: ER, AFND, AFD y tabla δ (filas con su rol)."""
+    """Todo lo que necesita el AutomataPanel: ER, AFND y AFD con sus tablas de transiciones."""
     afd = definicion.afd
     tabla = afd.tabla_transicion()
     return {
         "id": definicion.id,
         "nombre": definicion.nombre,
         "er": definicion.er,
+        "token": definicion.token,
         "afnd": _datos_automata(definicion.afnd) if definicion.afnd is not None else None,
+        "tabla_afnd": _tabla_afnd(definicion.afnd) if definicion.afnd is not None else None,
         "afd": _datos_automata(afd),
         "tabla_delta": {
             "columnas": [{"nombre": c.nombre, "etiqueta": c.etiqueta} for c in afd.clases],

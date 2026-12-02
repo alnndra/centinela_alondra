@@ -53,13 +53,22 @@ export interface FilaDelta {
   destinos: (string | null)[];
 }
 
+export interface TablaTransiciones {
+  columnas: ClaseSimbolo[];
+  filas: FilaDelta[];
+}
+
 export interface DatosAutomata {
   id: string;
   nombre: string;
   er: string;
+  /** Token (agrupador) que reconoce; null en los autómatas de ejercicio. */
+  token: string | null;
   afnd: DatosAutomataParte | null;
+  /** Tabla del AFND: celdas con conjuntos de estados («{q1, q2}») y columna ε. */
+  tabla_afnd: TablaTransiciones | null;
   afd: DatosAutomataParte;
-  tabla_delta: { columnas: ClaseSimbolo[]; filas: FilaDelta[] };
+  tabla_delta: TablaTransiciones;
 }
 
 export interface Produccion {

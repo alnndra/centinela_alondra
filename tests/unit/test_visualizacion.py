@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from centinela.domain.automata import AUTOMATAS
+from centinela.domain.automata import AUTOMATAS, DefinicionAutomata
 from centinela.domain.resultado import NodoArbol
 from centinela.frontend.ast_builder import construir_ast
 from centinela.frontend.generated.AntifraudeLexer import AntifraudeLexer
@@ -220,11 +220,16 @@ def test_dot_con_una_sola_parte() -> None:
     assert "cluster_afd" not in dot_automata(AUTOMATAS["identificador"], "afnd")
 
 
+def _solo_afd(id_: str) -> DefinicionAutomata:
+    d = AUTOMATAS[id_]
+    return DefinicionAutomata(d.id, d.nombre, d.er, d.afd)
+
+
 def test_automata_sin_afnd_dibuja_solo_el_afd() -> None:
-    dot = dot_automata(AUTOMATAS["numero"])
+    dot = dot_automata(_solo_afd("numero"))
     assert "cluster_afnd" not in dot
     assert "cluster_afd" in dot
-    assert "cluster_afd" in dot_automata(AUTOMATAS["numero"], "afnd")
+    assert "cluster_afd" in dot_automata(_solo_afd("numero"), "afnd")
 
 
 def test_parte_desconocida() -> None:
@@ -280,7 +285,16 @@ def test_datos_del_automata_para_la_interfaz() -> None:
 
 
 def test_automata_sin_afnd_lo_informa_como_nulo() -> None:
-    assert datos_automata(AUTOMATAS["numero"])["afnd"] is None
+    datos = datos_automata(_solo_afd("numero"))
+    assert datos["afnd"] is None
+    assert datos["tabla_afnd"] is None
+
+
+def test_tabla_del_afnd_con_conjuntos_y_columna_epsilon() -> None:
+    tabla = datos_automata(AUTOMATAS["numero"])["tabla_afnd"]
+    assert [c["nombre"] for c in tabla["columnas"]] == ["digito", "punto", "otro", "ε"]
+    q1 = next(f for f in tabla["filas"] if f["estado"] == "q1")
+    assert q1["destinos"] == ["{q1}", "{q2}", None, "{q4}"]
 
 
 # ---------------------------------------------------------------- SVG (requiere Graphviz)

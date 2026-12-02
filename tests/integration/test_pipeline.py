@@ -130,7 +130,7 @@ def test_a_dict_es_json_valido_con_todos_los_campos() -> None:
         "tabla_simbolos", "diagnosticos", "traducciones", "tiempos_ms",
     ]  # fmt: skip
     assert datos["tokens"][0] == {
-        "indice": 1, "lexema": "REGLA", "token": "PR_REGLA", "linea": 1, "columna": 0
+        "indice": 1, "lexema": "REGLA", "token": "PALABRA_RESERVADA", "linea": 1, "columna": 0
     }  # fmt: skip
     assert datos["tabla_simbolos"][5]["dominio"] == "entre 0 y 23"
     assert datos["ast"]["reglas"][0]["nombre"] == "Monto atipico extranjero"

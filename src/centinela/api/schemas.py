@@ -121,6 +121,9 @@ class AutomataResumen(BaseModel):
     nombre: str
     er: str
     tiene_afnd: bool
+    token: str | None = Field(
+        default=None, description="Token (agrupador) que reconoce; null en los de ejercicio."
+    )
 
 
 class SimularPeticion(BaseModel):

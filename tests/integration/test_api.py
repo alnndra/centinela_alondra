@@ -210,13 +210,19 @@ def test_estado_invalido_es_422(cliente: TestClient) -> None:
 # ---------------------------------------------------------------- autómatas y gramática
 def test_automatas(cliente: TestClient) -> None:
     lista = cliente.get(f"{API}/automatas").json()
-    assert len(lista) == 8
+    assert len(lista) == 14
     assert lista[0] == {
-        "id": "identificador", "nombre": "IDENTIFICADOR", "er": "[A-Z_][A-Z0-9_]*",
-        "tiene_afnd": True,
+        "id": "palabra_reservada", "nombre": "PALABRA_RESERVADA",
+        "er": "REGLA|PRIORIDAD|SI|ENTONCES|EN", "tiene_afnd": True, "token": "PALABRA_RESERVADA",
     }  # fmt: skip
+    assert [a["token"] for a in lista if a["token"]] == [
+        "PALABRA_RESERVADA", "ACCION", "OP_LOGICO", "OP_RELACIONAL", "OP_ARITMETICO",
+        "DELIMITADOR", "IDENTIFICADOR", "NUMERO", "CADENA", "BOOLEANO",
+    ]  # fmt: skip
     datos = cliente.get(f"{API}/automatas/identificador").json()
     assert datos["afd"]["estados"] == ["q0", "q1", "qe"]
+    assert datos["token"] == "IDENTIFICADOR"
+    assert datos["tabla_afnd"]["columnas"][-1]["nombre"] == "ε"
     svg = cliente.get(f"{API}/automatas/numero", params={"formato": "svg"})
     assert svg.headers["content-type"].startswith("image/svg+xml")
     assert "<svg" in svg.text

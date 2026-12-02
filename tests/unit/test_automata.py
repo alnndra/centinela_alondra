@@ -4,13 +4,16 @@ import pytest
 
 from centinela.domain.automata import (
     AUTOMATAS,
+    AUTOMATAS_DE_TOKENS,
     EPSILON,
     Automata,
+    DefinicionAutomata,
     Transicion,
     a_afd,
     construir_subconjuntos,
     obtener,
 )
+from centinela.domain.categorias import CATEGORIAS, CategoriaLexica
 
 N = None  # celda no definida (—)
 
@@ -37,11 +40,28 @@ TABLAS_TF = {
 }
 
 
-def test_son_los_ocho_automatas_del_contexto() -> None:
+def test_un_automata_por_token_y_luego_los_de_ejercicio() -> None:
     assert list(AUTOMATAS) == [
-        "identificador", "solo_numeros", "solo_minusculas", "solo_mayusculas",
-        "letras", "numero", "cadena", "op_relacional",
+        "palabra_reservada", "accion", "op_logico", "op_relacional", "op_aritmetico",
+        "delimitador", "identificador", "numero", "cadena", "booleano",
+        "solo_numeros", "solo_minusculas", "solo_mayusculas", "letras",
     ]  # fmt: skip
+    assert [d.token for d in AUTOMATAS_DE_TOKENS] == [c.token for c in CATEGORIAS]
+
+
+@pytest.mark.parametrize("definicion", AUTOMATAS_DE_TOKENS, ids=lambda d: d.id)
+def test_cada_token_tiene_afnd_y_su_afd_sale_por_subconjuntos(
+    definicion: DefinicionAutomata,
+) -> None:
+    assert definicion.afnd is not None
+    assert definicion.afd == a_afd(definicion.afnd)
+
+
+@pytest.mark.parametrize("categoria", CATEGORIAS, ids=lambda c: c.token)
+def test_el_afd_acepta_los_lexemas_de_su_token(categoria: CategoriaLexica) -> None:
+    afd = AUTOMATAS[categoria.automata].afd
+    for lexema in categoria.lexemas:
+        assert afd.simular(lexema).aceptada, lexema
 
 
 def test_subconjuntos_de_solo_numeros() -> None:
@@ -103,6 +123,21 @@ def test_cierre_epsilon_del_afnd_de_identificador() -> None:
         ("op_relacional", "=", False),
         ("op_relacional", "!", False),
         ("op_relacional", "=>", False),
+        ("palabra_reservada", "SI", True),
+        ("palabra_reservada", "ENTONCES", True),
+        ("palabra_reservada", "EN", True),
+        ("palabra_reservada", "SIEMPRE", False),
+        ("palabra_reservada", "ENT", False),
+        ("accion", "REVISAR", True),
+        ("accion", "BLOQUEA", False),
+        ("op_logico", "NO", True),
+        ("op_logico", "N", False),
+        ("op_aritmetico", "*", True),
+        ("op_aritmetico", "**", False),
+        ("delimitador", "[", True),
+        ("delimitador", "()", False),
+        ("booleano", "FALSO", True),
+        ("booleano", "VERDAD", False),
     ],
 )
 def test_simulacion(id_: str, cadena: str, acepta: bool) -> None:

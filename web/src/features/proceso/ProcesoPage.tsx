@@ -15,6 +15,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { GrammarView } from "@/components/GrammarView";
 import { PhaseStepper } from "@/components/PhaseStepper";
 import { TablaSimbolos } from "@/components/TablaSimbolos";
+import { TablaTokensLenguaje } from "@/components/TablaTokensLenguaje";
 import { TablaTraduccion } from "@/components/TablaTraduccion";
 import { TokenTable } from "@/components/TokenTable";
 import { Button } from "@/components/ui/button";
@@ -66,18 +67,31 @@ function Lexico({ resultado }: { resultado: ResultadoCompilacion }) {
     if (AUTOMATA_DE_TOKEN[t.token]) setAutomata(AUTOMATA_DE_TOKEN[t.token]);
   };
   return (
-    <div className="grid gap-grid xl:grid-cols-[1fr_1.4fr]">
+    <div className="flex flex-col gap-grid">
       <Card>
-        <CardHeader title="Tabla de tokens" meta="clic en un token → su autómata" />
-        <TokenTable tokens={resultado.tokens} seleccionado={seleccionado} onSeleccionar={elegir} />
+        <CardHeader
+          title="Tokens del lenguaje"
+          meta="token (agrupador) · lexemas · expresiones regulares"
+        />
+        <TablaTokensLenguaje tokens={resultado.tokens} />
       </Card>
-      <Card>
-        <CardHeader title="Autómatas finitos" meta="ER · AFND · AFD · tabla δ · simulador" />
-        <CardBody className="flex flex-col gap-3">
-          <GaleriaAutomatas actual={automata} onElegir={setAutomata} />
-          <AutomataPanel automataId={automata} />
-        </CardBody>
-      </Card>
+      <div className="grid gap-grid xl:grid-cols-[1fr_1.4fr]">
+        <Card>
+          <CardHeader title="Tabla de tokens" meta="clic en un token → su autómata" />
+          <TokenTable
+            tokens={resultado.tokens}
+            seleccionado={seleccionado}
+            onSeleccionar={elegir}
+          />
+        </Card>
+        <Card>
+          <CardHeader title="Autómatas finitos" meta="ER · AFND · AFD · tabla δ · simulador" />
+          <CardBody className="flex flex-col gap-3">
+            <GaleriaAutomatas actual={automata} onElegir={setAutomata} />
+            <AutomataPanel automataId={automata} />
+          </CardBody>
+        </Card>
+      </div>
     </div>
   );
 }

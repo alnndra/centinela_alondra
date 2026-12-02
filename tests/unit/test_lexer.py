@@ -2,22 +2,24 @@
 
 import pytest
 
+from centinela.domain.categorias import AGRUPADOR_DE_TIPO, CATEGORIAS, CategoriaLexica
+from centinela.frontend.generated.AntifraudeLexer import AntifraudeLexer
 from centinela.frontend.lexer import analizar_lexico
 
 V1 = "SI MONTO_TX > 5000 Y PAIS_ORIGEN == 'ALTO_RIESGO' ENTONCES BLOQUEAR"
 
-# Tabla de tokens del TF para la regla v1 (lexema, token)
+# Tabla de tokens de la regla v1 (lexema, token agrupador)
 TABLA_TF = [
-    ("SI", "SI"),
+    ("SI", "PALABRA_RESERVADA"),
     ("MONTO_TX", "IDENTIFICADOR"),
     (">", "OP_RELACIONAL"),
     ("5000", "NUMERO"),
-    ("Y", "OP_AND"),
+    ("Y", "OP_LOGICO"),
     ("PAIS_ORIGEN", "IDENTIFICADOR"),
     ("==", "OP_RELACIONAL"),
     ("'ALTO_RIESGO'", "CADENA"),
-    ("ENTONCES", "ENTONCES"),
-    ("BLOQUEAR", "BLOQUEAR"),
+    ("ENTONCES", "PALABRA_RESERVADA"),
+    ("BLOQUEAR", "ACCION"),
 ]
 
 
@@ -42,37 +44,48 @@ def test_tokens_llevan_indice_linea_y_columna() -> None:
 
 
 def test_comentarios_y_espacios_se_ignoran() -> None:
-    assert _pares("# nota\n\tSI   # otro\nENTONCES") == [("SI", "SI"), ("ENTONCES", "ENTONCES")]
+    assert _pares("# nota\n\tSI   # otro\nENTONCES") == [
+        ("SI", "PALABRA_RESERVADA"),
+        ("ENTONCES", "PALABRA_RESERVADA"),
+    ]
 
 
 def test_palabra_reservada_gana_ante_identificador_solo_si_coincide_completa() -> None:
     assert _pares("SI SIEMPRE Y YA O OTRO NO NOTA EN ENVIO") == [
-        ("SI", "SI"),
+        ("SI", "PALABRA_RESERVADA"),
         ("SIEMPRE", "IDENTIFICADOR"),
-        ("Y", "OP_AND"),
+        ("Y", "OP_LOGICO"),
         ("YA", "IDENTIFICADOR"),
-        ("O", "OP_OR"),
+        ("O", "OP_LOGICO"),
         ("OTRO", "IDENTIFICADOR"),
-        ("NO", "OP_NOT"),
+        ("NO", "OP_LOGICO"),
         ("NOTA", "IDENTIFICADOR"),
-        ("EN", "EN"),
+        ("EN", "PALABRA_RESERVADA"),
         ("ENVIO", "IDENTIFICADOR"),
     ]
 
 
-def test_los_24_tipos_de_token_del_tf() -> None:
+def test_los_10_tokens_agrupadores() -> None:
     codigo = (
         "REGLA PRIORIDAD SI ENTONCES BLOQUEAR PERMITIR REVISAR Y O NO EN VERDADERO FALSO "
         ">= <= == != > < + - * / ( ) [ ] , : MONTO_TX 250.50 'x'"
     )
     tipos = {t.token for t in analizar_lexico(codigo).tokens}
-    assert tipos == {
-        "PR_REGLA", "PRIORIDAD", "SI", "ENTONCES", "BLOQUEAR", "PERMITIR", "REVISAR",
-        "OP_AND", "OP_OR", "OP_NOT", "EN", "BOOLEANO", "OP_RELACIONAL", "OP_SUMA",
-        "OP_MULT", "PAR_IZQ", "PAR_DER", "COR_IZQ", "COR_DER", "COMA", "DOS_PUNTOS",
-        "IDENTIFICADOR", "NUMERO", "CADENA",
+    assert tipos == {c.token for c in CATEGORIAS}
+    assert len(tipos) == 10
+
+
+@pytest.mark.parametrize("categoria", CATEGORIAS, ids=lambda c: c.token)
+def test_cada_lexema_pertenece_a_su_agrupador(categoria: CategoriaLexica) -> None:
+    for lexema in categoria.lexemas:
+        assert _pares(lexema) == [(lexema, categoria.token)]
+
+
+def test_todo_tipo_interno_del_lexer_tiene_agrupador() -> None:
+    internos = set(AntifraudeLexer.symbolicNames[1:]) - {
+        "COMENTARIO", "ESPACIO", "ERROR_LEXICO",
     }  # fmt: skip
-    assert len(tipos) == 24
+    assert internos == set(AGRUPADOR_DE_TIPO)
 
 
 @pytest.mark.parametrize(

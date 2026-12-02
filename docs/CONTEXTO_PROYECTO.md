@@ -53,50 +53,54 @@
 - Σ₂ (v2) = Σ ∪ { `+`, `-`, `*`, `/`, `[`, `]`, `:`, `#`, tabulación, salto de línea } + cualquier carácter imprimible **dentro** de un literal CADENA.
 - Identificadores y palabras reservadas **solo en MAYÚSCULAS**. Minúsculas solo dentro de `'…'`.
 
-### 3.2 Tokens (conjunto T, 24 tipos) — nombres exactos
+### 3.2 Tokens agrupadores y lexemas (corrección del docente)
 
-| Token | Expresión regular | Ejemplo |
-|---|---|---|
-| PR_REGLA | `REGLA` | REGLA |
-| PRIORIDAD | `PRIORIDAD` | PRIORIDAD |
-| SI | `SI` | SI |
-| ENTONCES | `ENTONCES` | ENTONCES |
-| BLOQUEAR / PERMITIR / REVISAR | literal | BLOQUEAR |
-| OP_AND | `Y` | Y |
-| OP_OR | `O` | O |
-| OP_NOT | `NO` | NO |
-| EN | `EN` | EN |
-| BOOLEANO | `VERDADERO\|FALSO` | VERDADERO |
-| OP_RELACIONAL | `>=\|<=\|==\|!=\|>\|<` | >= |
-| OP_SUMA | `\+\|-` | + |
-| OP_MULT | `\*\|/` | * |
-| PAR_IZQ / PAR_DER | `\(` / `\)` | ( ) |
-| COR_IZQ / COR_DER | `\[` / `\]` | [ ] |
-| COMA | `,` | , |
-| DOS_PUNTOS | `:` | : |
-| IDENTIFICADOR | `[A-Z_][A-Z0-9_]*` | MONTO_TX |
-| NUMERO | `[0-9]+(\.[0-9]+)?` | 5000, 250.50 |
-| CADENA | `'[^'\r\n]*'` | 'ALTO_RIESGO' |
-| *(skip)* COMENTARIO | `#[^\r\n]*` | # nota |
-| *(skip)* ESPACIO | `[ \t\r\n]+` | |
-| *(error)* ERROR_LEXICO | `.` | $ |
+Un **token es un agrupador** (categoría léxica) y cada palabra o símbolo concreto es un **lexema**:
+`SI` no es un token, es un lexema de PALABRA_RESERVADA; `>` y `>=` son lexemas del mismo token
+OP_RELACIONAL. La fuente de verdad es `src/centinela/domain/categorias.py` (la web la replica en
+`web/src/lib/lenguaje.ts`). La fase léxica entrega cada lexema con su agrupador.
 
+| Token (agrupador) | Lexemas | Notación regex | Lenguaje | Notación por conjuntos |
+|---|---|---|---|---|
+| PALABRA_RESERVADA | REGLA, PRIORIDAD, SI, ENTONCES, EN | `REGLA\|PRIORIDAD\|SI\|ENTONCES\|EN` | PR = {REGLA, PRIORIDAD, SI, ENTONCES, EN} | PR |
+| ACCION | BLOQUEAR, PERMITIR, REVISAR | `BLOQUEAR\|PERMITIR\|REVISAR` | AC = {BLOQUEAR, PERMITIR, REVISAR} | AC |
+| OP_LOGICO | Y, O, NO | `Y\|O\|NO` | LG = {Y, O, NO} | LG |
+| OP_RELACIONAL | >, <, >=, <=, ==, != | `>=\|<=\|==\|!=\|>\|<` | M = {>, <} · I = {=} · A = {!} | M I? ∪ (I ∪ A) I |
+| OP_ARITMETICO | +, -, *, / | `[+\-*/]` | AR = {+, -, *, /} | AR |
+| DELIMITADOR | ( ) [ ] , : | `[()\[\],:]` | S = {(, ), [, ], ,, :} | S |
+| IDENTIFICADOR | MONTO_TX, PAIS_ORIGEN, … (campos del catálogo) | `[A-Z_][A-Z0-9_]*` | L = {A, …, Z, _} · D = {0, …, 9} | L (L ∪ D)* |
+| NUMERO | 5000, 3, 250.50, … | `[0-9]+(\.[0-9]+)?` | D = {0, …, 9} · P = {.} | D⁺ (P D⁺)? |
+| CADENA | 'VE', 'NG', 'WEB', … | `'[^'\r\n]*'` | C = {'} · T = Σ − {', \r, \n} | C T* C |
+| BOOLEANO | VERDADERO, FALSO | `VERDADERO\|FALSO` | B = {VERDADERO, FALSO} | B |
+
+Se descartan COMENTARIO (`#[^\r\n]*`) y ESPACIO (`[ \t\r\n]+`); ERROR_LEXICO (`.`) es un error.
 Desempate: coincidencia más larga; ante empate gana la palabra reservada (declarada antes que IDENTIFICADOR).
 
-### 3.3 Autómatas que la app debe poder mostrar (pestaña Léxico)
+**Nota de implementación.** Dentro de ANTLR el lexer conserva un tipo por palabra (`SI`,
+`ENTONCES`, `OP_AND`, `PAR_IZQ`, …) porque el parser necesita distinguirlas; esos tipos son
+internos y los terminales de G (§4.1) los siguen usando. Lo que la app muestra como *token* es
+siempre el agrupador.
 
-Modelarlos como **datos** (`domain/automata.py`: `Automata(nombre, er, estados, inicial, aceptacion, transiciones, tipo='AFND'|'AFD')`) y renderizarlos con Graphviz. Lista mínima (coincide con las Figuras 3–11 del TF):
+### 3.3 Autómatas (2.1.1 Máquinas abstractas)
 
-| Id | ER | AFND | AFD |
+Un autómata por cada token agrupador, construido como **AFND a partir de su ER** y convertido a
+**AFD** por construcción de subconjuntos y minimización de Moore. Para los tokens que son una unión de
+lexemas (PALABRA_RESERVADA, ACCION, OP_LOGICO, OP_RELACIONAL, OP_ARITMETICO, DELIMITADOR,
+BOOLEANO) el AFND es el de Thompson: `q0` con una transición ε al inicio de cada lexema y una
+cadena de estados por carácter. IDENTIFICADOR, NUMERO y CADENA tienen su AFND con ε escrito a mano.
+
+| Id | Token | AFND | AFD |
 |---|---|---|---|
-| `identificador` | `[A-Z_][A-Z0-9_]*` | q0 –[A-Z_]→ q1 –ε→ q2 –[A-Z0-9_]→ q2 –ε→ q3* | q0 –[A-Z_]→ q1*; q1 –[A-Z0-9_]→ q1; q0 –dígito/otro→ qe |
-| `solo_numeros` | `[0-9]+` | q0 –d→ q0; q0 –d→ q1* | q0 –d→ q1*; q1 –d→ q1; q0 –otro→ qe |
-| `solo_minusculas` | `[a-z]+` | ídem con [a-z] | ídem |
-| `solo_mayusculas` | `[A-Z]+` | ídem con [A-Z] | ídem |
-| `letras` | `[a-zA-Z]+` | ídem con [a-zA-Z] | ídem |
-| `numero` | `[0-9]+(\.[0-9]+)?` | — | q0–d→q1*; q1–d→q1; q1–'.'→q2; q2–d→q3*; q3–d→q3; q0,q2–otro→qe |
-| `cadena` | `'[^'\r\n]*'` | — | q0–'→q1; q1–[^'\n]→q1; q1–'→q2*; q1–\n/EOF→qe (LEX002) |
-| `op_relacional` | `>=\|<=\|==\|!=\|>\|<` | — | q0–>→q1*(>) –=→q2*(>=); q0–<→q3*–=→q4*; q0–=→q5–=→q6*(==); q0–!→q7–=→q8*(!=) |
+| `palabra_reservada` … `booleano` | uno por agrupador | Thompson desde la unión de lexemas | subconjuntos + minimización |
+| `identificador` | IDENTIFICADOR | q0 –[A-Z_]→ q1 –ε→ q2 –[A-Z0-9_]→ q2 –ε→ q3* | q0 –[A-Z_]→ q1*; q1 –[A-Z0-9_]→ q1; q0 –dígito/otro→ qe |
+| `numero` | NUMERO | q0–d→q1; q1–d→q1; q1–ε→q4*; q1–'.'→q2–d→q3; q3–d→q3; q3–ε→q4* | q0–d→q1*; q1–d→q1; q1–'.'→q2; q2–d→q3*; q3–d→q3; q0,q2–otro→qe |
+| `cadena` | CADENA | q0–'→q1–ε→q2; q2–[^'\n]→q2; q2–'→q3* | q0–'→q1; q1–[^'\n]→q1; q1–'→q2*; q1–\n→qe (LEX002) |
+
+También se conservan los autómatas de ejercicio `solo_numeros`, `solo_minusculas`,
+`solo_mayusculas` y `letras` (no son tokens del lenguaje; la galería los muestra aparte).
+
+La app muestra para cada token, como en la hoja del docente, **AFND → AFD** con su **gráfico** y su
+**tabla de transiciones** (la del AFND con conjuntos de estados y columna ε).
 
 Para cada AFD la app genera la **tabla de transiciones** δ(q, σ) (filas = estados, columnas = clases de símbolo) y debe poder **simular** una cadena paso a paso (lista de estados visitados → acepta/rechaza). El AFD se obtiene del AFND por **construcción de subconjuntos** (implementarla en `domain/automata.py` y testear que `{q0}→q0`, `{q0,q1}→q1`).
 

@@ -22,7 +22,9 @@ def _definicion(automata_id: str) -> DefinicionAutomata:
 @router.get("", summary="Lista los autómatas disponibles")
 def listar() -> list[AutomataResumen]:
     return [
-        AutomataResumen(id=d.id, nombre=d.nombre, er=d.er, tiene_afnd=d.afnd is not None)
+        AutomataResumen(
+            id=d.id, nombre=d.nombre, er=d.er, tiene_afnd=d.afnd is not None, token=d.token
+        )
         for d in AUTOMATAS.values()
     ]
 

@@ -1,9 +1,10 @@
-"""Análisis léxico: tabla de tokens y diagnósticos LEX001/LEX002."""
+"""Análisis léxico: tabla de tokens (lexema + token agrupador) y diagnósticos LEX001/LEX002."""
 
 from dataclasses import dataclass
 
 from antlr4 import CommonTokenStream, InputStream, Token
 
+from centinela.domain.categorias import agrupador
 from centinela.domain.diagnosticos import Diagnostico, crear
 from centinela.domain.resultado import TokenInfo
 from centinela.frontend.generated.AntifraudeLexer import AntifraudeLexer
@@ -33,7 +34,7 @@ def analizar_lexico(codigo: str) -> ResultadoLexico:
     for token in flujo.tokens:
         if token.type == Token.EOF:
             continue
-        nombre = AntifraudeLexer.symbolicNames[token.type]
+        nombre = agrupador(AntifraudeLexer.symbolicNames[token.type])  # SI -> PALABRA_RESERVADA
         tokens.append(TokenInfo(len(tokens) + 1, token.text, nombre, token.line, token.column))
         if token.type == AntifraudeLexer.ERROR_LEXICO:
             diagnosticos.append(_diagnostico(token))
