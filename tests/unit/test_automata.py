@@ -11,6 +11,7 @@ from centinela.domain.automata import (
     Transicion,
     a_afd,
     construir_subconjuntos,
+    minimizar,
     obtener,
 )
 from centinela.domain.categorias import CATEGORIAS, CategoriaLexica
@@ -21,7 +22,12 @@ N = None  # celda no definida (—)
 TABLAS_TF = {
     "identificador": (
         ("letra", "digito", "otro"),
-        {"q0": ("q1", "qe", "qe"), "q1": ("q1", "q1", N), "qe": (N, N, N)},
+        {
+            "q0": ("q1", "qe", "qe"),
+            "q1": ("q2", "q2", N),
+            "q2": ("q2", "q2", N),
+            "qe": (N, N, N),
+        },
     ),
     "solo_numeros": (
         ("digito", "otro"),
@@ -67,8 +73,50 @@ def test_el_afd_acepta_los_lexemas_de_su_token(categoria: CategoriaLexica) -> No
 def test_subconjuntos_de_solo_numeros() -> None:
     construccion = construir_subconjuntos(AUTOMATAS["solo_numeros"].afnd)  # type: ignore[arg-type]
     assert construccion.subconjuntos["q0"] == frozenset({"q0"})
-    assert construccion.subconjuntos["q1"] == frozenset({"q0", "q1"})
+    assert construccion.subconjuntos["q1"] == frozenset({"q1", "q2"})
     assert construccion.afd.aceptacion == frozenset({"q1"})
+
+
+# Autómatas de la hoja «5 Tips proyecto Compiladores» (láminas 17–19)
+def _aristas(automata: Automata) -> set[tuple[str, str, str]]:
+    return {(t.origen, t.simbolo, t.destino) for t in automata.transiciones if t.destino != "qe"}
+
+
+@pytest.mark.parametrize(
+    ("id_", "x"), [("solo_minusculas", "minuscula"), ("solo_mayusculas", "mayuscula")]
+)
+def test_minusculas_y_mayusculas_iguales_a_la_hoja(id_: str, x: str) -> None:
+    d = AUTOMATAS[id_]
+    assert d.afnd is not None
+    assert d.afnd.estados == ("q0", "q1", "q2")
+    assert d.afnd.aceptacion == frozenset({"q1"})
+    assert _aristas(d.afnd) == {
+        ("q0", x, "q0"), ("q0", EPSILON, "q1"), ("q1", x, "q1"),
+        ("q1", EPSILON, "q2"), ("q2", x, "q2"),
+    }  # fmt: skip
+    assert d.vacio == "λ"
+    assert _aristas(d.afd) == {("q0", x, "q1"), ("q1", x, "q1")}
+    assert d.afd.aceptacion == frozenset({"q1"})
+
+
+def test_solo_numeros_igual_a_la_hoja() -> None:
+    d = AUTOMATAS["solo_numeros"]
+    assert d.afnd is not None
+    assert d.afnd.aceptacion == frozenset({"q2"})
+    assert ("q1", EPSILON, "q2") in _aristas(d.afnd)
+    assert ("q2", EPSILON, "q2") in _aristas(d.afnd)
+    assert _aristas(d.afd) == {("q0", "digito", "q1"), ("q1", "digito", "q1")}
+
+
+def test_letras_igual_a_la_hoja() -> None:
+    d = AUTOMATAS["letras"]
+    assert d.afnd is not None
+    assert len(d.afnd.estados) == 53  # q0 y q1 … q52, uno por letra
+    assert len(d.afnd.aceptacion) == 52
+    assert ("q0", EPSILON, "q1") in _aristas(d.afnd)
+    assert ("q1", "a", "q1") in _aristas(d.afnd)
+    assert ("q52", "Z", "q52") in _aristas(d.afnd)
+    assert _aristas(d.afd) == {("q0", "letra", "q1"), ("q1", "letra", "q1")}
 
 
 @pytest.mark.parametrize("id_", TABLAS_TF)
@@ -79,12 +127,11 @@ def test_tabla_delta_igual_a_la_del_tf(id_: str) -> None:
     assert tabla.filas == filas
 
 
-def test_identificador_afd_tiene_q1_como_unico_estado_de_aceptacion() -> None:
+def test_identificador_afd_sin_reducir_estados() -> None:
     definicion = AUTOMATAS["identificador"]
-    assert definicion.afd.estados == ("q0", "q1", "qe")
-    assert definicion.afd.aceptacion == frozenset({"q1"})
-    # sin minimizar, el subconjunto {q1,q2,q3} y {q2,q3} son estados distintos
-    assert len(construir_subconjuntos(definicion.afnd).afd.estados) == 4  # type: ignore[arg-type]
+    # sin minimizar: {q1,q2,q3} y {q2,q3} son estados distintos del AFD
+    assert definicion.afd.estados == ("q0", "q1", "q2", "qe")
+    assert definicion.afd.aceptacion == frozenset({"q1", "q2"})
 
 
 def test_cierre_epsilon_del_afnd_de_identificador() -> None:
@@ -178,18 +225,16 @@ def test_clase_de_sin_clase_resto_falla() -> None:
         automata.clase_de("a")
 
 
-def test_a_afd_equivale_a_minimizar_los_subconjuntos() -> None:
-    afnd = AUTOMATAS["letras"].afnd
+def test_a_afd_es_la_construccion_de_subconjuntos_sin_minimizar() -> None:
+    afnd = AUTOMATAS["identificador"].afnd
     assert afnd is not None
-    assert a_afd(afnd) == AUTOMATAS["letras"].afd
+    assert a_afd(afnd) == construir_subconjuntos(afnd).afd
 
 
 def test_minimizar_fusiona_estados_equivalentes() -> None:
-    afnd = AUTOMATAS["identificador"].afnd
-    assert afnd is not None
-    sin_minimizar = construir_subconjuntos(afnd).afd
-    assert Transicion("q1", "letra", "q2") in sin_minimizar.transiciones
-    assert Transicion("q1", "letra", "q1") in AUTOMATAS["identificador"].afd.transiciones
+    afd = AUTOMATAS["identificador"].afd
+    assert Transicion("q1", "letra", "q2") in afd.transiciones
+    assert Transicion("q1", "letra", "q1") in minimizar(afd).transiciones
 
 
 def test_epsilon_no_es_una_clase_del_alfabeto() -> None:

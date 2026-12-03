@@ -220,7 +220,7 @@ def test_automatas(cliente: TestClient) -> None:
         "DELIMITADOR", "IDENTIFICADOR", "NUMERO", "CADENA", "BOOLEANO",
     ]  # fmt: skip
     datos = cliente.get(f"{API}/automatas/identificador").json()
-    assert datos["afd"]["estados"] == ["q0", "q1", "qe"]
+    assert datos["afd"]["estados"] == ["q0", "q1", "q2", "qe"]
     assert datos["token"] == "IDENTIFICADOR"
     assert datos["tabla_afnd"]["columnas"][-1]["nombre"] == "ε"
     svg = cliente.get(f"{API}/automatas/numero", params={"formato": "svg"})
@@ -235,7 +235,7 @@ def test_simular_cadena(cliente: TestClient) -> None:
     ).json()
     assert datos["aceptada"] is True
     assert len(datos["pasos"]) == 8
-    assert datos["estados"][-1] == "q1"
+    assert datos["estados"][-1] == "q2"
     rechazo = cliente.post(f"{API}/automatas/numero/simular", json={"cadena": "250."}).json()
     assert rechazo["aceptada"] is False
 

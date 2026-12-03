@@ -49,6 +49,8 @@ export interface DatosAutomataParte {
   Q?: string[];
   sigma?: string[];
   delta?: string[];
+  /** Tabla «Desde | Símbolo | Hacia» de la hoja de tips: una fila por flecha del diagrama. */
+  filas_transiciones?: { desde: string; simbolo: string; hacia: string }[];
   con_estado_error?: boolean;
 }
 
@@ -73,6 +75,8 @@ export interface DatosAutomata {
   token: string | null;
   /** Qué cadenas acepta, en palabras. */
   acepta?: string;
+  /** Estado del AFD → conjunto de estados del AFND (construcción de subconjuntos, sin minimizar). */
+  subconjuntos?: { estado: string; conjunto: string[] }[] | null;
   afnd: DatosAutomataParte | null;
   /** Tabla del AFND: celdas con conjuntos de estados («{q1, q2}») y columna ε. */
   tabla_afnd: TablaTransiciones | null;

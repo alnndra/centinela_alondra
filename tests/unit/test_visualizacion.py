@@ -243,21 +243,40 @@ def test_las_aristas_llevan_los_simbolos_como_en_el_curso() -> None:
     dot = dot_automata(AUTOMATAS["identificador"], "afnd")
     # q2 --A-Z, _--> q2 y q2 --0-9--> q2 son una sola arista con todos sus símbolos
     assert dot.count('"afnd_q2" -> "afnd_q2"') == 1
-    assert 'label="A-Z, _, 0-9"' in dot
+    assert 'label="A, B, C, …, Z, _, 0, 1, 2, …, 9"' in dot
 
 
 def test_ficha_del_automata_con_q_sigma_y_delta() -> None:
     datos = datos_automata(AUTOMATAS["numero"])
     afd = datos["afd"]
     assert afd["Q"] == ["q0", "q1", "q2", "q3"]
-    assert afd["sigma"] == ["0-9", "."]
-    assert afd["delta"][0] == "δ(q0, 0-9) = q1"
+    assert afd["sigma"] == ["0, 1, 2, …, 9", "."]
+    assert afd["delta"][0] == "δ(q0, 0, 1, 2, …, 9) = q1"
+    assert afd["filas_transiciones"][0] == {
+        "desde": "q0",
+        "simbolo": "0, 1, 2, …, 9",
+        "hacia": "q1",
+    }
     assert afd["con_estado_error"] is True
     afnd = datos["afnd"]
     assert "δ(q1, ε) = {q4}" in afnd["delta"]
     assert afnd["con_estado_error"] is False
     assert datos["acepta"].startswith("Acepta uno o más dígitos")
-    assert datos["tabla_delta"]["columnas"][0]["simbolos"] == "0-9"
+    assert datos["tabla_delta"]["columnas"][0]["simbolos"] == "0, 1, 2, …, 9"
+    assert datos["subconjuntos"][1] == {"estado": "q1", "conjunto": ["q1", "q4"]}
+
+
+def test_minusculas_con_lambda_como_en_la_hoja() -> None:
+    datos = datos_automata(AUTOMATAS["solo_minusculas"])
+    assert datos["afnd"]["filas_transiciones"] == [
+        {"desde": "q0", "simbolo": "a, b, c, …, z", "hacia": "q0"},
+        {"desde": "q0", "simbolo": "λ", "hacia": "q1"},
+        {"desde": "q1", "simbolo": "a, b, c, …, z", "hacia": "q1"},
+        {"desde": "q1", "simbolo": "λ", "hacia": "q2"},
+        {"desde": "q2", "simbolo": "a, b, c, …, z", "hacia": "q2"},
+    ]
+    assert datos["subconjuntos"] is None  # el AFD se copia de la hoja
+    assert 'label="λ"' in dot_automata(AUTOMATAS["solo_minusculas"])
 
 
 def test_cada_automata_dice_que_acepta() -> None:
@@ -294,12 +313,12 @@ def test_datos_del_automata_para_la_interfaz() -> None:
     assert json.loads(json.dumps(datos)) == datos
     assert datos["er"] == "[A-Z_][A-Z0-9_]*"
     assert datos["afnd"]["estados"] == ["q0", "q1", "q2", "q3"]
-    assert datos["afd"]["estados"] == ["q0", "q1", "qe"]
-    assert datos["afd"]["aceptacion"] == ["q1"]
+    assert datos["afd"]["estados"] == ["q0", "q1", "q2", "qe"]
+    assert datos["afd"]["aceptacion"] == ["q1", "q2"]
     assert [c["nombre"] for c in datos["tabla_delta"]["columnas"]] == ["letra", "digito", "otro"]
     filas = {f["estado"]: f for f in datos["tabla_delta"]["filas"]}
     assert filas["q0"]["destinos"] == ["q1", "qe", "qe"]
-    assert filas["q1"]["destinos"] == ["q1", "q1", None]
+    assert filas["q1"]["destinos"] == ["q2", "q2", None]
     assert (filas["q0"]["tipo"], filas["q1"]["tipo"], filas["qe"]["tipo"]) == (
         "Inicial", "Aceptación", "Error",
     )  # fmt: skip

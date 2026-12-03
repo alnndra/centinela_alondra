@@ -8,6 +8,7 @@ from centinela.domain.automata import (
     Automata,
     ClaseSimbolo,
     DefinicionAutomata,
+    construir_subconjuntos,
 )
 from centinela.infrastructure.visualization.dot import ConstructorDot
 from centinela.infrastructure.visualization.render import (
@@ -16,38 +17,42 @@ from centinela.infrastructure.visualization.render import (
 )
 
 PARTES = ("ambos", "afnd", "afd")
-COLOR_INICIAL = "#A9D18E"  # estado inicial en verde, como en los ejemplos del curso
+COLOR_ACEPTACION = "#A9D18E"  # como en la hoja de tips: aceptación en verde con doble círculo
 
 
-def _simbolo(automata: Automata, simbolo: str) -> str:
-    """Rótulo de una transición: los símbolos de la clase («0-9», «A-Z, _») o ε."""
+def _simbolo(automata: Automata, simbolo: str, vacio: str = EPSILON) -> str:
+    """Rótulo de una transición: los símbolos de la clase («a, b, c, …, z») o ε / λ."""
     if simbolo == EPSILON:
-        return EPSILON
+        return vacio
     return next(c.simbolos for c in automata.clases if c.nombre == simbolo)
 
 
-def _aristas_agrupadas(automata: Automata) -> dict[tuple[str, str], list[str]]:
+def _aristas_agrupadas(
+    automata: Automata, vacio: str = EPSILON
+) -> dict[tuple[str, str], list[str]]:
     """Una arista por par (origen, destino) con todos sus símbolos; sin las que van a qe."""
     grupos: dict[tuple[str, str], list[str]] = {}
     for t in automata.transiciones:
         if ERROR in (t.origen, t.destino):
             continue
-        grupos.setdefault((t.origen, t.destino), []).append(_simbolo(automata, t.simbolo))
+        simbolo = _simbolo(automata, t.simbolo, vacio)
+        grupos.setdefault((t.origen, t.destino), []).append(simbolo)
     return grupos
 
 
-def _dibujar(g: ConstructorDot, automata: Automata, prefijo: str) -> None:
+def _dibujar(g: ConstructorDot, automata: Automata, prefijo: str, vacio: str) -> None:
     """El estado de error qe no se dibuja: queda implícito y aparece solo en la tabla."""
     ids = {e: f"{prefijo}_{e}" for e in automata.estados if e != ERROR}
     for estado, id_ in ids.items():
-        relleno = COLOR_INICIAL if estado == automata.inicial else COLOR_NO_TERMINAL
-        forma = "doublecircle" if estado in automata.aceptacion else "circle"
-        g.nodo(estado, relleno=relleno, forma=forma, estilo="filled", id_=id_)
+        if estado in automata.aceptacion:
+            g.nodo(estado, relleno=COLOR_ACEPTACION, forma="doublecircle", estilo="filled", id_=id_)
+        else:
+            g.nodo(estado, relleno=COLOR_NO_TERMINAL, forma="circle", estilo="filled", id_=id_)
     inicio = g.nodo(
         "Inicio", relleno="white", forma="plaintext", estilo="", id_=f"{prefijo}_inicio"
     )
     g.arista(inicio, ids[automata.inicial])
-    for (origen, destino), simbolos in _aristas_agrupadas(automata).items():
+    for (origen, destino), simbolos in _aristas_agrupadas(automata, vacio).items():
         g.arista(ids[origen], ids[destino], ", ".join(simbolos))
 
 
@@ -62,11 +67,11 @@ def dot_automata(definicion: DefinicionAutomata, parte: str = "ambos") -> str:
     # para que el AFND quede arriba y se lea AFND → AFD.
     if parte in ("ambos", "afd") or definicion.afnd is None:
         g.abrir_cluster("afd", "AFD")
-        _dibujar(g, definicion.afd, "afd")
+        _dibujar(g, definicion.afd, "afd", definicion.vacio)
         g.cerrar_cluster()
     if definicion.afnd is not None and parte in ("ambos", "afnd"):
         g.abrir_cluster("afnd", "AFND")
-        _dibujar(g, definicion.afnd, "afnd")
+        _dibujar(g, definicion.afnd, "afnd", definicion.vacio)
         g.cerrar_cluster()
     return g.texto()
 
@@ -83,7 +88,7 @@ def _orden(estado: str) -> int:
     return int(estado[1:]) if estado[1:].isdigit() else 10**6
 
 
-def _lista_delta(automata: Automata) -> list[str]:
+def _lista_delta(automata: Automata, vacio: str) -> list[str]:
     """δ escrita como función: «δ(q0, 0-9) = q1» (AFD) o «δ(q0, ε) = {q1, q2}» (AFND)."""
     destinos: dict[tuple[str, str], set[str]] = {}
     for t in automata.transiciones:
@@ -93,8 +98,29 @@ def _lista_delta(automata: Automata) -> list[str]:
     for (origen, simbolo), conjunto in destinos.items():
         orden = sorted(conjunto, key=_orden)
         valor = orden[0] if automata.tipo == "AFD" else "{" + ", ".join(orden) + "}"
-        lineas.append(f"δ({origen}, {_simbolo(automata, simbolo)}) = {valor}")
+        lineas.append(f"δ({origen}, {_simbolo(automata, simbolo, vacio)}) = {valor}")
     return lineas
+
+
+def _filas_transiciones(automata: Automata, vacio: str) -> list[dict[str, str]]:
+    """Tabla «Desde | Símbolo | Hacia» de la hoja: una fila por flecha del diagrama."""
+    return [
+        {"desde": origen, "simbolo": ", ".join(simbolos), "hacia": destino}
+        for (origen, destino), simbolos in _aristas_agrupadas(automata, vacio).items()
+    ]
+
+
+def _subconjuntos(definicion: DefinicionAutomata) -> list[dict[str, Any]] | None:
+    """Conjunto de estados del AFND que representa cada estado del AFD (subconjuntos)."""
+    if definicion.afnd is None:
+        return None
+    construccion = construir_subconjuntos(definicion.afnd)
+    if construccion.afd != definicion.afd:
+        return None
+    return [
+        {"estado": estado, "conjunto": sorted(conjunto, key=_orden)}
+        for estado, conjunto in construccion.subconjuntos.items()
+    ]
 
 
 def _sigma(automata: Automata) -> list[str]:
@@ -103,7 +129,7 @@ def _sigma(automata: Automata) -> list[str]:
     return [c.simbolos for c in automata.clases if not c.resto or c.nombre in usados]
 
 
-def _datos_automata(automata: Automata) -> dict[str, Any]:
+def _datos_automata(automata: Automata, vacio: str = EPSILON) -> dict[str, Any]:
     return {
         "tipo": automata.tipo,
         "estados": list(automata.estados),
@@ -117,17 +143,18 @@ def _datos_automata(automata: Automata) -> dict[str, Any]:
         # ficha del autómata (Q, Σ y δ como en el curso); qe no se dibuja
         "Q": [e for e in automata.estados if e != ERROR],
         "sigma": _sigma(automata),
-        "delta": _lista_delta(automata),
+        "delta": _lista_delta(automata, vacio),
+        "filas_transiciones": _filas_transiciones(automata, vacio),
         "con_estado_error": ERROR in automata.estados,
     }
 
 
-def _tabla_afnd(afnd: Automata) -> dict[str, Any]:
+def _tabla_afnd(afnd: Automata, vacio: str = EPSILON) -> dict[str, Any]:
     """Tabla de transiciones del AFND: cada celda es un conjunto de estados (vacío = —)."""
     usa_epsilon = any(t.simbolo == EPSILON for t in afnd.transiciones)
     columnas = [_clase(c) for c in afnd.clases]
     if usa_epsilon:
-        columnas.append({"nombre": EPSILON, "etiqueta": EPSILON, "simbolos": EPSILON})
+        columnas.append({"nombre": EPSILON, "etiqueta": vacio, "simbolos": vacio})
     filas = []
     for estado in afnd.estados:
         destinos = []
@@ -157,8 +184,15 @@ def datos_automata(definicion: DefinicionAutomata) -> dict[str, Any]:
         "er": definicion.er,
         "token": definicion.token,
         "acepta": definicion.acepta,
-        "afnd": _datos_automata(definicion.afnd) if definicion.afnd is not None else None,
-        "tabla_afnd": _tabla_afnd(definicion.afnd) if definicion.afnd is not None else None,
+        "subconjuntos": _subconjuntos(definicion),
+        "afnd": (
+            _datos_automata(definicion.afnd, definicion.vacio)
+            if definicion.afnd is not None
+            else None
+        ),
+        "tabla_afnd": (
+            _tabla_afnd(definicion.afnd, definicion.vacio) if definicion.afnd is not None else None
+        ),
         "afd": _datos_automata(afd),
         "tabla_delta": {
             "columnas": [_clase(c) for c in afd.clases],

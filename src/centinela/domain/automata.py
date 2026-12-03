@@ -31,13 +31,17 @@ class ClaseSimbolo:
 
     @property
     def simbolos(self) -> str:
-        """Los símbolos tal como se rotulan en el diagrama: «0-9», «A-Z, _», «.» u «otro»."""
+        """Los símbolos como en la hoja del curso: «a, b, c, …, z», «0, 1, 2, …, 9», «.», «otro»."""
         if self.resto:
             return "otro"
-        return ", ".join(
-            _visible(inf) if inf == sup else f"{_visible(inf)}-{_visible(sup)}"
-            for inf, sup in self.rangos
-        )
+        return ", ".join(_rango_visible(inf, sup) for inf, sup in self.rangos)
+
+
+def _rango_visible(inf: str, sup: str) -> str:
+    caracteres = [chr(c) for c in range(ord(inf), ord(sup) + 1)]
+    if len(caracteres) > 4:
+        caracteres = [*caracteres[:3], "…", caracteres[-1]]
+    return ", ".join(_visible(c) for c in caracteres)
 
 
 def _visible(caracter: str) -> str:
@@ -282,8 +286,11 @@ def minimizar(afd: Automata) -> Automata:
 
 
 def a_afd(afnd: Automata) -> Automata:
-    """AFND -> AFD mínimo (los AFD que muestra el TF)."""
-    return minimizar(construir_subconjuntos(afnd).afd)
+    """AFND -> AFD por construcción de subconjuntos, sin minimizar (no se reduce ningún estado).
+
+    Cada estado del AFD corresponde a un conjunto de estados del AFND (``construir_subconjuntos``).
+    """
+    return construir_subconjuntos(afnd).afd
 
 
 # ---------------------------------------------------------------- autómatas de los tokens (§3.3)
@@ -296,6 +303,7 @@ class DefinicionAutomata:
     afnd: Automata | None = None
     token: str | None = None  # token (agrupador) que reconoce; None en los de ejercicio
     acepta: str = ""  # qué cadenas acepta, en palabras («Acepta uno o más dígitos.»)
+    vacio: str = EPSILON  # cómo se rotula la transición vacía en el diagrama (ε o λ, según la hoja)
 
 
 _DIGITO = ClaseSimbolo("digito", "dígito [0-9]", (("0", "9"),))
@@ -329,22 +337,6 @@ def _afd(
     return _con_estado_error(
         Automata(nombre, er, estados, "q0", aceptacion, transiciones, "AFD", clases)
     )
-
-
-def _solo_clase(
-    id_: str, nombre: str, er: str, clase: ClaseSimbolo, plural: str
-) -> DefinicionAutomata:
-    """[X]+ : q0 -x-> q0 y q0 -x-> q1* (AFND); su AFD sale por subconjuntos."""
-    afnd = _afnd(
-        nombre,
-        er,
-        (clase, _OTRO),
-        ("q0", "q1"),
-        frozenset({"q1"}),
-        [("q0", clase.nombre, "q0"), ("q0", clase.nombre, "q1")],
-    )
-    acepta = f"Acepta una cadena de uno o más {plural} ({clase.simbolos})."
-    return DefinicionAutomata(id_, nombre, er, a_afd(afnd), afnd, acepta=acepta)
 
 
 def _identificador() -> DefinicionAutomata:
@@ -470,31 +462,115 @@ def _por_categoria(categoria: CategoriaLexica) -> DefinicionAutomata:
 # Un autómata por cada token (agrupador), en el orden de la tabla de tokens.
 AUTOMATAS_DE_TOKENS: tuple[DefinicionAutomata, ...] = tuple(_por_categoria(c) for c in CATEGORIAS)
 
-# Autómatas de ejercicio (§3.3) que no corresponden a un token del lenguaje.
-AUTOMATAS_COMPLEMENTARIOS: tuple[DefinicionAutomata, ...] = (
-    _solo_clase("solo_numeros", "SOLO_NUMEROS", "[0-9]+", _DIGITO, "dígitos"),
-    _solo_clase(
-        "solo_minusculas",
-        "SOLO_MINUSCULAS",
-        "[a-z]+",
-        ClaseSimbolo("minuscula", "minúscula [a-z]", (("a", "z"),)),
-        "letras minúsculas",
-    ),
-    _solo_clase(
-        "solo_mayusculas",
-        "SOLO_MAYUSCULAS",
-        "[A-Z]+",
-        ClaseSimbolo("mayuscula", "mayúscula [A-Z]", (("A", "Z"),)),
-        "letras mayúsculas",
-    ),
-    _solo_clase(
+# ---------------------------------------------------------------- autómatas de la hoja de tips
+# Copiados de «5 Tips proyecto Compiladores» (láminas 17–19): mismos estados, transiciones ε/λ,
+# estados de aceptación y rótulos. Únicas correcciones: el AFD de minúsculas/mayúsculas no tiene el
+# bucle en q0 (con él no sería determinista) y el AFND de [0-9] tiene el ciclo en q1 que la propia
+# hoja sugiere para aceptar uno o más dígitos.
+_MINUSCULA = ClaseSimbolo("minuscula", "minúscula [a-z]", (("a", "z"),))
+_MAYUSCULA = ClaseSimbolo("mayuscula", "mayúscula [A-Z]", (("A", "Z"),))
+_LETRA = ClaseSimbolo("letra", "letra [a-zA-Z]", (("a", "z"), ("A", "Z")))
+
+
+def _de_la_hoja(
+    id_: str,
+    nombre: str,
+    er: str,
+    afnd: Automata,
+    afd_clases: tuple[ClaseSimbolo, ...],
+    afd_aristas: list[_Arista],
+    acepta: str,
+    vacio: str = EPSILON,
+) -> DefinicionAutomata:
+    afd = _afd(nombre, er, afd_clases, frozenset({"q1"}), afd_aristas)
+    return DefinicionAutomata(id_, nombre, er, afd, afnd, acepta=acepta, vacio=vacio)
+
+
+def _solo_numeros() -> DefinicionAutomata:
+    """Lámina 17: q0 -0..9-> q1 -ε-> q2* (con ε en q2); AFD q0 -0..9-> q1* con ciclo."""
+    er = "[0-9]+"
+    afnd = _afnd(
+        "SOLO_NUMEROS",
+        er,
+        (_DIGITO, _OTRO),
+        ("q0", "q1", "q2"),
+        frozenset({"q2"}),
+        [
+            ("q0", "digito", "q1"),
+            ("q1", "digito", "q1"),
+            ("q1", EPSILON, "q2"),
+            ("q2", EPSILON, "q2"),
+        ],
+    )
+    return _de_la_hoja(
+        "solo_numeros",
+        "SOLO_NUMEROS",
+        er,
+        afnd,
+        (_DIGITO, _OTRO),
+        [("q0", "digito", "q1"), ("q1", "digito", "q1")],
+        "Acepta una cadena de uno o más dígitos.",
+    )
+
+
+def _solo_una_clase(
+    id_: str, nombre: str, er: str, clase: ClaseSimbolo, acepta: str
+) -> DefinicionAutomata:
+    """Lámina 18: q0 ↺ -λ-> q1* ↺ -λ-> q2 ↺ (AFND); AFD q0 -x-> q1* ↺."""
+    x = clase.nombre
+    afnd = _afnd(
+        nombre,
+        er,
+        (clase, _OTRO),
+        ("q0", "q1", "q2"),
+        frozenset({"q1"}),
+        [
+            ("q0", x, "q0"),
+            ("q0", EPSILON, "q1"),
+            ("q1", x, "q1"),
+            ("q1", EPSILON, "q2"),
+            ("q2", x, "q2"),
+        ],
+    )
+    afd_aristas: list[_Arista] = [("q0", x, "q1"), ("q1", x, "q1")]
+    return _de_la_hoja(id_, nombre, er, afnd, (clase, _OTRO), afd_aristas, acepta, "λ")
+
+
+def _letras() -> DefinicionAutomata:
+    """Lámina 19: q0 -ε-> q1 … q52 (una letra cada uno, con su ciclo); AFD q0 -letra-> q1* ↺."""
+    er = "[a-zA-Z]+"
+    letras = [chr(c) for c in range(ord("a"), ord("z") + 1)]
+    letras += [chr(c) for c in range(ord("A"), ord("Z") + 1)]
+    clases = (*(_clase_caracter(c) for c in letras), _OTRO)
+    estados = ("q0", *(f"q{i}" for i in range(1, len(letras) + 1)))
+    aristas: list[_Arista] = []
+    for i, letra in enumerate(letras, start=1):
+        aristas += [("q0", EPSILON, f"q{i}"), (f"q{i}", letra, f"q{i}")]
+    afnd = _afnd("LETRAS", er, clases, estados, frozenset(estados[1:]), aristas)
+    return _de_la_hoja(
         "letras",
         "LETRAS",
-        "[a-zA-Z]+",
-        ClaseSimbolo("letra", "letra [a-zA-Z]", (("a", "z"), ("A", "Z"))),
-        "letras (minúsculas o mayúsculas)",
+        er,
+        afnd,
+        (_LETRA, _OTRO),
+        [("q0", "letra", "q1"), ("q1", "letra", "q1")],
+        "Acepta una cadena de una o más letras, minúsculas o mayúsculas (a … z, A … Z).",
+    )
+
+
+# Autómatas de ejercicio (§3.3) que no corresponden a un token del lenguaje.
+AUTOMATAS_COMPLEMENTARIOS: tuple[DefinicionAutomata, ...] = (
+    _solo_numeros(),
+    _solo_una_clase(
+        "solo_minusculas", "SOLO_MINUSCULAS", "[a-z]+", _MINUSCULA,
+        "Acepta una o más letras minúsculas.",
     ),
-)
+    _solo_una_clase(
+        "solo_mayusculas", "SOLO_MAYUSCULAS", "[A-Z]+", _MAYUSCULA,
+        "Acepta una o más letras mayúsculas.",
+    ),
+    _letras(),
+)  # fmt: skip
 
 AUTOMATAS: dict[str, DefinicionAutomata] = {
     d.id: d for d in (*AUTOMATAS_DE_TOKENS, *AUTOMATAS_COMPLEMENTARIOS)

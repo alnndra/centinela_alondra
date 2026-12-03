@@ -89,53 +89,98 @@ function TablaDelta({ tabla }: { tabla: TablaTransiciones }) {
 
 const conjunto = (elementos: string[]) => `{${elementos.join(", ")}}`;
 
-/** Ficha del autómata como en los ejemplos del curso: estados, alfabeto, δ y qué acepta. */
-function FichaAutomata({ parte, acepta }: { parte: DatosAutomataParte; acepta?: string }) {
+const TD = "border border-line px-2 py-1 text-center font-mono";
+
+interface FichaProps {
+  parte: DatosAutomataParte;
+  er: string;
+  acepta?: string;
+  subconjuntos?: { estado: string; conjunto: string[] }[] | null;
+}
+
+/** Ficha como en la hoja de tips: título con la ER y Σ, Estados, Transiciones y «Acepta…». */
+function FichaAutomata({ parte, er, acepta, subconjuntos }: FichaProps) {
   const Q = parte.Q ?? parte.estados.filter((e) => e !== "qe");
+  const noAceptacion = Q.filter((e) => !parte.aceptacion.includes(e));
   return (
-    <div
-      className="grid gap-2 text-meta sm:grid-cols-2"
+    <section
+      className="flex flex-col gap-2 rounded-control border border-line p-3 text-meta"
       data-testid={`ficha-${parte.tipo.toLowerCase()}`}
     >
-      <section className="rounded-control border border-line p-3">
-        <h4 className="mb-1 font-semibold">Estados</h4>
-        <p className="font-mono">Q = {conjunto(Q)}</p>
-        <p>
-          Estado inicial: <span className="font-mono">{parte.inicial}</span>
-        </p>
-        <p>
-          Estados de aceptación: <span className="font-mono">{conjunto(parte.aceptacion)}</span>
-        </p>
-        <ul className="mt-1.5 flex flex-col gap-1 text-muted">
-          <li className="flex items-center gap-1.5">
-            <span className="inline-block size-3.5 rounded-full border border-primary bg-[#A9D18E]" />
-            inicial
-          </li>
-          <li className="flex items-center gap-1.5">
-            <span className="inline-block size-3.5 rounded-full border border-primary bg-[#D9E2F3]" />
-            intermedio
-          </li>
-          <li className="flex items-center gap-1.5">
-            <span className="inline-block size-3.5 rounded-full border-[3px] border-double border-primary bg-[#D9E2F3]" />
-            aceptación
-          </li>
-        </ul>
-      </section>
-      <section className="rounded-control border border-line p-3">
-        <h4 className="mb-1 font-semibold">Alfabeto</h4>
-        <p className="font-mono">Σ = {conjunto(parte.sigma ?? [])}</p>
-        <h4 className="mb-1 mt-2 font-semibold">Transiciones</h4>
-        <ul
-          className="max-h-40 overflow-y-auto font-mono"
-          aria-label={`Transiciones del ${parte.tipo}`}
-        >
-          {(parte.delta ?? []).map((d) => (
-            <li key={d}>{d}</li>
+      <header className="text-center">
+        <h4 className="font-semibold">
+          {parte.tipo} de la ER: <span className="font-mono">{er}</span>
+        </h4>
+        <p className="font-mono text-muted">(Σ = {conjunto(parte.sigma ?? [])})</p>
+      </header>
+      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+        <div className="rounded-control border border-line p-2.5">
+          <h5 className="mb-1 font-semibold">Estados</h5>
+          <p className="font-mono">Q = {conjunto(Q)}</p>
+          <p>
+            Estado inicial: <span className="font-mono">{parte.inicial}</span>
+          </p>
+          <p>
+            Estados de aceptación: <span className="font-mono">{conjunto(parte.aceptacion)}</span>
+          </p>
+          <ul className="mt-1.5 flex flex-col gap-1">
+            {noAceptacion.length > 0 && (
+              <li className="flex items-center gap-1.5">
+                <span className="inline-block size-4 shrink-0 rounded-full border border-primary bg-[#D9E2F3]" />
+                <span className="font-mono">{noAceptacion.join(", ")}</span>
+                <span className="text-muted">(no aceptación)</span>
+              </li>
+            )}
+            <li className="flex items-center gap-1.5">
+              <span className="inline-block size-4 shrink-0 rounded-full border-[3px] border-double border-primary bg-[#A9D18E]" />
+              <span className="font-mono">{parte.aceptacion.join(", ")}</span>
+              <span className="text-muted">(aceptación)</span>
+            </li>
+          </ul>
+        </div>
+        <div className="rounded-control border border-line p-2.5">
+          <h5 className="mb-1 font-semibold">Transiciones</h5>
+          <div className="max-h-56 overflow-auto">
+            <table className="w-full border-collapse" aria-label={`Transiciones del ${parte.tipo}`}>
+              <thead className="bg-bg">
+                <tr>
+                  <th scope="col" className={TD}>
+                    Desde
+                  </th>
+                  <th scope="col" className={TD}>
+                    Símbolo
+                  </th>
+                  <th scope="col" className={TD}>
+                    Hacia
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {(parte.filas_transiciones ?? []).map((f) => (
+                  <tr key={`${f.desde}-${f.hacia}`}>
+                    <td className={TD}>{f.desde}</td>
+                    <td className={TD}>{f.simbolo}</td>
+                    <td className={TD}>{f.hacia}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      {subconjuntos && subconjuntos.length > 0 && (
+        <p className="text-muted">
+          Construcción de subconjuntos (sin reducir estados):{" "}
+          {subconjuntos.map((s, i) => (
+            <span key={s.estado} className="font-mono text-text">
+              {i > 0 && " · "}
+              {s.estado} = {conjunto(s.conjunto)}
+            </span>
           ))}
-        </ul>
-      </section>
+        </p>
+      )}
       {(acepta || parte.con_estado_error) && (
-        <p className="rounded-control bg-chip px-3 py-2 sm:col-span-2">
+        <p className="rounded-control bg-chip px-3 py-2">
           {acepta}
           {parte.con_estado_error && (
             <span className="text-muted">
@@ -146,7 +191,7 @@ function FichaAutomata({ parte, acepta }: { parte: DatosAutomataParte; acepta?: 
           )}
         </p>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -356,7 +401,7 @@ export function AutomataPanel({
           </code>
           <p className="text-meta text-muted">
             {datos.data.afnd
-              ? "Construcción: ER → AFND → AFD por construcción de subconjuntos y minimización de Moore."
+              ? "Construcción: ER → AFND → AFD por construcción de subconjuntos, sin reducir estados."
               : "Este autómata se define directamente como AFD."}
           </p>
         </div>
@@ -369,18 +414,14 @@ export function AutomataPanel({
             alto={300}
           />
           <div className="grid gap-3 xl:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <p className="text-meta font-semibold">AFND (Autómata Finito No Determinista)</p>
-              <FichaAutomata parte={datos.data.afnd} />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <p className="text-meta font-semibold">AFD (Autómata Finito Determinista)</p>
-              <FichaAutomata parte={datos.data.afd} />
-            </div>
+            <FichaAutomata parte={datos.data.afnd} er={datos.data.er} acepta={datos.data.acepta} />
+            <FichaAutomata
+              parte={datos.data.afd}
+              er={datos.data.er}
+              acepta={datos.data.acepta}
+              subconjuntos={datos.data.subconjuntos}
+            />
           </div>
-          {datos.data.acepta && (
-            <p className="rounded-control bg-chip px-3 py-2 text-meta">{datos.data.acepta}</p>
-          )}
         </>
       )}
       {datos.data && (vistaEfectiva === "afnd" || vistaEfectiva === "afd") && (
@@ -391,9 +432,14 @@ export function AutomataPanel({
             alto={260}
           />
           {vistaEfectiva === "afnd" && datos.data.afnd ? (
-            <FichaAutomata parte={datos.data.afnd} acepta={datos.data.acepta} />
+            <FichaAutomata parte={datos.data.afnd} er={datos.data.er} acepta={datos.data.acepta} />
           ) : (
-            <FichaAutomata parte={datos.data.afd} acepta={datos.data.acepta} />
+            <FichaAutomata
+              parte={datos.data.afd}
+              er={datos.data.er}
+              acepta={datos.data.acepta}
+              subconjuntos={datos.data.subconjuntos}
+            />
           )}
         </>
       )}

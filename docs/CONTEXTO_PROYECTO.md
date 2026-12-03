@@ -84,20 +84,33 @@ siempre el agrupador.
 ### 3.3 Autómatas (2.1.1 Máquinas abstractas)
 
 Un autómata por cada token agrupador, construido como **AFND a partir de su ER** y convertido a
-**AFD** por construcción de subconjuntos y minimización de Moore. Para los tokens que son una unión de
+**AFD** por construcción de subconjuntos, **sin minimizar** (corrección del docente: no se reduce
+ningún estado; cada estado del AFD es un conjunto de estados del AFND y la app muestra esa
+correspondencia). Para los tokens que son una unión de
 lexemas (PALABRA_RESERVADA, ACCION, OP_LOGICO, OP_RELACIONAL, OP_ARITMETICO, DELIMITADOR,
 BOOLEANO) el AFND es el de Thompson: `q0` con una transición ε al inicio de cada lexema y una
 cadena de estados por carácter. IDENTIFICADOR, NUMERO y CADENA tienen su AFND con ε escrito a mano.
 
 | Id | Token | AFND | AFD |
 |---|---|---|---|
-| `palabra_reservada` … `booleano` | uno por agrupador | Thompson desde la unión de lexemas | subconjuntos + minimización |
-| `identificador` | IDENTIFICADOR | q0 –[A-Z_]→ q1 –ε→ q2 –[A-Z0-9_]→ q2 –ε→ q3* | q0 –[A-Z_]→ q1*; q1 –[A-Z0-9_]→ q1; q0 –dígito/otro→ qe |
+| `palabra_reservada` … `booleano` | uno por agrupador | Thompson desde la unión de lexemas | subconjuntos (sin minimizar) |
+| `identificador` | IDENTIFICADOR | q0 –[A-Z_]→ q1 –ε→ q2 –[A-Z0-9_]→ q2 –ε→ q3* | q0 –[A-Z_]→ q1*; q1 –[A-Z0-9_]→ q2*; q2 –[A-Z0-9_]→ q2; q0 –dígito/otro→ qe (q1 = {q1,q2,q3}, q2 = {q2,q3}) |
 | `numero` | NUMERO | q0–d→q1; q1–d→q1; q1–ε→q4*; q1–'.'→q2–d→q3; q3–d→q3; q3–ε→q4* | q0–d→q1*; q1–d→q1; q1–'.'→q2; q2–d→q3*; q3–d→q3; q0,q2–otro→qe |
-| `cadena` | CADENA | q0–'→q1–ε→q2; q2–[^'\n]→q2; q2–'→q3* | q0–'→q1; q1–[^'\n]→q1; q1–'→q2*; q1–\n→qe (LEX002) |
+| `cadena` | CADENA | q0–'→q1–ε→q2; q2–[^'\n]→q2; q2–'→q3* | q0–'→q1; q1–'→q2*; q1–[^'\n]→q3; q3–[^'\n]→q3; q3–'→q2*; –\n→qe (LEX002) |
 
 También se conservan los autómatas de ejercicio `solo_numeros`, `solo_minusculas`,
-`solo_mayusculas` y `letras` (no son tokens del lenguaje; la galería los muestra aparte).
+`solo_mayusculas` y `letras` (no son tokens del lenguaje; la galería los muestra aparte). Están
+**copiados de la hoja del docente** «5 Tips proyecto Compiladores» (láminas 17–19):
+
+| Id | AFND (hoja) | AFD (hoja) |
+|---|---|---|
+| `solo_numeros` | q0 –0…9→ q1 (ciclo 0…9) –ε→ q2*, ε en q2 | q0 –0…9→ q1*, ciclo 0…9 |
+| `solo_minusculas` / `solo_mayusculas` | q0 ↺ –λ→ q1* ↺ –λ→ q2 ↺ (a…z / A…Z) | q0 –a…z→ q1*, ciclo (sin el bucle en q0 de la hoja, que lo haría no determinista) |
+| `letras` | q0 –ε→ q1 … q52*, cada uno con el ciclo de su letra | q0 –a…z, A…Z→ q1*, ciclo |
+
+Cada autómata se presenta como en la hoja: título «AFND/AFD de la ER», Σ, recuadro **Estados**
+(Q, inicial, aceptación, leyenda no aceptación/aceptación), tabla **Desde | Símbolo | Hacia** y la
+frase «Acepta…»; flechas rotuladas «a, b, c, …, z»; aceptación en verde con doble círculo.
 
 La app muestra para cada token, como en la hoja del docente, **AFND → AFD** con su **gráfico** y su
 **tabla de transiciones** (la del AFND con conjuntos de estados y columna ε).

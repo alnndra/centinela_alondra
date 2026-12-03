@@ -132,7 +132,7 @@ def test_automata_identificador_acepta_monto_tx() -> None:
     assert "AFND  estados: q0, q1, q2, q3" in r.stdout
     assert "q1 --ε--> q2" in r.stdout
     assert "→q0  q1" in r.stdout
-    assert "ACEPTADA: la cadena termina en q1, estado de aceptación" in r.stdout
+    assert "ACEPTADA: la cadena termina en q2, estado de aceptación" in r.stdout
     assert r.stdout.count("--'") == 8  # un paso por cada carácter de MONTO_TX
 
 

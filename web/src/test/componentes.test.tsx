@@ -243,6 +243,10 @@ describe("AutomataPanel", () => {
         Q: ["q0", "q1"],
         sigma: ["0-9"],
         delta: ["δ(q0, 0-9) = q1", "δ(q1, 0-9) = q1"],
+        filas_transiciones: [
+          { desde: "q0", simbolo: "0, 1, 2, …, 9", hacia: "q1" },
+          { desde: "q1", simbolo: "0, 1, 2, …, 9", hacia: "q1" },
+        ],
         con_estado_error: true,
       },
       tabla_delta: { columnas: [], filas: [] },
@@ -255,8 +259,12 @@ describe("AutomataPanel", () => {
     renderizar(<AutomataPanel automataId="solo_numeros" />);
     const ficha = await screen.findByTestId("ficha-afd");
     expect(ficha).toHaveTextContent("Q = {q0, q1}");
+    expect(ficha).toHaveTextContent("AFD de la ER: [0-9]+");
     expect(ficha).toHaveTextContent("Σ = {0-9}");
-    expect(ficha).toHaveTextContent("δ(q0, 0-9) = q1");
+    expect(ficha).toHaveTextContent("q0(no aceptación)");
+    expect(ficha).toHaveTextContent("q1(aceptación)");
+    const filas = within(ficha).getAllByRole("row");
+    expect(filas[1]).toHaveTextContent("q00, 1, 2, …, 9q1");
     expect(ficha).toHaveTextContent("Acepta una cadena de uno o más dígitos");
     expect(ficha).toHaveTextContent("qe");
     expect(screen.getByRole("tab", { name: "AFND → AFD" })).toBeDisabled();
